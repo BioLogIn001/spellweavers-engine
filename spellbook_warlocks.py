@@ -93,35 +93,6 @@ class WarlocksSpellStack(SpellStack):
 	# also perm para + once para should clear for 1 turn, same for other mindspells
 	# maybe that warrants a separate set of statuses?
 
-	#TODO move this check to spellbook
-	def checksAfterResolution(self):
-
-		#if both types of elems present, mark them for death before attacks
-		fireElementalIDs=matchMonsters.getMonsterByType(5)
-		fireElementalExists=len(fireElementalIDs)
-		iceElementalIDs=matchMonsters.getMonsterByType(6)
-		iceElementalExists=len(iceElementalIDs)
-
-		if fireElementalExists and iceElementalExists:
-			for e in fireElementalIDs:
-				matchMonsters.setDestroyBeforeAttackByID(e)
-			for e in iceElementalIDs:
-				matchMonsters.setDestroyBeforeAttackByID(e)
-			log("Opposing Elementals destroy each other!")
-
-	#TODO move this check to spellbook
-	def checksAfterCombat(self):
-
-		for m in matchMonsters.monsterList:
-			if m.isAlive and m.HP<=0:
-				matchMonsters.setDestroyEOTByID(m.ID)
-				log(m.name+" dies.")
-
-		for p in matchParticipants.participantList:
-			if p.isAlive and p.HP<=0:
-				matchParticipants.setDestroyEOTByID(p.ID)
-				log(p.name+" dies.")
-
 	def filter(self,filterIDs):
 
 		newStack=[]
@@ -250,22 +221,22 @@ class WarlocksSpellBook(SpellBook):
 		if castSpellLH:
 			#for s in spellStack.stack:
 			#	dprint('!!',playerOrders['participantID'],s.casterID,s.targetID)
-			castSpellLH.targetID = self.spellSelectTarget( playerOrders['orderTargetLH'], castSpellLH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs, aliveOpponentsMatchIDs )
+			castSpellLH.targetID = self.spellSelectTarget( playerOrders['orderTargetLH'], castSpellLH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs)
 			castSpellLH.casterID = playerOrders['participantID']
 			castSpellLH.castTurn = currentTurn
 			spellStack.add(castSpellLH)
 			#for s in spellStack.stack:
 			#	dprint('!!',playerOrders['participantID'],s.casterID,s.targetID)
 		if castSpellRH:
-			castSpellRH.targetID = self.spellSelectTarget( playerOrders['orderTargetRH'], castSpellRH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs, aliveOpponentsMatchIDs )
+			castSpellRH.targetID = self.spellSelectTarget( playerOrders['orderTargetRH'], castSpellRH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs)
 			castSpellRH.casterID = playerOrders['participantID']
 			castSpellRH.castTurn = currentTurn
 			spellStack.add(castSpellRH)
 		if castSpellBH:
 			if castSpellBH.usedHand==1:
-				castSpellBH.targetID = self.spellSelectTarget( playerOrders['orderTargetLH'], castSpellBH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs, aliveOpponentsMatchIDs )
+				castSpellBH.targetID = self.spellSelectTarget( playerOrders['orderTargetLH'], castSpellBH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs)
 			if castSpellBH.usedHand==2:
-				castSpellBH.targetID = self.spellSelectTarget( playerOrders['orderTargetRH'], castSpellBH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs, aliveOpponentsMatchIDs )
+				castSpellBH.targetID = self.spellSelectTarget( playerOrders['orderTargetRH'], castSpellBH.defaultTarget, playerOrders['participantID'], aliveTargetsIDs)
 			castSpellBH.casterID = playerOrders['participantID']
 			castSpellBH.castTurn = currentTurn
 			spellStack.add(castSpellBH)
@@ -334,53 +305,37 @@ class WarlocksSpellBook(SpellBook):
 		
 		return target
 
-	def checkAttackTarget(self,monster,checkParticipants=1,checkHands=1,checkMonsters=1,checkBlindness=1,checkInvisibility=1):
+	def checksAfterResolution(self):
 
-		target=None
+		#if both types of elems present, mark them for death before attacks
+		fireElementalIDs=matchMonsters.getMonsterByType(5)
+		fireElementalExists=len(fireElementalIDs)
+		iceElementalIDs=matchMonsters.getMonsterByType(6)
+		iceElementalExists=len(iceElementalIDs)
 
-		if checkParticipants:
-			if 1<=monster.attackID<=8: #spell is meant for a player
-				if monster.attackID in aliveParticipantsIDs:  #is there an alive participant with this ID?
-					target=matchParticipants.getParticipantByID(monster.attackID)
-				else: #there is no participant with this ID now
-					monster.attackID=0 #this generally should not happen, but we can safely change target to nobody
+		if fireElementalExists and iceElementalExists:
+			for e in fireElementalIDs:
+				matchMonsters.setDestroyBeforeAttackByID(e)
+			for e in iceElementalIDs:
+				matchMonsters.setDestroyBeforeAttackByID(e)
+			log("Opposing Elementals destroy each other!")
 
-		if checkHands:
-			if 11<=monster.attackID<=82: #spell is meant for a monster summoned from a hand
-				if monster.attackID in aliveParticipantsHandsIDs: #is there a hand with this ID?
-					target=matchMonsters.getMonsterByTurnAndHand(currentTurn,monster.attackID)
-					if target: #there is a hand with this ID and it did summon monster this turn
-						monster.attackID=target.ID
-					else: #there is a hand with this ID, but it didn't summon monster this turn
-						#log(caster.name+' casts '+spell.name+' at monster '+handOwner.name+' summons with '+handName+'.')
-						monster.attackID=0
-				else: #there is no hand with this ID now
-					monster.attackID=0 #this generally should not happen, but we can safely change target to nobody
-		
-		if checkMonsters:
-			if monster.attackID>100: #spell is meant for a monster
-				if monster.attackID in aliveMonstersIDs:  #is there an alive monster with this ID?
-					target=matchMonsters.getMonsterByID(monster.attackID)
-				else: #there is no monster with this ID now
-					monster.attackID #this generally should not happen, but we can safely change target to nobody
+	def checksAfterCombat(self):
 
-		if (monster.attackID and not target): #if targetID was for some reason not in any range allocated for targets we check
-			monster.attackID=0 #this generally should not happen, but we can safely change target to nobody
+		for m in matchMonsters.monsterList:
+			if m.isAlive:
+				if m.HP<=0:
+					matchMonsters.setDestroyEOTByID(m.ID)
+					log(m.name+" dies.")
+				else:
+					for s in m.statuses:
+						if m.statuses[s]!=9999:
+							m.statuses[s]-=1
 
-		if monster.attackID==0: #we cast this spell at nobody
-			log(monster.name+' wonders around aimlessly.')
-		elif monster.attackID and monster.ID!=target.ID: #we cast this spell at another participant or a monster
-			if checkBlindness and monster.statuses['Blindness']: #caster is Blind
-				log(monster.name+' swings wildly at '+target.name+' but misses due to blindness.')
-			elif checkInvisibility and target.statuses['Invisibility']: #target is Invisible
-				log(monster.name+' swings wildly at '+target.name+' but misses due to invisibility.')
-			else:
-				log(monster.name+' attacks '+target.name+'.')
-		else:
-			log(monster.name+' attacks '+target.name+'.')
-		
-		return target
-
+		for p in matchParticipants.participantList:
+			if p.isAlive and p.HP<=0:
+				matchParticipants.setDestroyEOTByID(p.ID)
+				log(p.name+" dies.")
 
 	def castSpellDispelMagic(self,spell):
 		
@@ -448,7 +403,7 @@ class WarlocksSpellBook(SpellBook):
 		target=self.checkSpellTarget(spell,1,0,1,1,1,1) #you can't target monsters at monsters summoned with hands this turn
 
 		if target.statuses['MShield']>0:
-			log(caster.name+"'s "+newMonster.spellName+' is absorbed into a Counterspell glow.')
+			log(caster.name+"'s Goblin is absorbed into a Counterspell glow.")
 		else:
 			spell.resolve = 1
 		#self.castSpellSummonMonster(spell,monsterType)
@@ -464,7 +419,7 @@ class WarlocksSpellBook(SpellBook):
 		target=self.checkSpellTarget(spell,1,0,1,1,1,1) #you can't target monsters at monsters summoned with hands this turn
 
 		if target.statuses['MShield']>0:
-			log(caster.name+"'s "+newMonster.spellName+' is absorbed into a Counterspell glow.')
+			log(caster.name+"'s Ogre is absorbed into a Counterspell glow.")
 		else:
 			spell.resolve = 1
 		#self.castSpellSummonMonster(spell,monsterType)
@@ -480,7 +435,7 @@ class WarlocksSpellBook(SpellBook):
 		target=self.checkSpellTarget(spell,1,0,1,1,1,1) #you can't target monsters at monsters summoned with hands this turn
 
 		if target.statuses['MShield']>0:
-			log(caster.name+"'s "+newMonster.spellName+' is absorbed into a Counterspell glow.')
+			log(caster.name+"'s Troll is absorbed into a Counterspell glow.")
 		else:
 			spell.resolve = 1
 		#self.castSpellSummonMonster(spell,monsterType)
@@ -496,7 +451,7 @@ class WarlocksSpellBook(SpellBook):
 		target=self.checkSpellTarget(spell,1,0,1,1,1,1) #you can't target monsters at monsters summoned with hands this turn
 
 		if target.statuses['MShield']>0:
-			log(caster.name+"'s "+newMonster.spellName+' is absorbed into a Counterspell glow.')
+			log(caster.name+"'s Giant is absorbed into a Counterspell glow.")
 		else:
 			spell.resolve = 1
 		#self.castSpellSummonMonster(spell,monsterType)
@@ -539,6 +494,12 @@ class WarlocksSpellBook(SpellBook):
 				newMonster.controllerID=target.controllerID
 			monsterID=matchMonsters.getNextMonsterID()
 			newMonster.setIDs(monsterID)
+
+			orderedtargetID=-1
+			if orderedtargetID==-1:
+				orderedtargetID=random.choice(matchParticipants.getAliveOpponentsIDs(spell.casterID))
+			newMonster.attackID=orderedtargetID
+
 			matchMonsters.monsterList.append(newMonster)
 			aliveMonstersIDs.append(newMonster.ID)
 			log(newMonster.name+' is summoned to serve '+caster.name+'.')
@@ -1208,7 +1169,6 @@ class WarlocksSpellBook(SpellBook):
 					m.decreaseHP(5)
 					log(m.name+" is frozen by the raging Ice Storm, for 5 damage.")
 
-
 class WarlocksActor(Actor):
 	def __init__(self,actorType,name,HP,maxHP):
 		Actor.__init__(self,actorType,name,HP,maxHP)
@@ -1321,38 +1281,45 @@ class WarlocksMonster(WarlocksActor):
 	def __init__(self,controllerID,monsterType,summonerID,summonerHandID,summonTurn):
 		
 		self.monsterTypes={
-1: {'className': 'Goblin', 'startHP': 1, 'maxHP': 2}, 
-2: {'className': 'Ogre', 'startHP': 2, 'maxHP': 3}, 
-3: {'className': 'Troll', 'startHP': 3, 'maxHP': 4}, 
-4: {'className': 'Giant', 'startHP': 4, 'maxHP': 5},
-5: {'className': 'Fire Elemental', 'startHP': 3, 'maxHP': 4}, 
-6: {'className': 'Ice Elemental', 'startHP': 3, 'maxHP': 4}
+1: {'className': 'Goblin', 'startHP': 1, 'maxHP': 2, 'attackDamage': 1, 'attackType': 'Physical', 'attacksAll': 0}, 
+2: {'className': 'Ogre', 'startHP': 2, 'maxHP': 3, 'attackDamage': 2, 'attackType': 'Physical', 'attacksAll': 0}, 
+3: {'className': 'Troll', 'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Physical', 'attacksAll': 0}, 
+4: {'className': 'Giant', 'startHP': 4, 'maxHP': 5, 'attackDamage': 4, 'attackType': 'Physical', 'attacksAll': 0},
+5: {'className': 'Fire Elemental', 'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Fire', 'attacksAll': 1}, 
+6: {'className': 'Ice Elemental', 'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Ice', 'attacksAll': 1}
 }
 		if monsterType not in self.monsterTypes:
 			return
 
-		self.controllerID=controllerID
-		self.monsterType=monsterType
-		self.spellName='Summon '+self.monsterTypes[monsterType]['className']
-		monsterName=self.generateMonsterName(monsterType)
-		self.attackID=0
 		self.summonerID=summonerID
 		self.summonerHandID=summonerHandID
 		self.summonTurn=summonTurn
+
+		self.controllerID=controllerID
+		self.monsterType=monsterType
+
+		self.attackID=0
+		self.attackDamage=self.monsterTypes[monsterType]['attackDamage']
+		self.attackType=self.monsterTypes[monsterType]['attackType'] # Physical, Fire, Ice
+		self.attacksAll=self.monsterTypes[monsterType]['attacksAll']
+
 		self.destroyBeforeAttack=0
 		self.destroyEOT=0
-		actorType=2 # monster
 
-		WarlocksActor.__init__(self,actorType,monsterName,self.monsterTypes[monsterType]['startHP'],self.monsterTypes[monsterType]['maxHP'])
-	
+		actorType=2 # monster
+		monsterName=self.generateMonsterName(monsterType)
+		WarlocksActor.__init__(self,actorType,monsterName,self.monsterTypes[monsterType]['startHP'],self.monsterTypes[monsterType]['maxHP'])	
+
+		#TODO move this to settings?
 		match monsterType:
 			case 1 | 2 | 3 | 4: # Goblin | Ogre | Troll | Giant
-				self.attacksAll=0
+				#self.attacksAll=0
+				pass
 			case 5: # Fire Elemental
-				self.attacksAll=1
+				#self.attacksAll=1
 				self.statuses['ResistHeat']=9999
 			case 6: # Ice Elemental
-				self.attacksAll=1
+				#self.attacksAll=1
 				self.statuses['ResistCold']=9999
 
 	def generateMonsterName(self,monsterType):
@@ -1458,11 +1425,12 @@ class WarlocksMonsters:
 	def getNextMonsterID(self):
 		return 100+len(self.monsterList)+1
 
-	def addMonster(self,controllerID,monsterType,summonerID,summonerHandID,summonTurn):
+	def addMonster(self,controllerID,monsterType,summonerID,summonerHandID,summonTurn,attackID):
 		newMonster=WarlocksMonster(controllerID,monsterType,summonerID,summonerHandID,summonTurn)
 		if not newMonster:
 			return #TODO error monster not created
 		#self.monsterCount+=1
+		newMonster.attackID=attackID
 		newMonster.setIDs(self.getNextMonsterID())
 		self.monsterList.append(newMonster)
 
@@ -1530,6 +1498,88 @@ class WarlocksMonsters:
 			if m.isAlive and m.destroyEOT:
 				m.isAlive=0
 
+	def giveAttackOrders(self,playerOrders):
+
+		for participantID in playerOrders:
+			if playerOrders[participantID]['attackOrders']:
+				for ID in playerOrders[participantID]['attackOrders']:
+					if ID>100: #order to existing monster
+						m=self.getMonsterByID(ID)
+					elif 10<ID<100: #order to a hand
+						m=self.getMonsterByTurnAndHand(currentTurn,ID)
+					if m and m.controllerID==participantID:
+						m.attackID=playerOrders[participantID]['attackOrders'][ID]
+						controller=matchParticipants.getParticipantByID(m.controllerID)
+						target=getActorByID(m.attackID)
+						log(controller.name+" orders " + m.name + " to attack " + target.name)
+
+	def attackAction(self, a, d): #attacker,defender
+
+		if a.statuses['Paralysis']>0:
+			log(a.name+" can't move to attack.")
+			return
+		if a.statuses['Amnesia']>0:
+			log(a.name+" forgets to attack anyone.")
+			return
+		if a.statuses['Fear']>0:
+			log(a.name+" is too scared to attack.")
+			return
+		if a.statuses['Maladroitness']>0:
+			log(a.name+" tries to attack, but trips on its feet.")
+			return
+
+		if a.attackType=='Fire': 
+			if d.statuses['ResistHeat']>0:
+				log(d.name+" basks in the fiery heat.")
+			elif d.statuses['PShield']>0:
+				log(d.name+"'s shield keeps the "+a.name+' at bay.')
+			else:	
+				d.decreaseHP(a.attackDamage)
+				log(d.name+" is burnt for "+str(a.attackDamage)+" damage.")
+		elif a.attackType=='Ice': 
+			if d.statuses['ResistCold']>0:
+				log(d.name+" enjoys the icy chill.")
+			elif d.statuses['PShield']>0:
+				log(d.name+"'s shield keeps the "+a.name+' at bay.')
+			else:	
+				d.decreaseHP(a.attackDamage)
+				log(d.name+" is frozen for "+str(a.attackDamage)+" damage.")
+		elif a.attackType=='Physical': 
+			if d.statuses['PShield']>0:
+				log(a.name+" attacks "+d.name+', but is deflected by a shield.')
+			else:	
+				d.decreaseHP(a.attackDamage)
+				log(a.name+" attacks "+d.name+" for "+str(a.attackDamage)+" damage.")
+
+	def attackPhase(self):
+
+		for m in self.monsterList:
+			if m.isAlive:
+				if m.attacksAll:
+					for p in matchParticipants.participantList:
+						if p.isAlive:
+							self.attackAction(m,p)
+					for mm in self.monsterList:
+						if mm.isAlive:
+							self.attackAction(m,mm)
+				elif m.attackID>0:
+					target=matchParticipants.getParticipantByID(m.attackID)
+					if not target:
+						target=matchMonsters.getMonsterByID(m.attackID)
+					if not target:
+						target=matchMonsters.getMonsterByTurnAndHand(currentTurn,m.attackID)
+					if not target:
+						m.attackID=0
+					if m.statuses['Blindness']>0:
+						log(m.name+' attacks '+target.name+' but misses due to Blindness.')
+					elif  target.statuses['Invisibility']>0:
+						log(m.name+' attacks '+target.name+' but misses due to Invisibility.')
+					else:
+						self.attackAction(m,target)
+				else:
+					log(m.name+' wanders around aimlessly.')
+
+
 def getActorByID(actorID):
 	target=0
 	if 1<=actorID<=8:
@@ -1552,11 +1602,11 @@ def tmpInitMatchActors():
 		matchParticipants.addParticipant(p['playerID'], p['playerName'], p['teamID'])
 
 	matchCreaturesInit=[
-{'controllerID': 1, 'monsterType': 2, 'summonerID': 1, 'summonerHandID': 1, 'summonTurn': 4},
-{'controllerID': 2, 'monsterType': 1, 'summonerID': 2, 'summonerHandID': 2, 'summonTurn': 3}
+{'controllerID': 1, 'monsterType': 2, 'summonerID': 1, 'summonerHandID': 11, 'summonTurn': 4, 'attackID': 2},
+{'controllerID': 2, 'monsterType': 1, 'summonerID': 2, 'summonerHandID': 22, 'summonTurn': 3, 'attackID': 1}
 ]
 	for c in matchCreaturesInit:
-		matchMonsters.addMonster(c['controllerID'], c['monsterType'], c['summonerID'], c['summonerHandID'], c['summonTurn'])
+		matchMonsters.addMonster(c['controllerID'], c['monsterType'], c['summonerID'], c['summonerHandID'], c['summonTurn'], c['attackID'])
 
 def tmpPrintMatchActorsStatus():
 	for p in matchParticipants.participantList:
@@ -1573,25 +1623,28 @@ def tmpMakeTurn():
 	'matchID': 123,
 	'turnNum': 6,
 	'participantID': 1,
-	'gesturesLH': 'DDDDWFP', #consider gesture orders parsed and attached for now
-	'gesturesRH': 'DDDDDSD',
+	'gesturesLH': 'DDDDSFW', #consider gesture orders parsed and attached for now
+	'gesturesRH': 'DDDDDDD',
 	'orderSpellLH': -1,
 	'orderSpellRH': -1,
-	'orderTargetLH': 101,
-	'orderTargetRH': 102,
-	'castDelayedSpell': 0
+	'orderTargetLH': 1,
+	'orderTargetRH': -1,
+	'castDelayedSpell': 0,
+	'attackOrders': {11: 101, 12:-1, 101:2}
+
 },
 2: {
 	'matchID': 123,
 	'turnNum': 6,
 	'participantID': 2,
-	'gesturesLH': 'DDCSWWS', #consider gesture orders parsed and attached for now
+	'gesturesLH': 'DDCDSWD', #consider gesture orders parsed and attached for now
 	'gesturesRH': 'DSCDDDD',
 	'orderSpellLH': -1,
 	'orderSpellRH': -1,
-	'orderTargetLH': -1,
+	'orderTargetLH': 101,
 	'orderTargetRH': -1,
-	'castDelayedSpell': 0
+	'castDelayedSpell': 0,
+	'attackOrders': {21: -1, 22: -1}
 }
 }
 
@@ -1599,10 +1652,10 @@ def tmpMakeTurn():
 
 	spellStack=WarlocksSpellStack()
 
-	global aliveOpponentsMatchIDs
+	#global aliveOpponentsMatchIDs
 
 	for participantID in ordersTurn:
-		aliveOpponentsMatchIDs=matchParticipants.getAliveOpponentsIDs(participantID)
+		#aliveOpponentsMatchIDs=matchParticipants.getAliveOpponentsIDs(participantID)
 		matchedSpells=currentSpellBook.matchSpellPattern(ordersTurn[participantID]['gesturesLH'],ordersTurn[participantID]['gesturesRH'])
 		currentSpellBook.selectSpellsForStack(matchedSpells,ordersTurn[participantID],spellStack)
 		if ordersTurn[participantID]['castDelayedSpell']:
@@ -1627,13 +1680,15 @@ def tmpMakeTurn():
 
 	spellStack.resolve(currentSpellBook)
 
-	spellStack.checksAfterResolution()
+	currentSpellBook.checksAfterResolution()
 
 	matchMonsters.destroyMonstersBeforeAttack()
 
-	#matchMonsters.attack()
+	matchMonsters.giveAttackOrders(ordersTurn)
 
-	spellStack.checksAfterCombat()
+	matchMonsters.attackPhase()
+
+	currentSpellBook.checksAfterCombat()
 
 	matchMonsters.destroyMonstersEOT()
 
@@ -1647,7 +1702,7 @@ aliveParticipantsIDs=[]
 aliveParticipantsHandsIDs=[]
 aliveMonstersIDs=[]
 aliveTargetsIDs=[]
-aliveOpponentsMatchIDs=[]
+#aliveOpponentsMatchIDs=[]
 currentTurn=6
 
 tmpInitMatchActors()

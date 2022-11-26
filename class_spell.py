@@ -36,7 +36,7 @@ class SpellBook:
 					possibleSpellsRH.append(spellTmp) # add spell+pattern to list of possible LH spells
 		return {'possibleSpellsLH': possibleSpellsLH, 'possibleSpellsRH': possibleSpellsRH}
 
-	def spellSelectTarget(self,orderTargetID,spellDefaultTarget,participantID,aliveTargetsIDs,aliveOpponentsMatchIDs):
+	def spellSelectTarget(self,orderTargetID,spellDefaultTarget,participantID,aliveTargetsIDs):
 		
 		targetID=-1
 		if orderTargetID==0:
@@ -46,7 +46,8 @@ class SpellBook:
 		elif spellDefaultTarget == 'self':
 			targetID=participantID # target at self
 		elif spellDefaultTarget == 'opponent':
-			targetID=random.choice(aliveOpponentsMatchIDs) # target at a random target
+			targetID=matchParticipants.getAliveOpponentsIDs(participantID) # target at a random target
+#			targetID=random.choice(aliveOpponentsMatchIDs) # target at a random target
 		else: # castSpellLH.defaulTarget == 'nobody':
 			targetID=0 # target at nobody
 		return targetID
