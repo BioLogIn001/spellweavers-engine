@@ -78,6 +78,7 @@ class Spell:
 		self.targetID = 0
 		self.usedHand = 0
 		self.castTurn = 0
+		self.resolve = 0
 
 	def printCastText(self):
 		print("Player "+str(self.casterID)+" uses hand "+str(self.usedHand)+" to cast "+self.name+" at target "+str(self.targetID))
