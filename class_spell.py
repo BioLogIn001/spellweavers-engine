@@ -1,5 +1,6 @@
 import re
 import random
+from functions_output import *
 
 class SpellBook:
 	def __init__(self, spellbookTitle, spellbookDictionary):
@@ -36,22 +37,6 @@ class SpellBook:
 					possibleSpellsRH.append(spellTmp) # add spell+pattern to list of possible LH spells
 		return {'possibleSpellsLH': possibleSpellsLH, 'possibleSpellsRH': possibleSpellsRH}
 
-	def spellSelectTarget(self,orderTargetID,spellDefaultTarget,participantID,aliveTargetsIDs):
-		
-		targetID=-1
-		if orderTargetID==0:
-			targetID=0 # target at nobody
-		elif (orderTargetID>0) and (orderTargetID in aliveTargetsIDs):
-			targetID=orderTargetID # target at player with this ID
-		elif spellDefaultTarget == 'self':
-			targetID=participantID # target at self
-		elif spellDefaultTarget == 'opponent':
-			targetID=matchParticipants.getAliveOpponentsIDs(participantID) # target at a random target
-#			targetID=random.choice(aliveOpponentsMatchIDs) # target at a random target
-		else: # castSpellLH.defaulTarget == 'nobody':
-			targetID=0 # target at nobody
-		return targetID
-
 class Spell:
 	def __init__(self, spellID, spellName, spellGestures, spellDefaultTarget, spellbookDictionary):
 		self.ID = spellID
@@ -80,6 +65,9 @@ class Spell:
 		self.usedHand = 0
 		self.castTurn = 0
 		self.resolve = 0
+
+	def printSpellDataTmp(self):
+		print('ID:'+str(self.ID)+' Name:'+self.name+' CasterID:'+str(self.casterID)+' TargetID:'+str(self.targetID)+' UsedHand:'+str(self.usedHand)+' castTurn:'+str(self.castTurn)+' Resolve:'+str(self.resolve))
 
 	def printCastText(self):
 		print("Player "+str(self.casterID)+" uses hand "+str(self.usedHand)+" to cast "+self.name+" at target "+str(self.targetID))
@@ -115,3 +103,79 @@ def searchSpellSetByLength(spellSet,selectedSpell,handCount):
 			if (not selectedSpell) or (selectedSpell.usedPattern['length']<spell.usedPattern['length']): # check which has longer pattern
 				selectedSpell=spell # replace current spell
 	return selectedSpell
+
+def checkSpellTarget(spell,matchActors,currentTurn,checkParticipants=1,checkHands=1,checkMonsters=1,checkBlindness=1,checkInvisibility=1,checkMMirror=1):
+
+	caster=matchActors.getParticipantByID(spell.casterID)
+	target=None
+
+	#spell.printSpellDataTmp()
+
+	if checkParticipants and spell.targetID in matchActors.getListOfParticipantsIDs():
+		target=matchActors.getParticipantByID(spell.targetID)
+	elif checkHands and spell.targetID in matchActors.getListOfParticipantsHandsIDs():
+		target=matchActors.getMonsterByTurnAndHand(currentTurn,spell.targetID)
+		if target: #there is a hand with this ID and it did summon monster this turn
+			spell.targetID=target.ID
+	elif checkMonsters and spell.targetID in matchActors.getListOfMonstersIDs():
+		target=matchActors.getMonsterByID(spell.targetID)
+
+	'''
+	if checkParticipants:
+		if spell.targetID in matchActors.getListOfParticipantsIDs():  #is there an alive participant with this ID?
+			target=matchActors.getParticipantByID(spell.targetID)
+		else: #there is no participant with this ID now
+			spell.targetID=0 #this generally should not happen, but we can safely change target to nobody
+
+	if checkHands:
+		if spell.targetID in matchActors.getListOfParticipantsHandsIDs(): #is there a hand with this ID?
+			target=matchActors.getMonsterByTurnAndHand(currentTurn,spell.targetID)
+			if target: #there is a hand with this ID and it did summon monster this turn
+				spell.targetID=target.ID
+			else: #there is a hand with this ID, but it didn't summon monster this turn
+				#log(caster.name+' casts '+spell.name+' at monster '+handOwner.name+' summons with '+handName+'.')
+				spell.targetID=0
+		else: #there is no hand with this ID now
+			spell.targetID=0 #this generally should not happen, but we can safely change target to nobody
+		
+	if checkMonsters:
+		if spell.targetID in matchActors.getListOfMonstersIDs(): #spell is meant for a monster
+			target=matchActors.getMonsterByID(spell.targetID)
+		else: #there is no monster with this ID now
+			spell.targetID=0 #this generally should not happen, but we can safely change target to nobody
+	'''
+
+	if (spell.targetID and not target): #if targetID was for some reason not in any range allocated for targets we check
+		spell.targetID=0 #this generally should not happen, but we can safely change target to nobody
+
+	#TODO check logic against cornercases - is both caster is blind AND target is invis, what is printed? what if MMirror is also present?
+	if spell.targetID and caster.ID!=target.ID: #we cast this spell at another participant or a monster
+		if checkBlindness and caster.statuses['Blindness']: #caster is Blind
+			log(caster.name+' casts '+spell.name+' at '+target.name+' but misses due to blindness.')
+			spell.targetID=0 #redirect to nobody
+		if checkInvisibility and target.statuses['Invisibility']: #target is Invisible
+			log(caster.name+' casts '+spell.name+' at '+target.name+' but misses due to invisibility.')
+			spell.targetID=0 #redirect to nobody
+		if checkMMirror and target.statuses['MagicMirror']: #target protected by Magic Mirror
+			if target.statuses['Blindness']:
+				log(target.name+' reflects the spell at '+caster.name+', but misses due to Blindness.')
+				spell.targetID=0
+			elif caster.statuses['Invisibility']:
+				log(target.name+' reflects the spell at '+caster.name+', but misses due to invisibility.')
+				spell.targetID=0
+			elif caster.statuses['MagicMirror']: #caster is also protected by Magic Mirror
+				log(caster.name+' casts '+spell.name+' at '+target.name+'. The spell bounces between Magic Mirrors until it is gone.')
+				spell.targetID=0
+			else:
+				log(caster.name+' casts '+spell.name+' at '+target.name+'. The spell bounces off Magic Mirror back to '+caster.name+'.')
+				spell.targetID=caster.ID #spell is mirrored
+				target=caster
+
+	#spell.printSpellDataTmp()
+					
+	if spell.targetID==0: #we cast this spell at nobody
+		log(caster.name+' casts '+spell.name+' at nobody.')
+	else:
+		log(caster.name+' casts '+spell.name+' at '+target.name+'.')
+		
+	return target

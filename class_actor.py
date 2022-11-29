@@ -7,6 +7,15 @@ class Actor:
 		self.maxHP=maxHP
 		self.isAlive=1
 
+	def setIDs(self,ID):
+		self.ID=ID
+
+	def decreaseHP(self,diff):
+		self.HP-=diff
+
+	def increaseHP(self,diff):
+		self.HP+=diff
+
 	def actorStatusReport(self):
 		statusStr='Name: '+self.name
 		statusStr+=', HP: '+str(self.HP)
