@@ -24,6 +24,7 @@ class WarlocksActor(Actor):
 		'Maladroitness': 0,
 		'CharmPerson': 0,
 		'CharmMonster': 0,
+		'AntiSpell': 0,
 		
 		'Disease': 0,
 		'Poison': 0,
@@ -75,6 +76,12 @@ class WarlocksActor(Actor):
 		self.paralyzedByID = 0
 		self.charmedByID = 0
 
+	def affectedByPermanentMindspell(self):
+
+		if self.statuses['Paralysis']==9999 or self.statuses['Amnesia']==9999 or self.statuses['Fear']==9999 or self.statuses['Maladroitness']==9999 or self.statuses['CharmPerson']==9999:
+			return 1
+		return 0
+
 class WarlocksParticipant(WarlocksActor):
 	def __init__(self,playerID,playerName,teamID):
 		
@@ -94,6 +101,7 @@ class WarlocksParticipant(WarlocksActor):
 		self.stateStab=0
 		self.stateCastClapOfLightning=0
 		self.stateSurrender=0
+		self.destroyEOT=0
 
 	def setHandIDs(self):
 		#self.ID=participantID
@@ -102,7 +110,7 @@ class WarlocksParticipant(WarlocksActor):
 		self.LHName='Left Hand'
 		self.RHName='Right Hand'
 
-	def setDestroyEOT():
+	def setDestroyEOT(self):
 		self.destroyEOT=1
 
 	def printParticipantStatus(self):
@@ -145,23 +153,10 @@ class WarlocksMonster(WarlocksActor):
 		if self.monsterTypes[monsterType]['initialStatuses']:
 			for s in self.monsterTypes[monsterType]['initialStatuses']:
 				self.statuses[s]=self.monsterTypes[monsterType]['initialStatuses'][s]
-		'''
-		#TODO move this to settings?
-		match monsterType:
-			case 1 | 2 | 3 | 4: # Goblin | Ogre | Troll | Giant
-				#self.attacksAll=0
-				pass
-			case 5: # Fire Elemental
-				#self.attacksAll=1
-				self.statuses['ResistHeat']=9999
-			case 6: # Ice Elemental
-				#self.attacksAll=1
-				self.statuses['ResistCold']=9999
-		'''
 
 	def generateMonsterName(self,monsterType):
 
-		#TODO research how ravenblack behaves with MANY monsters - does it recycle names?
+		#TODO ravenblack recycle names of the dead and adds prefix 'Very ' if namelist iteration is depleted
 		#TODO decide on this implementation - should we somehow mark the names on the list and allocate free names only?
 		monsterName=''
 		monsterNames={
@@ -177,13 +172,13 @@ class WarlocksMonster(WarlocksActor):
 
 		return monsterName
 
-	def setDestroyNow():
+	def setDestroyNow(self):
 		self.isAlive=0
 
-	def setDestroyBeforeAttack():
+	def setDestroyBeforeAttack(self):
 		self.destroyBeforeAttack=1
 
-	def setDestroyEOT():
+	def setDestroyEOT(self):
 		self.destroyEOT=1
 
 	def printMonsterStatus(self,controllerName,attackTargetName):
@@ -236,7 +231,7 @@ class WarlocksActors:
 					return p
 				else:
 					break
-
+	
 	def getListOfParticipantsIDs(self,searchAliveOnly=1):
 		l=[]
 		for p in self.participantList:
@@ -292,19 +287,19 @@ class WarlocksActors:
 			if (not searchAliveOnly) or (searchAliveOnly and m.isAlive):
 				l.append(m.ID)
 		return l
-	'''
-	def markMonsterToDieBeforeAttack(self,ID):
+	
+	def setDestroyBeforeAttackByID(self,ID):
 		for m in self.monsterList:
 			if m.isAlive and m.ID==ID:
-				m.destroyBeforeAttack=1
+				m.setDestroyBeforeAttack()
 				break
 
-	def markMonsterToDieEOT(self,ID):
+	def setDestroyEOTByID(self,ID):
 		for m in self.monsterList:
 			if m.isAlive and m.ID==ID:
 				m.setDestroyEOT()
 				break
-	'''
+	
 	def getActorByID(self,ID,searchAliveOnly=1):
 		target=0
 		if ID in self.getListOfParticipantsIDs(searchAliveOnly):
@@ -323,7 +318,7 @@ class WarlocksActors:
 				if m.HP<=0:
 					#matchMonsters.setDestroyEOTByID(m.ID)
 					m.setDestroyEOT()
-					log(m.name+" dies.")
+					#log(m.name+" dies.")
 				else:
 					for s in m.statuses:
 						if m.statuses[s]!=9999:
@@ -332,7 +327,7 @@ class WarlocksActors:
 		for p in self.participantList:
 			if p.isAlive and p.HP<=0:
 				p.setDestroyEOT()
-				log(p.name+" dies.")
+				#log(p.name+" dies.")
 
 	def printMatchActorsStatus(self):
 		for p in self.participantList:
@@ -340,7 +335,7 @@ class WarlocksActors:
 				p.printParticipantStatus()
 		for m in self.monsterList:
 			if m.isAlive:
-				controller=self.getParticipantByID(m.controllerID)
+				controller=self.getParticipantByID(m.controllerID,0)
 				controllerName=controller.name
 				attackTarget=self.getParticipantByID(m.attackID)
 				if attackTarget:
