@@ -163,6 +163,7 @@ def destroyMonstersBeforeAttack(matchActors):
 	for m in matchActors.monsterList:
 		if m.isAlive and m.destroyBeforeAttack:
 			m.isAlive=0
+			matchData.addLogEntry(m.ID,11,'resultActorDies',name=m.name)
 
 def checksEOT(matchActors,matchGestures):
 
@@ -312,10 +313,10 @@ def attackPhase(matchActors):
 
 def tmpMakeTurn():
 
-	currentSpellBook.determineGestures(ordersTurn,matchData)
+	matchSpellBook.determineGestures(ordersTurn,matchData)
 
 	for participantID in ordersTurn:
-		spellStack.matchSpellPattern(participantID,matchGestures,currentSpellBook.Spells)
+		spellStack.matchSpellPattern(participantID,matchGestures,matchSpellBook.Spells)
 
 	for participantID in ordersTurn:
 		spellStack.selectSpellsForStack(ordersTurn[participantID],matchData,currentTurn)
@@ -336,13 +337,13 @@ def tmpMakeTurn():
 	spellStack.sortByID()
 
 	#attemps to cast spells on stack
-	spellStack.cast(currentSpellBook,matchData,currentTurn)
+	spellStack.cast(matchSpellBook,matchData,currentTurn)
 
 	#make pre-resolution checks - multiple mindspells, multiple elemental spells, etc
-	spellStack.checksBeforeResolution(currentSpellBook,matchData)
+	spellStack.checksBeforeResolution(matchSpellBook,matchData)
 
 	#resolve spells that were successfully cast
-	spellStack.resolve(currentSpellBook,matchData,currentTurn)
+	spellStack.resolve(matchSpellBook,matchData,currentTurn)
 
 	spellStack.checksAfterResolution(matchData)
 
@@ -421,7 +422,7 @@ ordersTurn = {
 }
 }
 
-currentSpellBook=WarlocksSpellBook()
+matchSpellBook=WarlocksSpellBook()
 
 spellStack=WarlocksSpellStack()
 

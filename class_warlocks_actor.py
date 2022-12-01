@@ -217,13 +217,13 @@ class WarlocksMatchData:
 	def setCurrentTurn(self,turn):
 		self.currentTurn=turn
 
-	def addLogEntry(self, actorID, strType, strCode, name='', targetname='', attackname='', damage='', handname=''):
+	def addLogEntry(self, actorID, strType, strCode, name='', targetname='', spellname='', attackname='', damage='', handname=''):
 		
 		if strCode not in warlocksStringsEN:
 			return
 
 		#save self.matchID,self.currentTurn,actorID
-		strf=warlocksStringsEN[strCode].format(name=name,targetname=targetname,attackname=attackname,damage=damage,handname=handname)
+		strf=warlocksStringsEN[strCode].format(name=name,targetname=targetname,spellname=spellname,attackname=attackname,damage=damage,handname=handname)
 		#style with strType
 		print(strf)
 
