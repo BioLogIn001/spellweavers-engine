@@ -1,4 +1,4 @@
-from class_warlocks_actor import WarlocksActors, WarlocksMonster
+from class_warlocks_actor import WarlocksMatchData, WarlocksMonster
 from class_spell import SpellStack
 import random
 from functions_output import *
@@ -86,11 +86,13 @@ class WarlocksSpellStack(SpellStack):
 			if (castSpellLH.ID in [10,12,26,27,28,29]) and (caster.statuses['Permanency']>0) and ('makeLHSpellPermanent' in playerOrders):
 				castSpellLH.duration=9999
 				caster.statuses['Permanency']=0
-				log(caster.name+' attempts to make the spell permanent!')
+				matchData.addLogEntry(p.ID,7,'effectPermanency',name=caster.name)
+				#log(caster.name+' attempts to make the spell permanent!')
 			if (caster.statuses['DelayEffect']>0) and ('storeLHSpell' in playerOrders):
 				caster.stateDelayedSpell=castSpellLH
 				caster.statuses['DelayEffect']=0
-				log(caster.name+' banks a spell for later.')
+				matchData.addLogEntry(p.ID,7,'effectDelaySpell',name=caster.name)
+				#log(caster.name+' banks a spell for later.')
 			else:
 				self.add(castSpellLH)
 
@@ -102,11 +104,13 @@ class WarlocksSpellStack(SpellStack):
 			if (castSpellRH.ID in [10,12,26,27,28,29]) and (caster.statuses['Permanency']>0) and ('makeRHSpellPermanent' in playerOrders):
 				castSpellRH.duration=9999
 				caster.statuses['Permanency']=0
-				log(caster.name+' attempts to make the spell permanent!')
+				matchData.addLogEntry(p.ID,7,'effectPermanency',name=caster.name)
+				#log(caster.name+' attempts to make the spell permanent!')
 			if (caster.statuses['DelayEffect']>0) and ('storeRHSpell' in playerOrders):
 				caster.stateDelayedSpell=castSpellRH
 				caster.statuses['DelayEffect']=0
-				log(caster.name+' banks a spell for later.')
+				matchData.addLogEntry(p.ID,7,'effectDelaySpell',name=caster.name)
+				#log(caster.name+' banks a spell for later.')
 			else:
 				self.add(castSpellRH)
 
@@ -117,24 +121,28 @@ class WarlocksSpellStack(SpellStack):
 				if (castSpellBH.ID in [10,12,26,27,28,29]) and (caster.statuses['Permanency']>0) and ('makeLHSpellPermanent' in playerOrders):
 					castSpellBH.duration=9999
 					caster.statuses['Permanency']=0
-					log(caster.name+' attempts to make the spell permanent!')
+					matchData.addLogEntry(p.ID,7,'effectPermanency',name=caster.name)
+					#log(caster.name+' attempts to make the spell permanent!')
 			if castSpellBH.usedHand==2:
 				castSpellBH.targetID = self.spellSelectTarget( playerOrders['orderTargetRH'], castSpellBH.defaultTarget, playerOrders['participantID'], matchActors)
 				if (castSpellBH.ID in [10,12,26,27,28,29]) and (caster.statuses['Permanency']>0) and ('makeRHSpellPermanent' in playerOrders):
 					castSpellBH.duration=9999
 					caster.statuses['Permanency']=0
-					log(caster.name+' attempts to make the spell permanent!')
+					matchData.addLogEntry(p.ID,7,'effectPermanency',name=caster.name)
+					#log(caster.name+' attempts to make the spell permanent!')
 			castSpellBH.casterID = playerOrders['participantID']
 			castSpellBH.castTurn = currentTurn
 
 			if (caster.statuses['DelayEffect']>0) and (castSpellBH.usedHand==1) and ('storeLHSpell' in playerOrders):
 				caster.stateDelayedSpell=castSpellBH
 				caster.statuses['DelayEffect']=0
-				log(caster.name+' banks a spell for later.')
+				matchData.addLogEntry(p.ID,7,'effectDelaySpell',name=caster.name)
+				#log(caster.name+' banks a spell for later.')
 			elif (caster.statuses['DelayEffect']>0) and (castSpellBH.usedHand==2) and ('storeRHSpell' in playerOrders):
 				caster.stateDelayedSpell=castSpellBH
 				caster.statuses['DelayEffect']=0
-				log(caster.name+' banks a spell for later.')
+				matchData.addLogEntry(p.ID,7,'effectDelaySpell',name=caster.name)
+				#log(caster.name+' banks a spell for later.')
 			else:
 				self.add(castSpellBH)
 
@@ -147,14 +155,16 @@ class WarlocksSpellStack(SpellStack):
 					#TODO replace [15,16,17,18,19,20] with .getIDsOfMindSpells or something
 					if s.targetID==p.ID and s.resolve==1 and s.ID in [15,16,17,18,19,20]:
 						s.resolve=0
-				log(p.name+" shakes his head and regains control, as enchantments cancel each other out.")
+				matchData.addLogEntry(p.ID,6,'effectMindSpellCancel',targetname=p.name)
+				#log(p.name+" shakes his head and regains control, as enchantments cancel each other out.")
 		for m in matchActors.monsterList: #checking multiple mindspells on monsters
 			if m.isAlive and m.stateMindSpellsThisTurn>1:
 				m.removeMindSpells()
 				for s in self.stack:
 					if s.targetID==m.ID and s.resolve==1 and s.ID in [15,16,17,18,19,20]:
 						s.resolve=0
-				log(m.name+" shakes his head and regains control, as enchantments cancel each other out.")
+				matchData.addLogEntry(p.ID,6,'effectMindSpellCancel',targetname=m.name)
+				#log(m.name+" shakes his head and regains control, as enchantments cancel each other out.")
 
 		fireStormsThisTurn=0
 		iceStormsThisTurn=0
@@ -172,7 +182,8 @@ class WarlocksSpellStack(SpellStack):
 					#TODO replace [39,40] with .getIDsOfStormSpells or something
 					if s.resolve==1 and s.ID in [39,40]:
 						s.resolve=0
-				log("Fire and Ice storms cancel each other out, leaving just a gentle breeze.")
+				matchData.addLogEntry(p.ID,10,'effectFireStormIceStormCancel')
+				#log("Fire and Ice storms cancel each other out, leaving just a gentle breeze.")
 			if iceElementalExists:
 				for s in self.stack:
 					#TODO replace [39] with .getIDsOfFireStormSpells or something
@@ -180,11 +191,13 @@ class WarlocksSpellStack(SpellStack):
 						s.resolve=0
 				for e in iceElementalIDs:
 					matchActors.setDestroyBeforeAttackByID(e)
-				log("Ice Elemental melts, calming and cooling the Fire Storm.")
+				matchData.addLogEntry(p.ID,10,'effectFireStormIceElementalCancel')
+				#log("Ice Elemental melts, calming and cooling the Fire Storm.")
 			if fireElementalExists:
 				for e in fireElementalIDs:
 					matchActors.setDestroyBeforeAttackByID(e)
-				log("The Fire Elemental flies away with the storm.")
+				matchData.addLogEntry(p.ID,10,'effectElementalAbsorbedByStorm',name=e.name)
+				#log("The Fire Elemental flies away with the storm.")
 
 		if iceStormsThisTurn:
 			#if fireStormsThisTurn:
@@ -199,11 +212,13 @@ class WarlocksSpellStack(SpellStack):
 						s.resolve=0
 				for e in fireElementalIDs:
 					matchActors.setDestroyBeforeAttackByID(e)
-				log("The Fire Elemental melts the oncoming Ice Storm, and is destroyed by the ensuing water.")
+				matchData.addLogEntry(p.ID,10,'effectIceStormFireElementalCancel')
+				#log("The Fire Elemental melts the oncoming Ice Storm, and is destroyed by the ensuing water.")
 			if iceElementalExists:
 				for e in iceElementalIDs:
 					matchActors.setDestroyBeforeAttackByID(e)
-				log("The Ice Elemental flies away with the storm.")
+				matchData.addLogEntry(p.ID,10,'effectElementalAbsorbedByStorm',name=e.name)
+				#log("The Ice Elemental flies away with the storm.")
 
 	#TODO consider how perm mindspell works and how a new cast overwrites cast length
 	# also perm para + once para should clear for 1 turn, same for other mindspells
@@ -222,7 +237,8 @@ class WarlocksSpellStack(SpellStack):
 				matchActors.setDestroyBeforeAttackByID(e)
 			for e in iceElementalIDs:
 				matchActors.setDestroyBeforeAttackByID(e)
-			log("Opposing Elementals destroy each other!")
+			matchData.addLogEntry(p.ID,10,'effectFireElementalIceElementalCancel')
+			#log("Opposing Elementals destroy each other!")
 
 	def putDelayedSpellOnStack(self,spell):
 		#p=matchActors.getParticipantByID(participantID)
@@ -295,6 +311,8 @@ class WarlocksSpellStack(SpellStack):
 		#monsterType=1
 		target=checkSpellTarget(spell,matchActors,currentTurn,1,0,1,1,1,1) #you can't target monsters at monsters summoned with hands this turn
 
+		#TODO here (and for Ogre Trol and Giant) should be check of valid target, if nobody then:
+		#log 'CastSummonMonsterNobody'
 		if target.statuses['MShield']>0:
 			log(caster.name+"'s Goblin is absorbed into a Counterspell glow.")
 		else:

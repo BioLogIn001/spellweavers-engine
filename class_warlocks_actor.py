@@ -1,6 +1,8 @@
 from class_actor import Actor
 import random
 from functions_output import *
+#TODo this should be passed through init of spellbook
+from loc_warlocks_en import warlocksStringsEN
 
 class WarlocksActor(Actor):
 	def __init__(self,actorType,name,HP,maxHP):
@@ -185,13 +187,93 @@ class WarlocksMonster(WarlocksActor):
 		statusStr=self.actorStatusReport()+', Controlled by: '+controllerName+', attacking: '+attackTargetName
 		print(statusStr)
 
-class WarlocksActors:
+class WarlocksMatchData:
 	
-	def __init__(self):
-		#self.participantCount=0
+	def __init__(self,matchID):
+		self.matchID=matchID
+		self.currentTurn=0
 		self.participantList=[]
 		self.monsterList=[]
 		self.monsterIDOffset=100
+		self.matchGestures={}
+
+	def initActorsTmp(self,participants,monsters):
+		for p in participants:
+			self.addParticipant(p['playerID'], p['playerName'], p['teamID'])
+		for m in monsters:
+			self.addMonster(m['controllerID'], m['monsterType'], m['summonerID'], m['summonerHandID'], m['summonTurn'], m['attackID'])
+
+	def initMatchGesturesTmp(self,matchGestures):
+		#TODO separate gestures for each participant for each turn should be stored (not as string, not as part of orders)
+		#now this is interesting - maybe it is better to store these things in orders, since we kinda want to preserve random choices like targets
+		#so there should be func that builds strings of gestures respecting maxlength from the storage
+		self.matchGestures=matchGestures
+
+	def addMatchGesturesTmp(self,participantID,gestureLH,gestureRH):
+		#TODO see previous function
+		self.matchGestures[participantID]['gesturesLH']+=gestureLH
+		self.matchGestures[participantID]['gesturesRH']+=gestureRH
+
+	def setCurrentTurn(self,turn):
+		self.currentTurn=turn
+
+	def addLogEntry(self, actorID, strType, strCode, name='', targetname='', attackname='', damage='', handname=''):
+		
+		if strCode not in warlocksStringsEN:
+			return
+
+		#save self.matchID,self.currentTurn,actorID
+		strf=warlocksStringsEN[strCode].format(name=name,targetname=targetname,attackname=attackname,damage=damage,handname=handname)
+		#style with strType
+		print(strf)
+
+	#TODO we can skip passing vars here - the data is in the class already
+	def getGestureLogEntry(self,gestureLH,gestureRH):
+
+		textLH=''
+		textRH=''
+
+		if gestureLH=='C' and gestureRH=='C':
+			textLH='gestureC'
+			return (textLH,textRH)
+
+		match gestureLH:
+			case '-':
+				textLH='gestureN'
+			case 'C':
+				textLH='gestureC2'
+			case 'D':
+				textLH='gestureD'
+			case 'F':
+				textLH='gestureF'
+			case 'P':
+				textLH='gestureP'
+			case 'S':
+				textLH='gestureS'
+			case 'W':
+				textLH='gestureW'
+			case '>':
+				textLH='gestureT'
+
+		match gestureRH:
+			case '-':
+				textRH='gestureN'
+			case 'C':
+				textRH='gestureC2'
+			case 'D':
+				textRH='gestureD'
+			case 'F':
+				textRH='gestureF'
+			case 'P':
+				textRH='gestureP'
+			case 'S':
+				textRH='gestureS'
+			case 'W':
+				textRH='gestureW'
+			case '>':
+				textRH='gestureT'
+
+		return (textLH,textRH)
 
 	def getNextParticipantID(self):
 		return len(self.participantList)+1
@@ -318,7 +400,6 @@ class WarlocksActors:
 				if m.HP<=0:
 					#matchMonsters.setDestroyEOTByID(m.ID)
 					m.setDestroyEOT()
-					#log(m.name+" dies.")
 				else:
 					for s in m.statuses:
 						if m.statuses[s]!=9999:
@@ -327,7 +408,6 @@ class WarlocksActors:
 		for p in self.participantList:
 			if p.isAlive and p.HP<=0:
 				p.setDestroyEOT()
-				#log(p.name+" dies.")
 
 	def printMatchActorsStatus(self):
 		for p in self.participantList:

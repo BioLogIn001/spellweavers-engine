@@ -1,7 +1,7 @@
 from class_spell import SpellBook
-from class_warlocks_actor import WarlocksActors
+from class_warlocks_actor import WarlocksMatchData
 from class_warlocks_spellstack import WarlocksSpellStack
-from functions_output import *
+from functions_output import dprint
 
 class WarlocksSpellBook(SpellBook):
 	def __init__(self):
@@ -64,47 +64,99 @@ class WarlocksSpellBook(SpellBook):
 		for spellDefinition in self.spellDefinitions:
 			self.addSpell(spellDefinition)
 
-		def effectParalysis(self,gesture):
-			newGesture=''
-			match gesture:
-				case '-':
-					newGesture='-'
-				case 'C':
-					newGesture='C'
-				case 'D':
-					newGesture='D'
-				case 'F':
-					newGesture='C'
-				case 'P':
-					newGesture='P'
-				case 'S':
-					newGesture='D'
-				case 'W':
-					newGesture='P'
-				case '>':
-					newGesture='>'
-			return newGesture
+	def effectParalysis(self,gesture):
+		newGesture=''
+		match gesture:
+			case '-':
+				newGesture='-'
+			case 'C':
+				newGesture='C'
+			case 'D':
+				newGesture='D'
+			case 'F':
+				newGesture='C'
+			case 'P':
+				newGesture='P'
+			case 'S':
+				newGesture='D'
+			case 'W':
+				newGesture='P'
+			case '>':
+				newGesture='>'
+		return newGesture
 
-		def effectFear(self,gesture):
-			newGesture=''
-			match gesture:
-				case '-':
-					newGesture='-'
-				case 'C':
-					newGesture='W'
-				case 'D':
-					newGesture='W'
-				case 'F':
-					newGesture='W'
-				case 'P':
-					newGesture='P'
-				case 'S':
-					newGesture='W'
-				case 'W':
-					newGesture='W'
-				case '>':
-					newGesture='>'
-			return newGesture
+	def effectFear(self,gesture):
+		newGesture=''
+		match gesture:
+			case '-':
+				newGesture='-'
+			case 'C':
+				newGesture='W'
+			case 'D':
+				newGesture='W'
+			case 'F':
+				newGesture='W'
+			case 'P':
+				newGesture='P'
+			case 'S':
+				newGesture='W'
+			case 'W':
+				newGesture='W'
+			case '>':
+				newGesture='>'
+		return newGesture
+
+	def determineGestures(self,ordersTurn,matchData):
+
+		#determine gestures for each player, based on their orders and their statuses
+		for participantID in ordersTurn:
+			p=matchData.getParticipantByID(participantID)
+			gestureLH=ordersTurn[participantID]['gestureLH']
+			gestureRH=ordersTurn[participantID]['gestureRH']
+			if p.statuses['Paralysis']>0:
+				if ordersTurn[p.paralyzedByID]['paralyzeOrders'][p.LHID]:
+					prevGesture=matchData.matchGestures[participantID]['gesturesLH'][-1]
+					gestureLH=self.effectParalysis(prevGesture)
+					#log(p.name+"'s left hand is paralyzed.")
+					#consider which ID to submit - casters or targets - for future visibility purposes
+					matchData.addLogEntry(p.ID,8,'effectParalysis1',name=p.name,handname='left')
+				elif ordersTurn[p.paralyzedByID]['paralyzeOrders'][p.RHID]:
+					prevGesture=matchData.matchGestures[participantID]['gesturesRH'][-1]
+					gestureRH=self.effectParalysis(prevGesture)
+					matchData.addLogEntry(p.ID,8,'effectParalysis1',name=p.name,handname='right')
+					#log(p.name+"'s right hand is paralyzed.")
+			if p.statuses['Amnesia']>0:
+				gestureLH=matchData.matchGestures[participantID]['gesturesLH'][-1]
+				gestureRH=matchData.matchGestures[participantID]['gesturesRH'][-1]
+				matchData.addLogEntry(p.ID,8,'effectAmnesia1',name=p.name)
+				#log(p.name+" forgets what he's doing, and makes the same gestures as last round!")
+			if p.statuses['Fear']>0:
+				gestureLH=self.effectFear(gestureLH)
+				gestureRH=self.effectFear(gestureRH)
+				matchData.addLogEntry(p.ID,8,'effectFear1',name=p.name)
+				#log(p.name+" quakes in fear!")
+			if p.statuses['Maladroitness']>0:
+				gestureLH=gestureRH
+				matchData.addLogEntry(p.ID,8,'effectMaladroitness1',name=p.name)
+				#log(p.name+" is rendered maladroit!")
+			if p.statuses['CharmPerson']>0:
+				if ordersTurn[p.charmedByID]['charmOrders'][p.LHID]:
+					gestureLH=ordersTurn[p.charmedByID]['charmOrders'][p.LHID]
+					matchData.addLogEntry(p.ID,8,'effectCharmPerson1',name=p.name,handname='left')
+					#log(p.name+" is charmed into making the wrong gesture with his left hand.")
+				elif ordersTurn[p.charmedByID]['charmOrders'][p.RHID]:
+					gestureRH=ordersTurn[p.charmedByID]['charmOrders'][p.RHID]
+					matchData.addLogEntry(p.ID,8,'effectCharmPerson1',name=p.name,handname='right')
+					#log(p.name+" is charmed into making the wrong gesture with his right hand.")
+			gestureTexts=matchData.getGestureLogEntry(gestureLH,gestureRH)
+			matchData.addLogEntry(p.ID,1,gestureTexts[0],name=p.name)
+			#log(gestureTexts[0])
+			if gestureTexts[1]:
+				matchData.addLogEntry(p.ID,1,gestureTexts[1],name=p.name)
+				#log(gestureTexts[1])
+			matchData.addMatchGesturesTmp(participantID,gestureLH,gestureRH)
+			#matchData.matchGestures[participantID]['gesturesLH']+=gestureLH
+			#matchData.matchGestures[participantID]['gesturesRH']+=gestureRH
 
 def destroyMonstersBeforeAttack(matchActors):
 
@@ -117,34 +169,41 @@ def checksEOT(matchActors,matchGestures):
 	for m in matchActors.monsterList:
 		if m.isAlive and m.destroyEOT:
 			m.isAlive=0
-			log(m.name+' dies.')
+			matchData.addLogEntry(m.ID,11,'resultActorDies',name=m.name)
+			#log(m.name+' dies.')
 	
 	for p in matchActors.participantList:
 		if p.isAlive and p.destroyEOT:
 			p.isAlive=0
-			log(p.name+' dies.')
+			matchData.addLogEntry(m.ID,11,'resultActorDies',name=p.name)
+			#log(p.name+' dies.')
 
 	l=matchActors.getListOfParticipantsIDs()
 	if len(l)==1:
 		p=matchActors.getParticipantByID(l[0])
-		log(p.name+' is victorious!')
+		matchData.addLogEntry(p.ID,12,'resultActorVictorious',name=p.name)
+		#log(p.name+' is victorious!')
 		return
 	elif len(l)==0:
-		log('No Warlocks remaining. An ignominious end to a battle.')
+		matchData.addLogEntry(p.ID,12,'resultDraw')
+		#log('No Warlocks remaining. An ignominious end to a battle.')
 		return
 
 	for p in matchActors.participantList:
 		if p.isAlive and matchGestures[p.ID]['gesturesLH'][-1]=='P' and matchGestures[p.ID]['gesturesRH'][-1]=='P':
 			p.isAlive=0
-			log(p.name+' surrenders.')
+			matchData.addLogEntry(p.ID,11,'resultActorSurrenders',name=p.name)
+			#log(p.name+' surrenders.')
 
 	l=matchActors.getListOfParticipantsIDs()
 	if len(l)==1:
 		p=matchActors.getParticipantByID(l[0])
-		log(p.name+' is victorious!')
+		matchData.addLogEntry(p.ID,12,'resultActorVictorious',name=p.name)
+		#log(p.name+' is victorious!')
 		return
 	elif len(l)==0:
-		log('No Warlocks remaining. An ignominious end to a battle.')
+		matchData.addLogEntry(p.ID,12,'resultDraw')
+		#log('No Warlocks remaining. An ignominious end to a battle.')
 		return
 
 	for p in matchActors.participantList: #this will not trigger if the game has ended, which is not accurate, but whatever
@@ -158,6 +217,7 @@ def giveAttackOrders(matchActors,playerOrders):
 	for participantID in playerOrders:
 		if playerOrders[participantID]['attackOrders']:
 			for ID in playerOrders[participantID]['attackOrders']:
+				#TODO rework
 				if ID>100: #order to existing monster
 					m=matchActors.getMonsterByID(ID)
 				elif 10<ID<100: #order to a hand
@@ -166,46 +226,58 @@ def giveAttackOrders(matchActors,playerOrders):
 					m.attackID=playerOrders[participantID]['attackOrders'][ID]
 					controller=matchActors.getParticipantByID(m.controllerID)
 					target=matchActors.getActorByID(m.attackID)
-					log(controller.name+" orders " + m.name + " to attack " + target.name)
+					matchData.addLogEntry(controller.ID,6,'attackOrder',name=controller.name, targetname=m.name, attackname=target.name)
+					#log(controller.name+" orders " + m.name + " to attack " + target.name)
 
 def attackAction(a, d): #attacker,defender
 
 	if a.statuses['Paralysis']>0:
-		log(a.name+" can't move to attack.")
+		matchData.addLogEntry(p.ID,8,'effectParalysis2',name=a.name)
+		#log(a.name+" can't move to attack.")
 		return
 	if a.statuses['Amnesia']>0:
-		log(a.name+" forgets to attack anyone.")
+		matchData.addLogEntry(p.ID,8,'effectAmnesia2',name=a.name)
+		#log(a.name+" forgets to attack anyone.")
 		return
 	if a.statuses['Fear']>0:
-		log(a.name+" is too scared to attack.")
+		matchData.addLogEntry(p.ID,8,'effectFear2',name=a.name)
+		#log(a.name+" is too scared to attack.")
 		return
 	if a.statuses['Maladroitness']>0:
-		log(a.name+" tries to attack, but trips on its feet.")
+		matchData.addLogEntry(p.ID,8,'effectMaladroitness2',name=a.name)
+		#log(a.name+" tries to attack, but trips on its feet.")
 		return
 
 	if a.attackType=='Fire': 
 		if d.statuses['ResistHeat']>0:
-			log(d.name+" basks in the fiery heat.")
+			matchData.addLogEntry(p.ID,7,'effectResistFire',name=d.name)
+			#log(d.name+" basks in the fiery heat.")
 		elif d.statuses['PShield']>0:
-			log(d.name+"'s shield keeps the "+a.name+' at bay.')
+			matchData.addLogEntry(p.ID,10,'effectShieldFromElemental',attackname=d.name,name=a.name)
+			#log(d.name+"'s shield keeps the "+a.name+' at bay.')
 		else:	
 			d.decreaseHP(a.attackDamage)
-			log(d.name+" is burnt for "+str(a.attackDamage)+" damage.")
+			matchData.addLogEntry(p.ID,9,'damagedByFireElem',attackname=d.name,damage=a.attackDamage)
+			#log(d.name+" is burnt for "+str(a.attackDamage)+" damage.")
 	elif a.attackType=='Ice': 
 		if d.statuses['ResistCold']>0:
-			log(d.name+" enjoys the icy chill.")
+			matchData.addLogEntry(p.ID,7,'effectResistIce',name=d.name)
+			#log(d.name+" enjoys the icy chill.")
 		elif d.statuses['PShield']>0:
-			log(d.name+"'s shield keeps the "+a.name+' at bay.')
+			matchData.addLogEntry(p.ID,10,'effectShieldFromElemental',attackname=d.name,name=a.name)
+			#log(d.name+"'s shield keeps the "+a.name+' at bay.')
 		else:	
 			d.decreaseHP(a.attackDamage)
-			log(d.name+" is frozen for "+str(a.attackDamage)+" damage.")
+			matchData.addLogEntry(p.ID,9,'damagedByIceElem',attackname=d.name,damage=a.attackDamage)
+			#log(d.name+" is frozen for "+str(a.attackDamage)+" damage.")
 	elif a.attackType=='Physical': 
 		if d.statuses['PShield']>0:
-			log(a.name+" attacks "+d.name+', but is deflected by a shield.')
+			matchData.addLogEntry(a.ID,10,'effectShieldFromMonster',name=a.name,targetname=d.name)
+			#log(a.name+" attacks "+d.name+', but is deflected by a shield.')
 		else:	
 			d.decreaseHP(a.attackDamage)
 			#log(a.name+" attacks "+d.name+" for "+str(a.attackDamage)+" damage.")
-			log2(123,6,a.ID,0,'damagedByMonster',name=a.name,targetname=d.name,damage=a.attackDamage)
+			matchData.addLogEntry(a.ID,9,'damagedByMonster',name=a.name,targetname=d.name,damage=a.attackDamage)
 
 def attackPhase(matchActors):
 
@@ -227,34 +299,83 @@ def attackPhase(matchActors):
 				if not target:
 					m.attackID=0
 				if m.statuses['Blindness']>0:
-					log(m.name+' attacks '+target.name+' but misses due to Blindness.')
+					matchData.addLogEntry(m.ID,10,'attackMissesBlindness',name=m.name,attackname=target.name)
+					#log(m.name+' attacks '+target.name+' but misses due to Blindness.')
 				elif target.statuses['Invisibility']>0:
-					log(m.name+' attacks '+target.name+' but misses due to Invisibility.')
+					matchData.addLogEntry(m.ID,10,'attackMissesInvisibility',name=m.name,attackname=target.name)
+					#log(m.name+' attacks '+target.name+' but misses due to Invisibility.')
 				else:
 					attackAction(m,target)
 			else:
-				log(m.name+' wanders around aimlessly.')
+				matchData.addLogEntry(m.ID,10,'attackMissesNobody',name=m.name)
+				#log(m.name+' wanders around aimlessly.')
 
-def tmpInitMatchActors():
+def tmpMakeTurn():
 
-	matchPlayersInit=[
+	currentSpellBook.determineGestures(ordersTurn,matchData)
+
+	for participantID in ordersTurn:
+		spellStack.matchSpellPattern(participantID,matchGestures,currentSpellBook.Spells)
+
+	for participantID in ordersTurn:
+		spellStack.selectSpellsForStack(ordersTurn[participantID],matchData,currentTurn)
+
+	#check for surrenders
+	for participantID in ordersTurn:
+		if matchGestures[participantID]['gesturesLH'][-1]=='P' and matchGestures[participantID]['gesturesRH'][-1]=='P':
+			p=matchActors.getParticipantByID(participantID)
+			p.stateSurrender=1
+
+	#check for casting stored spells
+	if 'castStoredSpell' in ordersTurn[participantID]: #casting stored spell
+		caster=matchActors.getParticipantByID(participantID)
+		if caster.stateDelayedSpell:
+			spellStack.putDelayedSpellOnStack(caster.stateDelayedSpell)
+
+	#sort stack by priority = by ID
+	spellStack.sortByID()
+
+	#attemps to cast spells on stack
+	spellStack.cast(currentSpellBook,matchData,currentTurn)
+
+	#make pre-resolution checks - multiple mindspells, multiple elemental spells, etc
+	spellStack.checksBeforeResolution(currentSpellBook,matchData)
+
+	#resolve spells that were successfully cast
+	spellStack.resolve(currentSpellBook,matchData,currentTurn)
+
+	spellStack.checksAfterResolution(matchData)
+
+	destroyMonstersBeforeAttack(matchData)
+
+	giveAttackOrders(matchData,ordersTurn)
+
+	attackPhase(matchData)
+
+	#TODO add stabs to checksAfterCombat
+	matchData.checksAfterCombat()
+
+	checksEOT(matchData,matchGestures)
+
+
+matchID=123
+matchData=WarlocksMatchData(matchID)
+
+currentTurn=6
+matchData.setCurrentTurn(currentTurn)
+
+matchPlayersInit=[
 {'playerID': 123, 'playerName': 'BioLogIn', 'teamID': 1},
 {'playerID': 445, 'playerName': 'TestFoe', 'teamID': 2}
 ]
-	for p in matchPlayersInit:
-		matchActors.addParticipant(p['playerID'], p['playerName'], p['teamID'])
-
-	matchCreaturesInit=[
+matchCreaturesInit=[
 {'controllerID': 1, 'monsterType': 2, 'summonerID': 1, 'summonerHandID': 11, 'summonTurn': 4, 'attackID': 2},
 {'controllerID': 2, 'monsterType': 1, 'summonerID': 2, 'summonerHandID': 22, 'summonTurn': 3, 'attackID': 1}
 ]
 
-	for c in matchCreaturesInit:
-		matchActors.addMonster(c['controllerID'], c['monsterType'], c['summonerID'], c['summonerHandID'], c['summonTurn'], c['attackID'])
+matchData.initActorsTmp(matchPlayersInit,matchCreaturesInit)
 
-def tmpMakeTurn():
-
-	matchGestures= {
+matchGestures= {
 1: {
 	'gesturesLH': 'DDDDSW',
 	'gesturesRH': 'DDDDDD',
@@ -265,7 +386,12 @@ def tmpMakeTurn():
 }
 }
 
-	ordersTurn = {
+matchData.initMatchGesturesTmp(matchGestures)
+
+print('Turn ',currentTurn,' starts.')
+matchData.printMatchActorsStatus()
+
+ordersTurn = {
 1: {
 	'matchID': 123,
 	'turnNum': 6,
@@ -295,99 +421,11 @@ def tmpMakeTurn():
 }
 }
 
-	currentSpellBook=WarlocksSpellBook()
+currentSpellBook=WarlocksSpellBook()
 
-	spellStack=WarlocksSpellStack()
-
-	#determine gestures for each player, based on their orders and their statuses
-	for participantID in ordersTurn:
-		p=matchActors.getParticipantByID(participantID)
-		gestureLH=ordersTurn[participantID]['gestureLH']
-		gestureRH=ordersTurn[participantID]['gestureRH']
-		if p.statuses['Paralysis']>0:
-			if ordersTurn[p.paralyzedByID]['paralyzeOrders'][p.LHID]:
-				prevGesture=matchGestures[participantID]['gesturesLH'][-1]
-				gestureLH=currentSpellBook.effectParalysis(prevGesture)
-				log(p.name+"'s left hand is paralyzed.")
-			elif ordersTurn[p.paralyzedByID]['paralyzeOrders'][p.RHID]:
-				prevGesture=matchGestures[participantID]['gesturesRH'][-1]
-				gestureRH=currentSpellBook.effectParalysis(prevGesture)
-				log(p.name+"'s right hand is paralyzed.")
-		if p.statuses['Amnesia']>0:
-			gestureLH=matchGestures[participantID]['gesturesLH'][-1]
-			gestureRH=matchGestures[participantID]['gesturesRH'][-1]
-			log(p.name+" forgets what he's doing, and makes the same gestures as last round!")
-		if p.statuses['Fear']>0:
-			gestureLH=currentSpellBook.effectFear(gestureLH)
-			gestureRH=currentSpellBook.effectFear(gestureRH)
-			log(p.name+" quakes in fear!")
-		if p.statuses['Maladroitness']>0:
-			gestureLH=gestureRH
-			log(p.name+" is rendered maladroit!")
-		if p.statuses['CharmPerson']>0:
-			if ordersTurn[p.charmedByID]['charmOrders'][p.LHID]:
-				gestureLH=ordersTurn[p.charmedByID]['charmOrders'][p.LHID]
-				log(p.name+" is charmed into making the wrong gesture with his left hand.")
-			elif ordersTurn[p.charmedByID]['charmOrders'][p.RHID]:
-				gestureRH=ordersTurn[p.charmedByID]['charmOrders'][p.RHID]
-				log(p.name+" is charmed into making the wrong gesture with his right hand.")
-		gestureTexts=gestureLog(p.name,gestureLH,gestureRH)
-		log(gestureTexts[0])
-		if gestureTexts[1]:
-			log(gestureTexts[1])
-		matchGestures[participantID]['gesturesLH']+=gestureLH
-		matchGestures[participantID]['gesturesRH']+=gestureRH
-
-	for participantID in ordersTurn:
-		spellStack.matchSpellPattern(participantID,matchGestures,currentSpellBook.Spells)
-
-	for participantID in ordersTurn:
-		spellStack.selectSpellsForStack(ordersTurn[participantID],matchActors,currentTurn)
-
-	for participantID in ordersTurn:
-		if matchGestures[participantID]['gesturesLH'][-1]=='P' and matchGestures[participantID]['gesturesRH'][-1]=='P':
-			p=matchActors.getParticipantByID(participantID)
-			p.stateSurrender=1
-
-	if 'castStoredSpell' in ordersTurn[participantID]: #casting stored spell
-		caster=matchActors.getParticipantByID(participantID)
-		if caster.stateDelayedSpell:
-			spellStack.putDelayedSpellOnStack(caster.stateDelayedSpell)
-
-	spellStack.sortByID() # sort spells by ID = priority
-
-	#spellStack.printAllSpellsCastText()
-
-	spellStack.cast(currentSpellBook,matchActors,currentTurn)
-
-	spellStack.checksBeforeResolution(currentSpellBook,matchActors)
-
-	spellStack.resolve(currentSpellBook,matchActors,currentTurn)
-
-	spellStack.checksAfterResolution(matchActors)
-
-	destroyMonstersBeforeAttack(matchActors)
-
-	giveAttackOrders(matchActors,ordersTurn)
-
-	attackPhase(matchActors)
-
-	#TODO add stabs to checksAfterCombat
-	matchActors.checksAfterCombat()
-
-	checksEOT(matchActors,matchGestures)
-
-
-matchActors=WarlocksActors()
-
-currentTurn=6
-
-tmpInitMatchActors()
-
-print('Turn ',currentTurn,' starts.')
-matchActors.printMatchActorsStatus()
+spellStack=WarlocksSpellStack()
 
 tmpMakeTurn()
 
 print('Turn ',currentTurn,' ends.')
-matchActors.printMatchActorsStatus()
+matchData.printMatchActorsStatus()
