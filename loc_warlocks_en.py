@@ -21,15 +21,15 @@
 
 warlocksStringsEN = {
 
-'gestureN': '{name} makes no gesture with his {handname} hand.',
+'gestureN': '{name} makes no gesture with his {handname}.',
 'gestureC': '{name} claps.',
-'gestureC2': '{name} flailingly half-claps with his {handname} hand.',
-'gestureD': '{name} points the digit of his {handname} hand.',
-'gestureF': '{name} wiggles the fingers of his {handname} hand.',
-'gestureP': '{name} proffers the palm of his {handname} hand.',
-'gestureS': '{name} snaps the fingers of his {handname} hand.',
-'gestureW': '{name} waves his {handname} hand.',
-'gestureT': '{name} stabs with his {handname} hand.',
+'gestureC2': '{name} flailingly half-claps with his {handname}.',
+'gestureD': '{name} points the digit of his {handname}.',
+'gestureF': '{name} wiggles the fingers of his {handname}.',
+'gestureP': '{name} proffers the palm of his {handname}.',
+'gestureS': '{name} snaps the fingers of his {handname}.',
+'gestureW': '{name} waves his {handname}.',
+'gestureT': '{name} stabs with his {handname}.',
 
 'resultActorDies': '{name} dies.',
 'resultActorSurrenders': '{name} surrenders.',
@@ -45,7 +45,7 @@ warlocksStringsEN = {
 'effectFear2': "{targetname} is too scared to attack.",
 'effectMaladroitness1': "{targetname} is rendered maladroit!",
 'effectMaladroitness2': "{targetname} tries to attack, but trips on its feet.",
-'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with his {handname} hand.",
+'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with his {handname}.",
 
 'effectMindSpellCancel': '{targetname} shakes his head and regains control, as enchantments cancel each other out.',
 

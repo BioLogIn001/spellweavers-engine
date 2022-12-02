@@ -1,34 +1,49 @@
 import re
-#import random
-#from functions_output import *
+
 
 class SpellBook:
-	def __init__(self, spellbookTitle, spellbookDictionary):
-		self.Title = spellbookTitle
-		self.Dictionary = spellbookDictionary
-		self.Spells = []
-		#self.StateBasedEffects = []
 
-	def addSpell(self,spellDefinition):
-		spell=Spell(spellDefinition['ID'],spellDefinition['name'],spellDefinition['patterns'],spellDefinition['defaultTarget'],spellDefinition['duration'],self.Dictionary)
-		self.Spells.append(spell)
+	def __init__(self, spellbookTitle, spellbookDictionary):
+		
+		self.title = spellbookTitle
+		self.dictionary = spellbookDictionary
+		self.spells = []
+
+	def addSpell(self, spellDefinition):
+		
+		spell = Spell(spellDefinition['ID'], 
+					  	spellDefinition['name'], 
+						spellDefinition['patterns'], 
+						spellDefinition['defaultTarget'], 
+						spellDefinition['duration'],
+						self.dictionary)
+		self.spells.append(spell)
+
 
 class Spell:
-	def __init__(self, spellID, spellName, spellGestures, spellDefaultTarget, spellDuration, spellbookDictionary):
+
+	def __init__(self, spellID, spellName, spellGestures, 
+				spellDefaultTarget, spellDuration, spellbookDictionary):
+
 		self.ID = spellID
 		self.name = spellName
 		self.defaultTarget = spellDefaultTarget
 		self.duration = spellDuration
-
 		self.patterns = []
+
+		# Transforming spell notation into (reversed) patterns for both hands.
+		# For example, 'SWDDc' is transformed into 'CDDWS' for the main hand
+		# and 'C....'' for the offhand.
 		for spellNotation in spellGestures:
-			notation=spellNotation
-			notationReversed=spellNotation[::-1]
-			offhandPatternReversedTmp=notationReversed.translate(notationReversed.maketrans(spellbookDictionary))
-			mainhandReversed=notationReversed.upper()
-			offhandReversed=offhandPatternReversedTmp.upper()
-			length=len(notation)
-			requiresBothHandsTmp=(offhandReversed[0]!='.')+1
+			notation = spellNotation
+			notationReversed = spellNotation[::-1]
+			offhandPatternReversedTmp = notationReversed.translate(
+				notationReversed.maketrans(spellbookDictionary)
+				)
+			mainhandReversed = notationReversed.upper()
+			offhandReversed = offhandPatternReversedTmp.upper()
+			length = len(notation)
+			requiresBothHandsTmp = (offhandReversed[0] != '.') + 1
 			pattern={'notation': notation, 
 					'mainhandReversed': mainhandReversed, 
 					'offhandReversed': offhandReversed, 
@@ -44,77 +59,142 @@ class Spell:
 		self.resolve = 0
 
 	def printSpellDataTmp(self):
-		print('ID:'+str(self.ID)+' Name:'+self.name+' CasterID:'+str(self.casterID)+' TargetID:'+str(self.targetID)+' UsedHand:'+str(self.usedHand)+' castTurn:'+str(self.castTurn)+' Resolve:'+str(self.resolve))
+
+		print('ID: ' + str(self.ID) 
+			+ ' Name: ' + self.name 
+			+ ' CasterID: ' + str(self.casterID) 
+			+ ' TargetID: ' + str(self.targetID) 
+			+ ' UsedHand: ' + str(self.usedHand) 
+			+ ' castTurn: ' + str(self.castTurn) 
+			+ ' Resolve: ' + str(self.resolve))
 
 	def printCastText(self):
-		print("Player "+str(self.casterID)+" uses hand "+str(self.usedHand)+" to cast "+self.name+" at target "+str(self.targetID))
 
-class SBE(Spell):
-	pass
+		print('Player ' + str(self.casterID) 
+			+ ' uses hand ' + str(self.usedHand) 
+			+ ' to cast ' + self.name 
+			+ ' at target ' + str(self.targetID))
+
 
 class SpellStack:
-	def __init__(self):
-		self.stack=[]
-		self.possibleSpellsLH=[]
-		self.possibleSpellsRH=[]
 
-	def add(self,spell):
+	def __init__(self):
+
+		self.stack = []
+		self.possibleSpellsLH = []
+		self.possibleSpellsRH = []
+
+	def addSpellToStack(self,spell):
+
 		self.stack.append(spell)
 
 	def sortByID(self):
-		self.stack.sort(key=lambda spell: spell.ID)
+
+		self.stack.sort(key = lambda spell: spell.ID)
 
 	def printAllSpellsCastText(self):
+
 		for spell in self.stack:
 			spell.printCastText()
 
-	def matchSpellPattern(self, participantID, ordersTurn, spells):
+	def matchSpellPattern(self, participantID, matchGestures, spells):
+		'''Check participant's gestures to form two lists (possibleSpellsLH 
+		and possibleSpellsRH) of matched spells, that could be cast 
+		by participant this turn.
 		
-		patternLHReversed=ordersTurn[participantID]['gesturesLH'][::-1]
-		patternRHReversed=ordersTurn[participantID]['gesturesRH'][::-1]
+		Arguments:
+		participantID -- ID of the participant 
+		matchGestures -- set of participant's orders, contains gestures
+		spells -- dictionary of spells from match spellBook 
+		'''
+		
+		# Cycle through all (reversed) patterns of all spells.
+		# Check these patterns against current player (reversed) pattern.
+		# If specific pattern is matches, add spell to the list of
+		# possible spells for the respective hand.
+		patternLHReversed = matchGestures[participantID]['gesturesLH'][::-1]
+		patternRHReversed = matchGestures[participantID]['gesturesRH'][::-1]
+		for spell in spells:
+			for pattern in spell.patterns:
+				# check spell pattern for LH as mainhand
+				MainhandMatch = re.search('^' + pattern['mainhandReversed'] 
+									+ '.*$', patternLHReversed)
+				OffhandMatch = re.search('^' + pattern['offhandReversed'] 
+									+ '.*$', patternRHReversed)
+				if MainhandMatch and OffhandMatch:
+					spellTmp = spell
+					spellTmp.usedPattern = pattern
+					spellTmp.casterID = participantID
+					self.possibleSpellsLH.append(spellTmp)
+				# check spell pattern for RH as mainhand
+				MainhandMatch = re.search('^' + pattern['mainhandReversed'] 
+									+ '.*$', patternRHReversed)
+				OffhandMatch = re.search('^' + pattern['offhandReversed'] 
+									+ '.*$', patternLHReversed)
+				if MainhandMatch and OffhandMatch:
+					spellTmp = spell
+					spellTmp.usedPattern = pattern
+					spellTmp.casterID = participantID
+					self.possibleSpellsRH.append(spellTmp)
 
-		for spell in spells: # cycle through spellbook in spellbook
-			for pattern in spell.patterns: # some spells can be cast with different patterns
-				# check spell pattern for LH cast
-				x=re.search('^'+pattern['mainhandReversed']+'.*$',patternLHReversed) # match (reversed) mainhand pattern with LH
-				y=re.search('^'+pattern['offhandReversed']+'.*$',patternRHReversed) # match (reversed) offhand pattern with RH
-				if x and y: # if (reversed) patterns match for both hands, the spell is available
-					spellTmp=spell
-					spellTmp.usedPattern=pattern # save pattern used to cast the spell
-					spellTmp.casterID=participantID
-					self.possibleSpellsLH.append(spellTmp) # add spell+pattern to list of possible LH spells
-				# check spell pattern for RH cast
-				x=re.search('^'+pattern['mainhandReversed']+'.*$',patternRHReversed) # matching (reversed) mainhand pattern with RH
-				y=re.search('^'+pattern['offhandReversed']+'.*$',patternLHReversed) # matching (reversed) offhand pattern with LH
-				if x and y: # if (reversed) patterns match for both hands, the spell is available
-					spellTmp=spell
-					spellTmp.usedPattern=pattern # save pattern used to cast the spell
-					spellTmp.casterID=participantID
-					self.possibleSpellsRH.append(spellTmp) # add spell+pattern to list of possible LH spells
+	def searchSpellSetByID(self, hand, orderedSpellID, casterID):
+		'''Search previously formed spell lists by ID.
+		This is used to choose the spell to cast if
+		- the player ordered this spell for this hand,
+		- and this spell exists in the list of spells with matched patterns.
+	
+		Arguments:
+		hand -- 1 for LH, 2 for RH
+		orderedSpellID -- spell ID from participant's orders for the turn
+		casterID -- ID of the participant that cast this spell
 
-	def searchSpellSetByID(self,hand,orderedSpellID,casterID):
-		selectedSpell=0
-		if hand==1:
-			for spell in self.possibleSpellsLH: # check spells in the set
-				if spell.ID==orderedSpellID and spell.casterID==casterID:
-					selectedSpell=spell
+		Returns:
+		selectedSpell -- an instance of of Spell class if spell is found,
+		None otherwise.
+		'''
+
+		selectedSpell = None
+		if hand == 1:
+			for spell in self.possibleSpellsLH:
+				if (spell.ID == orderedSpellID) and (spell.casterID == casterID):
+					selectedSpell = spell
+					selectedSpell.usedHand = hand		
 					break
-		elif hand==2:
-			for spell in self.possibleSpellsRH: # check spells in the set
-				if spell.ID==orderedSpellID and spell.casterID==casterID:
-					selectedSpell=spell
-					break			
+		elif hand == 2:
+			for spell in self.possibleSpellsRH:
+				if (spell.ID == orderedSpellID) and (spell.casterID == casterID):
+					selectedSpell = spell
+					selectedSpell.usedHand = hand		
+					break
 		return selectedSpell
 
-	def searchSpellSetByLength(self,hand,selectedSpell,handCount,casterID):
-		if hand==1:
-			for spell in self.possibleSpellsLH: # check spells in the set
-				if spell.usedPattern['handsRequired']==handCount and spell.casterID==casterID: # check only patterns for handCount of hands
-					if (not selectedSpell) or (selectedSpell.usedPattern['length']<spell.usedPattern['length']): # check which has longer pattern
-						selectedSpell=spell # replace current spell
-		elif hand==2:
-			for spell in self.possibleSpellsRH: # check spells in the set
-				if spell.usedPattern['handsRequired']==handCount and spell.casterID==casterID: # check only patterns for handCount of hands
-					if (not selectedSpell) or (selectedSpell.usedPattern['length']<spell.usedPattern['length']): # check which has longer pattern
-						selectedSpell=spell # replace current spell			
+	def searchSpellSetByLength(self, hand, selectedSpell, handCount, casterID):
+		'''Search previously formed spell lists by length and number of hands.
+		This is used to choose the spell to cast if
+		- the player ordered nothing 
+		- or we didn't find what player ordered in the lists.
+		The longest spell gets selected.
+		
+		Arguments:
+		hand -- 1 for LH, 2 for RH
+		selectedSpell - Spell instance previously selected by other means
+		handCount -- 1 to look for 1-handed patterns only, 
+		2 to look for 2-handed patterns
+		casterID -- ID of the participant that cast this spell
+
+		Returns:
+		selectedSpell -- updated value for argument, None or spell.
+		'''
+		
+		if hand == 1:
+			possibleSpells = self.possibleSpellsLH
+		elif hand == 2:
+			possibleSpells = self.possibleSpellsRH
+		for spell in possibleSpells:
+			if ((spell.usedPattern['handsRequired'] == handCount) 
+					and (spell.casterID == casterID)):
+				if ((selectedSpell is None) or (selectedSpell.usedPattern['length'] 
+						< spell.usedPattern['length'])):
+					selectedSpell = spell
+					selectedSpell.usedHand = hand
 		return selectedSpell
