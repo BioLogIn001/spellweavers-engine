@@ -31,9 +31,9 @@ class Spell:
 		self.duration = spellDuration
 		self.patterns = []
 
-		# Transforming spell notation into (reversed) patterns for both hands.
+		# Transform ingame pattern notation to (reversed) patterns for both hands.
 		# For example, 'SWDDc' is transformed into 'CDDWS' for the main hand
-		# and 'C....'' for the offhand.
+		# and 'C....' for the offhand.
 		for spellNotation in spellGestures:
 			notation = spellNotation
 			notationReversed = spellNotation[::-1]
@@ -44,11 +44,11 @@ class Spell:
 			offhandReversed = offhandPatternReversedTmp.upper()
 			length = len(notation)
 			requiresBothHandsTmp = (offhandReversed[0] != '.') + 1
-			pattern={'notation': notation, 
-					'mainhandReversed': mainhandReversed, 
-					'offhandReversed': offhandReversed, 
-					'length': offhandReversed, 
-					'handsRequired': requiresBothHandsTmp}
+			pattern = {'notation': notation, 
+						'mainhandReversed': mainhandReversed, 
+						'offhandReversed': offhandReversed, 
+						'length': offhandReversed, 
+						'handsRequired': requiresBothHandsTmp}
 			self.patterns.append(pattern)
 
 		self.usedPattern = {}
@@ -68,13 +68,6 @@ class Spell:
 			+ ' castTurn: ' + str(self.castTurn) 
 			+ ' Resolve: ' + str(self.resolve))
 
-	def printCastText(self):
-
-		print('Player ' + str(self.casterID) 
-			+ ' uses hand ' + str(self.usedHand) 
-			+ ' to cast ' + self.name 
-			+ ' at target ' + str(self.targetID))
-
 
 class SpellStack:
 
@@ -89,17 +82,17 @@ class SpellStack:
 		self.stack.append(spell)
 
 	def sortByID(self):
+		'''Sort spells in spell.stack by ID, which is currently the same as 
+		the spell order / priority (someone would probably pay for this later).
+		Spells with lesser ID get cast first, so technically this is 
+		not a stack, but queue. I'm to used to MtG terminology though.
+		'''
 
 		self.stack.sort(key = lambda spell: spell.ID)
 
-	def printAllSpellsCastText(self):
-
-		for spell in self.stack:
-			spell.printCastText()
-
 	def matchSpellPattern(self, participantID, matchGestures, spells):
 		'''Check participant's gestures to form two lists (possibleSpellsLH 
-		and possibleSpellsRH) of matched spells, that could be cast 
+		and possibleSpellsRH) of matched spells, that could potentially be cast 
 		by participant this turn.
 		
 		Arguments:

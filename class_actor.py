@@ -1,4 +1,7 @@
 class Actor:
+	'''Base class for game actor (a participant or a monster).
+	Contains data common to all actors.
+	'''
 
 	actorTypes = { 1: 'Player', 2: 'Monster' }
 
@@ -21,6 +24,8 @@ class Actor:
 	def increaseHP(self, diff):
 
 		self.HP += diff
+		if self.HP > self.maxHP:
+			self.HP = self.maxHP
 
 	def actorStatusReport(self):
 

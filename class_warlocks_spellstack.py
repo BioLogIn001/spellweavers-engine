@@ -377,34 +377,12 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				matchData.addLogEntry(p.ID, 10, 'effectElementalAbsorbedByStorm', 
 										name = e.name)
 
-	def checksAfterResolution(self, matchData):
-
-		#if both types of elems present, mark them for death before attacks
-		fireElementalIDs = matchData.getListOfMonstersByType(5)
-		fireElementalExists = len(fireElementalIDs)
-		iceElementalIDs = matchData.getListOfMonstersByType(6)
-		iceElementalExists = len(iceElementalIDs)
-
-		if fireElementalExists and iceElementalExists:
-			for e in fireElementalIDs:
-				matchData.setDestroyBeforeAttackByID(e)
-			for e in iceElementalIDs:
-				matchData.setDestroyBeforeAttackByID(e)
-			matchData.addLogEntry(p.ID, 10, 'effectFireElementalIceElementalCancel')
-
-		for p in matchData.participantList:
-			if p.isAlive and p.statuses['AntiSpell']:
-				#TODO replace with setLastGesture function or something
-				matchData.matchGestures[p.ID]['gesturesLH'][-1] = '-'
-				matchData.matchGestures[p.ID]['gesturesRH'][-1] = '-'
-				p.statuses['AntiSpell'] = 0
-
 	def checkStateSurrenderGestures(self,matchData):
 		
 		for p in matchData.participantList:
 			if (p.isAlive 
-					and matchData.getLastGestureLH(p.ID)=='P' 
-					and matchData.getLastGestureRH(p.ID)=='P'):
+					and matchData.getLastGestureLH(p.ID) == 'P' 
+					and matchData.getLastGestureRH(p.ID) == 'P'):
 				p.stateSurrender=1
 
 	def checkDelayedSpellCast(self, ordersTurn, matchData):
@@ -418,7 +396,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def castSpellDispelMagic(self, spell, matchData):
 		
-		target = checkSpellTarget(spell,matchData,1, 0, 1, 1, 1, 0) #technically MMirror status should not check unless somehow perm MMirror is introduced
+		target = checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 0) #technically MMirror status should not check unless somehow perm MMirror is introduced
 		spell.resolve = 1
 
 	def resolveSpellDispelMagic(self, spell, matchData):
@@ -618,8 +596,20 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			if monsterType == 5:
 				matchData.addLogEntry(p.ID, 4, 'castFireElementalResolved')
 			elif monsterType == 6:
-				#log('An Ice Elemental appears in a sudden rush of arctic wind!')
 				matchData.addLogEntry(p.ID, 4,'castIceElementalResolved')
+
+			#if both types of elems present, mark them for death before attacks
+			fireElementalIDs = matchData.getListOfMonstersByType(5)
+			fireElementalExists = len(fireElementalIDs)
+			iceElementalIDs = matchData.getListOfMonstersByType(6)
+			iceElementalExists = len(iceElementalIDs)
+
+			if fireElementalExists and iceElementalExists:
+				for e in fireElementalIDs:
+					matchData.setDestroyBeforeAttackByID(e)
+				for e in iceElementalIDs:
+					matchData.setDestroyBeforeAttackByID(e)
+				matchData.addLogEntry(p.ID, 10, 'effectFireElementalIceElementalCancel')
 			
 	def castSpellHaste(self, spell, matchData):
 
@@ -957,6 +947,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 		if target.type == 1: #participant
 			target.statuses['AntiSpell'] = 1
+			#target.setLastGestures(spell.targetID, '-', '-')
 			matchData.addLogEntry(p.ID, 8, 'castAntiSpellResolved', 
 							targetname = target.name)
 
@@ -1341,8 +1332,11 @@ def checkSpellTarget(spell, matchData,
 			spell.targetID = target.ID
 	elif checkMonsters and (spell.targetID in matchData.getListOfMonstersIDs()):
 		target = matchData.getMonsterByID(spell.targetID)
-	if (spell.targetID and target is not None): #if targetID was for some reason not in any range allocated for targets we check
-		spell.targetID = 0 #this generally should not happen, but we can safely change target to nobody
+	# If submitted targetID does not match any target, 
+	# which should not generally happpen (famous last words),
+	# we can safely change target to nobody.
+	if (spell.targetID and target is None):
+		spell.targetID = 0
 	
 	#TODO check logic against cornercases - is both caster is blind AND target is invis, what is printed? what if MMirror is also present?
 	if spell.targetID and caster.ID != target.ID: #we cast this spell at another participant or a monster
@@ -1385,7 +1379,7 @@ def checkSpellTarget(spell, matchData,
 				spell.targetID = caster.ID #spell is mirrored
 				target = caster
 					
-	if spell.targetID == 0: #we cast this spell at nobody
+	if spell.targetID == 0:
 		matchData.addLogEntry(caster.ID, 2, 'castGeneralNobody', 
 							name = caster.name, spellname = spell.name)
 	else:
