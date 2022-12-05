@@ -1,8 +1,7 @@
 from class_actor import Actor
 import random
 from functions_output import *
-from loc_warlocks_en import warlocksStringsEN
-
+from loc_warlocks_en import warlocksMonsterNamesEN,warlocksMonsterClassesEN
 
 class WarlocksActor(Actor):
 	'''Expands Actor class with Ravenblack's Warlocks-specific statuses.
@@ -30,7 +29,7 @@ class WarlocksActor(Actor):
 		'Maladroitness': 0,
 		'CharmPerson': 0,
 		'CharmMonster': 0,
-		#'AntiSpell': 0,
+		'AntiSpell': 0,
 		
 		'Disease': 0,
 		'Poison': 0,
@@ -92,6 +91,117 @@ class WarlocksActor(Actor):
 			return 1
 		return 0
 
+	def affectedByBlindness(self):
+
+		if self.statuses['Blindness'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByInvisibility(self):
+
+		if self.statuses['Invisibility'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByHaste(self):
+
+		if self.statuses['Haste'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByTimeStop(self):
+
+		if self.statuses['TimeStop'] in [1]:
+			return 1
+		else:
+			return 0
+
+	def affectedByParalysis(self):
+
+		if self.statuses['Paralysis'] in [1, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByFear(self):
+
+		if self.statuses['Fear'] in [1, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByAmnesia(self):
+
+		if self.statuses['Amnesia'] in [1, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByMaladroitness(self):
+
+		if self.statuses['Maladroitness'] in [1, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByCharmPerson(self):
+
+		if self.statuses['CharmPerson'] in [1, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByResistHeat(self):
+
+		if self.statuses['ResistHeat'] in [9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByResistCold(self):
+
+		if self.statuses['ResistCold'] in [9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByPShield(self):
+
+		if self.statuses['PShield'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByMShield(self):
+
+		if self.statuses['MShield'] in [1]:
+			return 1
+		else:
+			return 0
+
+	def affectedByMMirror(self):
+
+		if self.statuses['MagicMirror'] in [1]:
+			return 1
+		else:
+			return 0
+
+	def affectedByPermanency(self):
+
+		if self.statuses['Permanency'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByDelayEffect(self):
+
+		if self.statuses['DelayEffect'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
 
 class WarlocksParticipant(WarlocksActor):
 	'''Expands WarlocksActor class with functions specific to participants.
@@ -99,7 +209,6 @@ class WarlocksParticipant(WarlocksActor):
 
 	def __init__(self,playerID,playerName,teamID):
 		
-		#TODO consider moving starting HP and max HP to separate settings
 		participantStartingHP = 15
 		participantMaxHP = 16
 		actorType = 1 # participant		
@@ -117,12 +226,9 @@ class WarlocksParticipant(WarlocksActor):
 		self.destroyEOT = 0
 
 	def setHandIDs(self):
-
+		# TODO customize offset  - have to move function down the stream though
 		self.LHID = self.ID*10+1
 		self.RHID = self.ID*10+2
-		#TODO move hand names to separate loc settings
-		self.LHName = 'left hand'
-		self.RHName = 'right hand'
 
 	def setDestroyEOT(self):
 
@@ -142,18 +248,18 @@ class WarlocksMonster(WarlocksActor):
 					summonerHandID, summonTurn):
 		
 		self.monsterTypes = {
-1: {'className': 'Goblin', 'startHP': 1, 'maxHP': 2, 'attackDamage': 1, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} }, 
-2: {'className': 'Ogre', 'startHP': 2, 'maxHP': 3, 'attackDamage': 2, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} }, 
-3: {'className': 'Troll', 'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} }, 
-4: {'className': 'Giant', 'startHP': 4, 'maxHP': 5, 'attackDamage': 4, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} },
-5: {'className': 'Fire Elemental', 'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Fire', 'attacksAll': 1, 'initialStatuses' : {'ResistHeat': 9999}}, 
-6: {'className': 'Ice Elemental', 'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Ice', 'attacksAll': 1, 'initialStatuses' : {'ResistCold': 9999}}
+1: {'startHP': 1, 'maxHP': 2, 'attackDamage': 1, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} }, 
+2: {'startHP': 2, 'maxHP': 3, 'attackDamage': 2, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} }, 
+3: {'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} }, 
+4: {'startHP': 4, 'maxHP': 5, 'attackDamage': 4, 'attackType': 'Physical', 'attacksAll': 0, 'initialStatuses' : {} },
+5: {'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Fire', 'attacksAll': 1, 'initialStatuses' : {'ResistHeat': 9999}}, 
+6: {'startHP': 3, 'maxHP': 4, 'attackDamage': 3, 'attackType': 'Ice', 'attacksAll': 1, 'initialStatuses' : {'ResistCold': 9999}}
 }
 		if monsterType not in self.monsterTypes:
 			return
 
 		actorType = 2 # monster
-		monsterName = self.generateMonsterName(monsterType)
+		monsterName = ''#self.getNewMonsterName(monsterType)
 		WarlocksActor.__init__(self, actorType, monsterName, 
 							self.monsterTypes[monsterType]['startHP'], 
 							self.monsterTypes[monsterType]['maxHP'])
@@ -177,25 +283,10 @@ class WarlocksMonster(WarlocksActor):
 			for s in self.monsterTypes[monsterType]['initialStatuses']:
 				self.statuses[s] = self.monsterTypes[monsterType]['initialStatuses'][s]
 
-	def generateMonsterName(self,monsterType):
+	def setName(self, name):
 
-		#TODO decide on this implementation - should we somehow mark the names on the list and allocate free names only?
-		#Ravenblack recycle names of the dead and adds prefix 'Very ' if namelist iteration is depleted
-		monsterName = ''
-		monsterNames = {
-		1:['White','Yellow','Blue','Red','Green','Black','Brown'],
-		2:['Azure','Ivory','Teal','Silver','Purple','Navy blue','Pea green'],
-		3:['Gray','Orange','Maroon','Charcoal','Aquamarine','Coral','Fuchsia'],
-		4:['Wheat','Lime','Crimson','Khaki','Hot pink','Magenta','Olden','Plum','Olive','Cyan']
-		}
-		if monsterType in [1,2,3,4]:
-			monsterName = (random.choice(monsterNames[monsterType]) 
-							+ ' ' + self.monsterTypes[monsterType]['className'])
-		elif monsterType in [5,6]:
-			monsterName = self.monsterTypes[monsterType]['className']
-
-		return monsterName
-
+		self.name = name
+	
 	def setDestroyNow(self):
 
 		self.isAlive = 0
@@ -221,19 +312,22 @@ class WarlocksMatchData:
 	- participantList and monsterList contain all match actors, alive or dead.
 	- matchGestures contain history of gestures for all players all hands.
 	- matchLog contain history of all events happened
+	- textStings contains all warlocks text strings in the current loc
 	TODO Currently of all match info only matchOrders are not stored here (consider).
 	TODO Consider split this into MatchData and WarlocksMatchData
 	'''
 	
 	def __init__(self, matchID):
 		self.matchID = matchID
+		self.matchStatus = 0  # 0 - ongoing, 1 - ended
 		self.currentTurn = 0
 		self.participantList = []
 		self.monsterList = []
-		#TODO consider moving monstedIDOffset to Warlocks settings?
+		#TODO consider moving monsterIDOffset to Warlocks settings?
 		self.monsterIDOffset = 100
 		self.matchGestures = {}
 		self.matchLog = []
+		self.textStrings = {}
 
 	# INIT and ADD functions
 
@@ -245,6 +339,8 @@ class WarlocksMatchData:
 			self.addMonster(m['controllerID'], m['monsterType'], 
 							m['summonerID'], m['summonerHandID'], 
 							m['summonTurn'], m['attackID'])
+			name = self.getNewMonsterName(m['monsterType'])
+			self.monsterList[-1].setName(name)
 
 	def initMatchGesturesTmp(self, matchGestures):
 
@@ -275,8 +371,6 @@ class WarlocksMatchData:
 	def addParticipant(self, playerID, playerName, teamID):
 
 		newParticipant = WarlocksParticipant(playerID, playerName, teamID)
-		if not newParticipant:
-			return #TODO error participant not created
 		newParticipant.setIDs(self.getNextParticipantID())
 		newParticipant.setHandIDs()
 		self.participantList.append(newParticipant)
@@ -286,13 +380,26 @@ class WarlocksMatchData:
 		
 		newMonster = WarlocksMonster(controllerID, monsterType, summonerID, 
 									summonerHandID, summonTurn)
-		if not newMonster:
-			return #TODO error monster not created
 		newMonster.attackID = attackID
 		newMonster.setIDs(self.getNextMonsterID())
 		self.monsterList.append(newMonster)
 
+	def initTextStrings(self, currentTextStrings):
+
+		self.textStrings = currentTextStrings
+
 	# GET functions
+
+	def getMatchStatus(self):
+
+		return self.matchStatus
+
+	def getTextStingsByCode(self, code):
+
+		if code in self.textStrings:
+			return self.textStrings[code]
+		else:
+			return ''
 	
 	def getLastGestureLH(self, participantID):
 
@@ -444,13 +551,40 @@ class WarlocksMatchData:
 				l.append(m.ID)
 		return l
 
+	def getCountNamedMonsters(self, monsterType):
+
+		c = 0
+		for m in self.monsterList:
+			if m.monsterType == monsterType and m.name > '':
+				c += 1
+		return c
+
+	def getNewMonsterName(self, monsterType):
+
+		#TODO this mimics warlocks behaviour, but does not shuffle the list for each match - consider
+		monsterName = ''
+		if monsterType in [1,2,3,4]:
+			count = self.getCountNamedMonsters(monsterType)
+			size = len(warlocksMonsterNamesEN[monsterType])
+			monsterName = (self.getTextStingsByCode('nameMonsterExtra') * (count//size) 
+							+ warlocksMonsterNamesEN[monsterType][count%size] 
+							+ ' ' + warlocksMonsterClassesEN[monsterType])
+		elif monsterType in [5,6]:
+			monsterName = self.monsterTypes[monsterType]['className']
+
+		return monsterName
+
 	# SET functions
 	
+	def setMatchStatus(self, status):
+
+		self.matchStatus = status
+
 	def setCurrentTurn(self, turn):
 
 		self.currentTurn = turn
 
-	def setLastGestures(self, participantID, gLH, gRH):
+	def setLastGesturesByID(self, participantID, gLH, gRH):
 
 		matchData.matchGestures[participantID]['gesturesLH'][-1] = gLH
 		matchData.matchGestures[participantID]['gesturesRH'][-1] = gRH
@@ -471,96 +605,212 @@ class WarlocksMatchData:
 	
 	# GAME LOGIC functions #TODO rework names and maybe move functions
 
-	def destroyMonstersBeforeAttack(self):
+	def removeDeadMonstersBeforeAttack(self):
 
 		for m in self.monsterList:
-			if m.isAlive and m.destroyBeforeAttack:
+			if m.isAlive and (m.destroyBeforeAttack == 1):
 				m.isAlive = 0
 				self.addLogEntry(m.ID, 11, 'resultActorDies', name=m.name)
 
-	def checksAfterCombat(self):
+	def removeDeadMonstersEOT(self):
+
+		for m in self.monsterList:
+			if m.isAlive and (m.HP <= 0 or m.destroyEOT == 1):
+				m.isAlive = 0 
+				self.addLogEntry(m.ID, 11, 'resultActorDies', name = m.name)
+
+	def removeDeadParticipants(self):
+
+		for p in self.participantList:
+			if p.isAlive and (p.HP <= 0 or p.destroyEOT == 1):
+				p.isAlive = 0
+				self.addLogEntry(m.ID, 11, 'resultActorDies', name = p.name)
+
+	def checkSicknessStatuses(self):
+
+		for p in self.participantList:
+			if p.isAlive:
+				if p.statuses['Disease'] == 1:
+					self.addLogEntry(p.ID, 9, 'effectDiseaseFatal', name = p.name)
+					p.destroyEOT = 1
+
+				if p.statuses['Poison'] == 1:
+					self.addLogEntry(p.ID, 9, 'effectPoisonFatal', name = p.name)
+					p.destroyEOT = 1
+
+	def checkAntiSpellStatuses(self):
+
+		for p in self.participantList:
+			if p.isAlive:
+				if p.statuses['AntiSpell'] == 1:
+					self.setLastGesturesByID(p.ID, '-', '-')
+
+	def updateStatusesOnMonsters(self):
 
 		for m in self.monsterList:
 			if m.isAlive:
-				if m.HP <= 0:
-					m.setDestroyEOT()
-				else:
-					# TODO where should this actually be?
-					for s in m.statuses:
-						if m.statuses[s] != 9999:
-							m.statuses[s] -= 1
+				for s in m.statuses:
+					if m.statuses[s] != 9999 and m.statuses[s] > 0:
+						m.statuses[s] -= 1
+
+	def updateStatusesOnParticipants(self):
 
 		for p in self.participantList:
-			if p.isAlive and (p.HP <= 0):
-				p.setDestroyEOT()
+			if p.isAlive:
+				for s in p.statuses:
+					if p.statuses[s] != 9999 and p.statuses[s] > 0:
+						p.statuses[s] -= 1
 
-	def checkEOTDeathActors(self):
+				if p.statuses['Blindness'] == 3:
+					self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
+				elif p.statuses['Blindness'] == 0:
+					self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
 
-		for m in self.monsterList:
-			if m.isAlive and m.destroyEOT:
-				m.isAlive = 0
-				self.addLogEntry(m.ID, 11, 'resultActorDies', name = m.name)
-	
+				if p.statuses['Invisibility'] == 3:
+					self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
+				elif p.statuses['Invisibility'] == 0:
+					self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
+
+	def removeSurrenderedParticipants(self):
+
 		for p in self.participantList:
-			if p.isAlive and p.destroyEOT:
-				p.isAlive = 0
-				self.addLogEntry(m.ID, 11, 'resultActorDies', name=p.name)
-
-	def checkEOTSurrenders(self):
-
-		for p in self.participantList:
-			if p.isAlive and p.stateSurrender:
+			if (p.isAlive 
+					and self.getLastGestureLH(p.ID) == 'P' 
+					and self.getLastGestureRH(p.ID) == 'P'):
 				p.isAlive = 0
 				self.addLogEntry(p.ID, 11, 'resultActorSurrenders', name = p.name)
 
 	def checkEOTMatchEnd(self):
 		
-		#TODO - replace with checks for one team standing, not one player standing
-		l = self.getListOfParticipantsIDs()
-		if len(l) == 1:
-			p = self.getParticipantByID(l[0])
-			self.addLogEntry(p.ID, 12, 'resultActorVictorious', name = p.name)
-		elif len(l) == 0:
+		l = [0] * 9 # max 8 teams, l[0] is for padding
+		for p in self.participantList:
+			if p.isAlive:
+				l[p.teamID] = 1
+		
+		if sum(l) == 1:
+
+			teamWon = 0
+			for i in l:
+				if l[i] == 1:
+					teamWon = i
+					break
+
+			names = []
+			if teamWon:
+				for p in self.participantList:
+					if p.teamID == teamWon:
+						names.append(p.name)
+			
+			if len(names) == 1:
+				namestr = names[0]
+				self.addLogEntry(p.ID, 12, 'resultActorVictorious', name = namestr)
+			else:
+				namestr = ', '.join(names[0:-1:1]) + ' & ' +  names[-1]
+				self.addLogEntry(p.ID, 12, 'resultTeamVictorious', name = namestr)
+			self.setMatchStatus(1)
+
+		elif sum(l) == 0:
+
 			self.addLogEntry(p.ID, 12, 'resultDraw')
+			self.setMatchStatus(1)
+
+	def giveSingleAttackOrder(self, m, attackID):
+
+		target = None
+		searchAliveOnly = 1
+		attackIDprev = m.attackID
+		orderCounted = 0 
+		# If there are no orders this turn
+		if attackID == -1:
+			# if there are no orders from previous turn as well
+			# choose random opponent as a target.
+			if attackIDprev == -1:
+				attackID = random.choice(self.getListOfOpponentsIDs(m.controllerID))
+				target = self.getParticipantByID(attackID)
+			# else take orders from previous turn.
+			else: 
+				attackID = attackIDprev
+				target = self.getParticipantByID(attackID)
+		# else (if there are orders this turn)
+		else:
+			# Try to find requested target among valid targets
+			if attackID in self.getListOfMonstersIDs(searchAliveOnly):
+				target = self.getMonsterByID(attackID)
+				orderCounted = 1
+			elif attackID in self.getListOfParticipantsHandsIDs(searchAliveOnly):
+				target = self.getMonsterByTurnAndHand(self.currentTurn, attackID)
+				attackID = target.ID
+				orderCounted = 1
+			elif attackID in self.getListOfParticipantsIDs(searchAliveOnly):
+				target = self.getParticipantByID(attackID)
+				orderCounted = 1
+			# If target not foind, redirect to nobody
+			else:
+				attackID = 0
+		# save updated target
+		m.attackID = attackID
+		
+		# print report if a valid order was given
+		if orderCounted:
+			if target is None:
+				targetname = self.getTextStingsByCode('nameNobody')
+			else:
+				targetname = target.name
+			controller = self.getParticipantByID(m.controllerID)
+			self.addLogEntry(controller.ID, 6, 'attackOrder', 
+								name = controller.name, 
+								targetname = m.name, 
+								attackname = targetname)
 
 	def giveAttackOrders(self, playerOrders):
 
+		searchAliveOnly = 1
+		# checking all attack orders
 		for participantID in playerOrders:
 			if playerOrders[participantID]['attackOrders']:
 				for ID in playerOrders[participantID]['attackOrders']:
-					#TODO rework
-					if ID > 100: #order to existing monster
+					# trying to locate the object this order belongs to among monsters
+					if ID in self.getListOfMonstersIDs(searchAliveOnly):
 						m = self.getMonsterByID(ID)
-					elif 10 < ID < 100: #order to a hand
+					# trying to locate the object this order belongs to among new summons
+					elif ID in self.getListOfParticipantsHandsIDs(searchAliveOnly):
 						m = self.getMonsterByTurnAndHand(self.currentTurn, ID)
+					# if object found, check check if order source is correct
+					# monsters won't listen anyone other than their controller
 					if m and (m.controllerID == participantID):
-						m.attackID = playerOrders[participantID]['attackOrders'][ID]
-						controller = self.getParticipantByID(m.controllerID)
-						target = self.getActorByID(m.attackID)
-						self.addLogEntry(controller.ID, 6, 'attackOrder', 
-											name = controller.name, 
-											targetname = m.name, 
-											attackname = target.name)
+						attackID = playerOrders[participantID]['attackOrders'][ID]
+						self.giveSingleAttackOrder(m, attackID)
 
-	def attackAction(self, a, d): #attacker,defender
+	def attackAction(self, a, d, ignoreVisibility = 0, ignoreShields = 0): #attacker,defender
 
-		if a.statuses['Paralysis']>0:
+		if ignoreShields == 0 and a.affectedByParalysis():
 			self.addLogEntry(p.ID, 8, 'effectParalysis2', name = a.name)
 			return
-		if a.statuses['Amnesia']>0:
+		if ignoreShields == 0 and a.affectedByAmnesia():
 			self.addLogEntry(p.ID, 8, 'effectAmnesia2', name = a.name)
 			return
-		if a.statuses['Fear']>0:
-			self.addLogEntry(p.ID, 8, 'effectFear2', name=a.name)
+		if ignoreShields == 0 and a.affectedByFear():
+			self.addLogEntry(p.ID, 8, 'effectFear2', name = a.name)
 			return
-		if a.statuses['Maladroitness']>0:
-			self.addLogEntry(p.ID, 8, 'effectMaladroitness2', name=a.name)
+		if ignoreShields == 0 and a.affectedByMaladroitness():
+			self.addLogEntry(p.ID, 8, 'effectMaladroitness2', name = a.name)
+			return
+
+		if ignoreVisibility == 0 and a.affectedByBlindness():
+			self.addLogEntry(a.ID, 10, 'attackMissesBlindness', 
+								name = a.name, 
+								attackname = d.name)
+			return
+		if ignoreVisibility == 0 and a.affectedByInvisibility():
+			self.addLogEntry(a.ID, 10, 'attackMissesInvisibility', 
+								name = a.name, 
+								attackname = d.name)
 			return
 
 		if a.attackType == 'Fire': 
-			if d.statuses['ResistHeat'] > 0:
+			if ignoreShields == 0 and d.affectedByResistHeat():
 				self.addLogEntry(p.ID, 7, 'effectResistFire', name = d.name)
-			elif d.statuses['PShield'] > 0:
+			elif ignoreShields == 0 and d.affectedByPShield():
 				self.addLogEntry(p.ID, 10, 'effectShieldFromElemental', 
 									attackname = d.name, name = a.name)
 			else:	
@@ -568,9 +818,9 @@ class WarlocksMatchData:
 				self.addLogEntry(p.ID, 9, 'damagedByFireElem', 
 									attackname = d.name, damage = a.attackDamage)
 		elif a.attackType == 'Ice': 
-			if d.statuses['ResistCold'] > 0:
+			if ignoreShields == 0 and d.affectedByResistCold():
 				self.addLogEntry(p.ID, 7, 'effectResistIce', name = d.name)
-			elif d.statuses['PShield'] > 0:
+			elif ignoreShields == 0 and d.affectedByPShield():
 				self.addLogEntry(p.ID, 10, 'effectShieldFromElemental', 
 									attackname = d.name, name = a.name)
 			else:	
@@ -578,7 +828,7 @@ class WarlocksMatchData:
 				self.addLogEntry(p.ID, 9, 'damagedByIceElem', 
 									attackname = d.name, damage = a.attackDamage)
 		elif a.attackType == 'Physical': 
-			if d.statuses['PShield'] > 0:
+			if ignoreShields == 0 and d.affectedByPShield():
 				self.addLogEntry(a.ID, 10, 'effectShieldFromMonster', 
 									name = a.name, attackname = d.name)
 			else:	
@@ -586,38 +836,110 @@ class WarlocksMatchData:
 				self.addLogEntry(a.ID, 9, 'damagedByMonster', name = a.name,
 									attackname = d.name, damage = a.attackDamage)
 
-	def attackPhase(self):
+	def checkStabs(self, playerOrders):
+
+		for p in self.participantList:
+			if p.isAlive:
+				gLH = self.getLastGestureLH(p.ID)
+				gRH = self.getLastGestureLH(p.ID)
+
+				attackID = 0
+				stabHandName=''
+				if gRH == '>':
+					attackID = playerOrders[p.ID]['orderTargetLH']
+					stabHandName = self.getTextStingsByCode('nameLeftHand')
+				elif gLH == '>':
+					attackID = playerOrders[p.ID]['orderTargetRH']
+					stabHandName = self.getTextStingsByCode('nameRightHand')
+
+				if attackID > 0:
+					target=self.getParticipantByID(attackID)
+					if target is None:
+						target=self.getMonsterByID(attackID)
+					if target is None:
+						target=self.getMonsterByTurnAndHand(currentTurn, attackID)
+					if target is None:
+						attackID = 0					
+
+				if stabHandName:
+					if p.affectedByTimestop():
+						ignoreVisibility = 1
+						ignoreShields = 1
+					else:
+						ignoreVisibility = 0
+						ignoreShields = 0
+
+					if attackID > 0:
+						self.attackAction(p.ID, target, ignoreVisibility, ignoreShields)
+					else:
+						self.addLogEntry(p.ID, 10, 'attackMissesNobody', 
+												name = m.name)
+
+	def attackPhase(self, phaseType):
 
 		for m in self.monsterList:
-			if m.isAlive:
+			if m.isAlive and (phaseType == 1 
+							or (phaseType == 2 and m.affectedByHaste())
+							or (phaseType == 3 and m.affectedByTimeStop())):
+
 				if m.attacksAll:
+
+					ignoreVisibility = 1
+					if phaseType == 1:
+						if m.monsterType == 5:
+							self.addLogEntry(m.ID, 9, 'attackFireElem')
+						elif m.monsterType == 6:
+							self.addLogEntry(m.ID, 9, 'attackIceElem')
+						ignoreShields = 0
+					elif phaseType == 2:
+						if m.monsterType == 5:
+							self.addLogEntry(m.ID, 9, 'attackFireElemHasted')
+						elif m.monsterType == 6:
+							self.addLogEntry(m.ID, 9, 'attackIceElemHasted')
+						ignoreShields = 0
+					elif phaseType == 3:
+						if m.monsterType == 5:
+							self.addLogEntry(m.ID, 9, 'attackFireElemTimestopped')
+						elif m.monsterType == 6:
+							self.addLogEntry(m.ID, 9, 'attackIceElemTimestopped')
+						ignoreShields = 1
 					for p in self.participantList:
 						if p.isAlive:
-							self.attackAction(m, p)
+							self.attackAction(m, p, ignoreVisibility, ignoreShields)
 					for mm in self.monsterList:
 						if mm.isAlive:
-							self.attackAction(m, mm)
-				elif m.attackID > 0:
-					target=self.getParticipantByID(m.attackID)
-					if not target:
-						target=self.getMonsterByID(m.attackID)
-					if not target:
-						target=self.getMonsterByTurnAndHand(currentTurn, m.attackID)
-					if not target:
-						m.attackID = 0
-					if m.statuses['Blindness'] > 0:
-						self.addLogEntry(m.ID, 10, 'attackMissesBlindness', 
-											name = m.name, 
-											attackname = target.name)
-					elif target.statuses['Invisibility'] > 0:
-						self.addLogEntry(m.ID, 10, 'attackMissesInvisibility', 
-											name = m.name, 
-											attackname = target.name)
-					else:
-						self.attackAction(m, target)
+							self.attackAction(m, mm, ignoreVisibility, ignoreShields)
+
 				else:
-					self.addLogEntry(m.ID, 10, 'attackMissesNobody', 
-											name = m.name)
+					if m.attackID > 0:
+						target=self.getParticipantByID(m.attackID)
+						if target is None:
+							target=self.getMonsterByID(m.attackID)
+						if target is None:
+							target=self.getMonsterByTurnAndHand(currentTurn, m.attackID)
+						if target is None:
+							m.attackID = 0
+					
+					if phaseType == 1:
+						#self.addLogEntry(m.ID, 9, '')
+						ignoreVisibility = 0
+						ignoreShields = 0
+					elif phaseType == 2:
+						self.addLogEntry(m.ID, 9, 'attackMonsterHasted', 
+												name = m.name)
+						ignoreVisibility = 0
+						ignoreShields = 0
+					elif phaseType == 3:
+						self.addLogEntry(m.ID, 9, 'attackMonsterTimestopped', 
+												name = m.name)
+						ignoreVisibility = 1
+						ignoreShields = 1
+
+					if m.attackID > 0:
+						self.attackAction(m, target, ignoreVisibility, ignoreShields)
+					else:
+						self.addLogEntry(m.ID, 10, 'attackMissesNobody', 
+												name = m.name)
 
 	# OUTPUT functions
 
@@ -630,20 +952,19 @@ class WarlocksMatchData:
 			if m.isAlive:
 				controller = self.getParticipantByID(m.controllerID, 0)
 				controllerName = controller.name
-				attackTarget = self.getParticipantByID(m.attackID)
+				attackTarget = self.getActorByID(m.attackID)
 				if attackTarget:
 					attackTargetName = attackTarget.name
 				else:
-					#TODO move nobody to LOC settings
-					attackTargetName = 'nobody'
+					attackTargetName = self.getTextStingsByCode('nameNobody')
 				m.printMonsterStatus(controllerName, attackTargetName)
 
 	def printLogEntry(self, logID):
 		
 		logEntry = self.matchLog[logID]
 
-		if warlocksStringsEN[logEntry['strCode']]:
-			strf = warlocksStringsEN[logEntry['strCode']].format(name = logEntry['name'], 
+		if self.getTextStingsByCode(logEntry['strCode']):
+			strf = self.getTextStingsByCode(logEntry['strCode']).format(name = logEntry['name'], 
 													targetname = logEntry['targetname'],
 													spellname = logEntry['spellname'],
 													attackname = logEntry['attackname'],

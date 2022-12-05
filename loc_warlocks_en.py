@@ -19,7 +19,28 @@
 12 victory, draw #FFFFFF bold
 '''
 
+warlocksMonsterNamesEN = {
+		1: ['White','Yellow','Blue','Red','Green','Black','Brown'],
+		2: ['Azure','Ivory','Teal','Silver','Purple','Navy blue','Pea green'],
+		3: ['Gray','Orange','Maroon','Charcoal','Aquamarine','Coral','Fuchsia'],
+		4: ['Wheat','Lime','Crimson','Khaki','Hot pink','Magenta','Olden','Plum','Olive','Cyan']
+}
+
+warlocksMonsterClassesEN = {
+		1: 'Goblin',
+		2: 'Ogre',
+		3: 'Troll',
+		4: 'Giant',
+		5: 'Fire Elemental',
+		6: 'Ice Elemental'
+}
+
 warlocksStringsEN = {
+
+'nameLeftHand': 'left hand',
+'nameRightHand': 'right hand',
+'nameNobody': 'nobody',
+'nameMonsterExtra': 'Very ',
 
 'gestureN': '{name} makes no gesture with his {handname}.',
 'gestureC': '{name} claps.',
@@ -35,6 +56,7 @@ warlocksStringsEN = {
 'resultActorSurrenders': '{name} surrenders.',
 'resultActorSuicides': "{name} stops his heart through force of will alone.",
 'resultActorVictorious': '{name} is victorious!',
+'resultTeamVictorious': 'Team of {name} is victorious!',
 'resultDraw': 'No Warlocks remaining. An ignominious end to a battle.',
 
 'effectParalysis1': "{targetname}'s {handname} hand is paralyzed.",
@@ -46,14 +68,17 @@ warlocksStringsEN = {
 'effectMaladroitness1': "{targetname} is rendered maladroit!",
 'effectMaladroitness2': "{targetname} tries to attack, but trips on its feet.",
 'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with his {handname}.",
+'effectCharmPerson2': "{targetname} is charmed, but ends up making the gestures he intended anyway!",
 
 'effectMindSpellCancel': '{targetname} shakes his head and regains control, as enchantments cancel each other out.',
 
 'effectPermanency': '{name} attempts to make the spell permanent!',
 'effectDelaySpell': '{name} banks a spell for later.',
+'effectDelaySpell2': '{name} casts his banked {spellname} at {targetname}.',
 
 'effectResistFire': "{name} basks in the fiery heat.",
 'effectResistCold': "{name} enjoys the icy chill.",
+
 'effectShieldFromElemental': "{attackname}'s shield keeps the {name} at bay.",
 'effectShieldFromMonster': "{name} attacks {attackname}, but is deflected by a shield.",
 
@@ -70,6 +95,8 @@ warlocksStringsEN = {
 'effectIceStormResistHeat': "{targetname} looks comfortable in the cooling Ice Storm.",
 'effectIceStormDamaged': "{targetname} is frozen by the raging Ice Storm, for 5 damage.",
  
+'effectPoisonFatal': "{name}'s Poison is fatal.",
+'effectDiseaseFatal': "{name}'s Disease is fatal.",
 'effectSickness1': "{name} starts coughing up blood.",
 'effectSickness2': "{name} staggers weakly.",
 'effectSickness3': "{name} is sweating feverishly",
@@ -85,6 +112,16 @@ warlocksStringsEN = {
 'attackMissesBlindness': "{name} attacks {attackname} but misses due to Blindness.",
 'attackMissesInvisibility': "{name} attacks {attackname} but misses due to Invisibility.",
 'attackMissesNobody': "{name} wanders around aimlessly.",
+
+'attackFireElem': "The Fire Elemental runs amok!",
+'attackIceElem': "The Ice Elemental runs amok!",
+'attackFireElemHasted': "In a burst of speed, the Fire Elemental runs amok again!",
+'attackIceElemHasted': "In a burst of speed, the Ice Elemental runs amok again!",
+'attackFireElemTimestopped': "Outside of time, the Fire Elemental runs amok again!",
+'attackIceElemTimestopped': "Outside of time, the Ice Elemental runs amok again!",
+
+'attackMonsterHasted': "In a burst of speed, {name} attacks again!",
+'attackMonsterTimestopped': "Outside time, {name} attacks again!",
 
 'damagedByFireElem': "{attackname} is burnt for {damage} damage.",
 'damagedByIceElem': "{attackname} is frozen for {damage} damage.",
