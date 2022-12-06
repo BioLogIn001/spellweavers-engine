@@ -19,6 +19,8 @@
 12 victory, draw #FFFFFF bold
 '''
 
+#TODO gender pronouns
+
 warlocksMonsterNamesEN = {
 		1: ['White','Yellow','Blue','Red','Green','Black','Brown'],
 		2: ['Azure','Ivory','Teal','Silver','Purple','Navy blue','Pea green'],
@@ -134,7 +136,7 @@ warlocksStringsEN = {
 'castGeneralReflectMissesBlindness': "{name} reflects {spellname} at {targetname} but misses due to blindness.",
 'castGeneralReflectMissesInvisibility': "{name} reflects {spellname} at {targetname} but misses due to invisibility.",
 'castGeneralDoubleMagicMirror': "{name} casts {spellname} at {targetname}. The spell bounces between Magic Mirrors until it is gone.",
-'castgeneralMagicMirrorSuccess': "{name} casts {spellname} at {targetname}. The spell bounces off Magic Mirror back to {name}.",
+'castGeneralMagicMirrorSuccess': "{name} casts {spellname} at {targetname}. The spell bounces off Magic Mirror back to {name}.",
 
 'castDispelMagicResolved': "All magical effects are erased! All other spells fail!",
 'castCounterSpellNobody': "A Counter Spell drifts away aimlessly.",

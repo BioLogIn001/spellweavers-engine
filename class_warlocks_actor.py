@@ -68,7 +68,7 @@ class WarlocksActor(Actor):
 		self.paralyzedByID = 0
 		self.charmedByID = 0
 
-	def removeMindSpells(self):
+	def removeMindSpellEffects(self):
 
 		self.statuses['Paralysis'] = 0
 		self.statuses['Amnesia'] = 0
@@ -661,15 +661,15 @@ class WarlocksMatchData:
 					if p.statuses[s] != 9999 and p.statuses[s] > 0:
 						p.statuses[s] -= 1
 
-				if p.statuses['Blindness'] == 3:
-					self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
-				elif p.statuses['Blindness'] == 0:
-					self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
+						if s == 'Blindness' and p.statuses[s] == 3:
+							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
+						elif s == 'Blindness' and p.statuses[s] == 0:
+							self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
 
-				if p.statuses['Invisibility'] == 3:
-					self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
-				elif p.statuses['Invisibility'] == 0:
-					self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
+						if s == 'Invisibility' and p.statuses[s] == 3:
+							self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
+						elif s == 'Invisibility' and p.statuses[s] == 0:
+							self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
 
 	def removeSurrenderedParticipants(self):
 
