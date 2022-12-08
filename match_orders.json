@@ -1,0 +1,96 @@
+{
+"zzz1": {
+	"matchID": 123456,
+	"turnNum": 1,
+	"participantID": 1,
+	"gestureLH": "D",
+	"gestureRH": "P"
+},
+
+"zzz2": {
+	"matchID": 123456,
+	"turnNum": 1,
+	"participantID": 2,
+	"gestureLH": "F",
+	"gestureRH": "W"
+},
+
+"zzz3": {
+	"matchID": 123456,
+	"turnNum": 2,
+	"participantID": 1,
+	"gestureLH": "P",
+	"gestureRH": "S"
+},
+
+"zzz4": {
+	"matchID": 123456,
+	"turnNum": 2,
+	"participantID": 2,
+	"gestureLH": "F",
+	"gestureRH": "W"
+},
+
+"zzz5": {
+	"matchID": 123456,
+	"turnNum": 3,
+	"participantID": 1,
+	"gestureLH": "P",
+	"gestureRH": "D",
+	"orderTargetLH": -1,
+	"orderTargetRH": 2
+},
+
+"zzz6": {
+	"matchID": 123456,
+	"turnNum": 3,
+	"participantID": 2,
+	"gestureLH": "F",
+	"gestureRH": "P"
+},
+
+"zz345z": {
+	"matchID": 123456,
+	"turnNum": 4,
+	"participantID": 1,
+	"gestureLH": "S",
+	"gestureRH": "F"
+},
+
+"zz345456z": {
+	"matchID": 123456,
+	"turnNum": 4,
+	"participantID": 2,
+	"gestureLH": "F",
+	"gestureRH": "P",
+	"paralyzeHand": "11"
+},
+
+"1": {
+	"matchID": 123456,
+	"turnNum": 8,
+	"participantID": 1,
+	"gestureLH": "W",
+	"gestureRH": "D",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": 0,
+	"orderTargetRH": -1,
+	"castDelayedSpell": 0,
+	"attackOrders": {"11": -1, "12": -1, "101": -1}
+
+},
+"2": {
+	"matchID": 123456,
+	"turnNum": 8,
+	"participantID": 2,
+	"gestureLH": "S",
+	"gestureRH": "S",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": 2,
+	"castDelayedSpell": 0,
+	"attackOrders": {"21": -1, "22": -1, "102": -1}
+}
+}

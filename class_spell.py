@@ -16,6 +16,7 @@ class SpellBook:
 						spellDefinition['patterns'], 
 						spellDefinition['defaultTarget'], 
 						spellDefinition['duration'],
+						#spellDefinition['startEffectNextTurn']
 						self.dictionary)
 		self.spells.append(spell)
 
@@ -24,11 +25,13 @@ class Spell:
 
 	def __init__(self, spellID, spellName, spellGestures, 
 				spellDefaultTarget, spellDuration, spellbookDictionary):
+				#spellDefaultTarget, spellDuration, startEffectNextTurn, spellbookDictionary):
 
 		self.ID = spellID
 		self.name = spellName
 		self.defaultTarget = spellDefaultTarget
 		self.duration = spellDuration
+		#self.startEffectNextTurn = startEffectNextTurn # only is target is participant
 		self.patterns = []
 
 		# Transform ingame pattern notation to (reversed) patterns for both hands.
@@ -72,6 +75,12 @@ class Spell:
 class SpellStack:
 
 	def __init__(self):
+
+		self.stack = []
+		self.possibleSpellsLH = []
+		self.possibleSpellsRH = []
+
+	def clearStack(self):
 
 		self.stack = []
 		self.possibleSpellsLH = []

@@ -38,11 +38,36 @@ class WarlocksActor(Actor):
 		'Permanency': 0,
 		'DelayEffect': 0
 		}
+
+		self.statusesNext = {
+		'Haste': 0,
+		'TimeStop': 0,
+		
+		'Paralysis': 0,
+		'Amnesia': 0,
+		'Fear': 0,
+		'Maladroitness': 0,
+		'CharmPerson': 0,
+		
+		'Disease': 0,
+		'Poison': 0,
+		'Blindness': 0,
+		'Invisibility': 0,
+		'Permanency': 0,
+		'DelayEffect': 0
+		}
+
 		self.stateMindSpellsThisTurn = 0
 		self.paralyzedByID = 0
 		self.charmedByID = 0
 		self.stateFireStormsThisTurn = 0
 		self.stateIceStormsThisTurn = 0
+
+	def decreaseStatus(self, statusName):
+
+		if statusName in self.statuses:
+			if self.statuses[statusName] != 9999 and self.statuses[statusName] > 0:
+				self.statuses[statusName] -= 1
 
 	def removeEnchantments(self):
 
@@ -63,6 +88,22 @@ class WarlocksActor(Actor):
 		self.statuses['Invisibility'] = 0
 		self.statuses['Permanency'] = 0
 		self.statuses['DelayEffect'] = 0
+
+		self.statusesNext['Haste'] = 0
+		self.statusesNext['TimeStop'] = 0
+
+		self.statusesNext['Paralysis'] = 0
+		self.statusesNext['Amnesia'] = 0
+		self.statusesNext['Fear'] = 0
+		self.statusesNext['Maladroitness'] = 0
+		self.statusesNext['CharmPerson'] = 0
+
+		self.statusesNext['Disease'] = 0
+		self.statusesNext['Poison'] = 0
+		self.statusesNext['Blindness'] = 0
+		self.statusesNext['Invisibility'] = 0
+		self.statusesNext['Permanency'] = 0
+		self.statusesNext['DelayEffect'] = 0
 
 		self.stateMindSpellsThisTurn = 0
 		self.paralyzedByID = 0
@@ -650,16 +691,65 @@ class WarlocksMatchData:
 		for m in self.monsterList:
 			if m.isAlive:
 				for s in m.statuses:
-					if m.statuses[s] != 9999 and m.statuses[s] > 0:
-						m.statuses[s] -= 1
+					m.decreaseStatus(s)
+					#if m.statuses[s] != 9999 and m.statuses[s] > 0:
+					#	m.statuses[s] -= 1
+				m.stateMindSpellsThisTurn = 0
 
-	def updateStatusesOnParticipants(self):
+	#TODO
+	# new implemenation of effects management is needed
+	# there should be 2 groups of spells:
+	# one that starts immediately after resolve and ends after a set amount of EOT:
+	# ['PShield', 'MShield', 'MagicMirror', 'Protection', 'ResistHeat', 'ResistCold', 'CharmMonster', 'AntiSpell']
+	# another starts in the beginning of the next turn, and ends after a set amount of EOT:
+	# ['Paralysis', 'Amnesia', 'Fear', 'Maladroitness', 'CharmPerson', 'Haste', 'TimeStop', 
+	# 'Disease', 'Poison', 'Blindness', 'Invisibility', 'Permanency', 'DelayEffect']
+	# Spells from the second group should be dispellable by Remove Enchantment on the cast turn
+	# but should not trigger affectedByXXXX() methods on the cast turn
+	# but also multiple mindspells clash
+	# looks like the only way is to maintain 2 sets of effects during the turn and update them EOT
+	# update should be smart though
+
+	def updateStatusesOnParticipantsEOT(self):
 
 		for p in self.participantList:
 			if p.isAlive:
 				for s in p.statuses:
-					if p.statuses[s] != 9999 and p.statuses[s] > 0:
-						p.statuses[s] -= 1
+					#if s in ['PShield', 'MShield', 'MagicMirror', 'ResistHeat', 
+					#			'ResistCold', 'CharmMonster', 'AntiSpell']: 
+						
+					p.decreaseStatus(s)
+
+				for s in p.statusesNext:
+					if p.statusesNext[s]:
+						p.statuses[s] = p.statusesNext[s]
+						
+				if p.statuses['Blindness'] == 3:
+					self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
+				elif p.statuses['Blindness'] == 0:
+					self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
+
+				if p.statuses['Invisibility'] == 3:
+					self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
+				elif p.statuses['Invisibility'] == 0:
+					self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
+
+				p.stateMindSpellsThisTurn = 0
+				p.stateFireStormsThisTurn = 0
+				p.stateIceStormsThisTurn = 0
+
+	'''
+	def updateStatusesOnParticipantsBOT(self):
+
+		for p in self.participantList:
+			if p.isAlive:
+				for s in p.statuses:
+					if s in ['Paralysis', 'Amnesia', 'Fear', 'Maladroitness', 
+							'CharmPerson', 'Haste', 'TimeStop', 
+							'Disease', 'Poison', 'Blindness', 'Invisibility', 
+							'Permanency', 'DelayEffect']:
+
+						p.decreaseStatus(s)
 
 						if s == 'Blindness' and p.statuses[s] == 3:
 							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
@@ -670,6 +760,7 @@ class WarlocksMatchData:
 							self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
 						elif s == 'Invisibility' and p.statuses[s] == 0:
 							self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
+	'''
 
 	def removeSurrenderedParticipants(self):
 
@@ -767,7 +858,7 @@ class WarlocksMatchData:
 		searchAliveOnly = 1
 		# checking all attack orders
 		for participantID in playerOrders:
-			if playerOrders[participantID]['attackOrders']:
+			if playerOrders[participantID].attackOrders:
 				for ID in playerOrders[participantID]['attackOrders']:
 					# trying to locate the object this order belongs to among monsters
 					if ID in self.getListOfMonstersIDs(searchAliveOnly):
@@ -948,6 +1039,8 @@ class WarlocksMatchData:
 		for p in self.participantList:
 			if p.isAlive:
 				p.printParticipantStatus()
+				print('LH:B' + self.matchGestures[p.ID]['gesturesLH'])
+				print('RH:B' + self.matchGestures[p.ID]['gesturesRH'])
 		for m in self.monsterList:
 			if m.isAlive:
 				controller = self.getParticipantByID(m.controllerID, 0)

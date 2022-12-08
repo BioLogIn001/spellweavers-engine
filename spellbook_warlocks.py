@@ -2,13 +2,18 @@ from class_warlocks_actor import WarlocksMatchData
 from class_warlocks_spellstack import WarlocksSpellBook
 from functions_output import dprint
 from loc_warlocks_en import warlocksStringsEN
+from functions_json import Orders
 
 def tmpMakeTurn():
 
 	# Phase 1 - cast spells
 
+	matchSpellBook.clearStack()
+
+	print(matchData.participantList[0].statuses)
 	# Step 1.1 - determine gestures for the turn
-	matchSpellBook.determineGestures(ordersTurn, matchData)
+	matchSpellBook.determineGestures(matchOrders, matchData)
+	#matchSpellBook.determineGestures(ordersTurn, matchData)
 
 	# Step 1.2 - for each participant make a list of spells that match gestures
 	for participantID in ordersTurn:
@@ -84,7 +89,7 @@ def tmpMakeTurn():
 
 	# Step 3.5 - update effects on participants
 	# TODO
-	matchData.updateStatusesOnParticipants()
+	matchData.updateStatusesOnParticipantsEOT()
 	# Slow startup spells that affect players only on the next turn
 	# Haste, Timestop, Paralysis, Amnesia, Fear, Maladroitness, Charm Person
 	# Permanency, Delay Effect, Disease, Poison, Blindness, Invisibility
@@ -96,7 +101,7 @@ matchData = WarlocksMatchData(matchID)
 
 matchData.initTextStrings(warlocksStringsEN)
 
-currentTurn = 8
+currentTurn = 1
 matchData.setCurrentTurn(currentTurn)
 
 matchPlayersInit = [
@@ -104,11 +109,12 @@ matchPlayersInit = [
 {'playerID': 445, 'playerName': 'TestFoe', 'teamID': 2},
 ]
 matchCreaturesInit = [
-{'controllerID': 1, 'monsterType': 2, 'summonerID': 1, 'summonerHandID': 11, 'summonTurn': 4, 'attackID': 2},
-{'controllerID': 2, 'monsterType': 1, 'summonerID': 2, 'summonerHandID': 22, 'summonTurn': 3, 'attackID': 1},
+#{'controllerID': 1, 'monsterType': 2, 'summonerID': 1, 'summonerHandID': 11, 'summonTurn': 4, 'attackID': 2},
+#{'controllerID': 2, 'monsterType': 1, 'summonerID': 2, 'summonerHandID': 22, 'summonTurn': 3, 'attackID': 1},
 ]
 matchData.initActorsTmp(matchPlayersInit,matchCreaturesInit)
 
+'''
 matchGestures = {
 1: {
 	'gesturesLH': 'DDDDDSF',
@@ -119,47 +125,62 @@ matchGestures = {
 	'gesturesRH': 'DDPWPPW',
 }
 }
+'''
+matchGestures = {
+1: {
+	'gesturesLH': '',
+	'gesturesRH': '',
+	},
+2: {
+	'gesturesLH': '',
+	'gesturesRH': '',
+}
+}
 matchData.initMatchGesturesTmp(matchGestures)
 
-print('Turn ',currentTurn,' starts.')
-matchData.printMatchActorsStatus()
+matchSpellBook = WarlocksSpellBook()
 
-ordersTurn = {
-1: {
-	'matchID': 123,
-	'turnNum': 8,
-	'participantID': 1,
-	'gestureLH': 'W',
-	'gestureRH': 'D',
-	'orderSpellLH': -1,
-	'orderSpellRH': -1,
-	'orderTargetLH': 0,
-	'orderTargetRH': -1,
-	'castDelayedSpell': 0,
-	'attackOrders': {11: -1, 12: -1, 101: -1}
+while 1:
 
-},
-2: {
-	'matchID': 123,
-	'turnNum': 8,
-	'participantID': 2,
-	'gestureLH': 'S',
-	'gestureRH': 'S',
-	'orderSpellLH': -1,
-	'orderSpellRH': -1,
-	'orderTargetLH': -1,
-	'orderTargetRH': 2,
-	'castDelayedSpell': 0,
-	'attackOrders': {21: -1, 22: -1, 102: -1}
-}
-}
+	validParticipantIDs = matchData.getListOfParticipantsIDs()
 
-matchSpellBook=WarlocksSpellBook()
+	print('Turn '+ str(matchData.currentTurn) + ' has started.')
+	#print('Expecting orders from participants: ' + ', '.join(map(str, validParticipantIDs)) + '.')
 
-tmpMakeTurn()
+	matchOrders = Orders('match_orders.json')
 
-matchData.printLogEntriesByTurn(currentTurn)
+	data = matchOrders.loadRawOrdersFromJSON()
+	matchOrders.validateOrders(data, matchData.matchID, matchData.currentTurn, validParticipantIDs, matchSpellBook.validGestures, matchSpellBook.validSpellIDs)
 
-print('Turn ',currentTurn,' ends.')
+	#ordersTurn = {}
+	missingOrders = []
+	for p in validParticipantIDs:
+		order = matchOrders.searchOrders(matchData.matchID, matchData.currentTurn, p)
+		if order is not None:
+			#ordersTurn[order.participantID] = order
+			pass
+		else:
+			missingOrders.append(p)
 
-matchData.printMatchActorsStatus()
+	#print('Found orders from participants: ' + ', '.join(map(str,receivedOrders)) + '.')
+
+	if len(missingOrders) == 0:
+		#print('All orders received, processing with casting spells for the turn.')
+		pass
+	else:
+		print('Missing orders from participants: ' + ', '.join(map(str,missingOrders)) + '.')
+		break
+
+	#print('Turn ',currentTurn,' starts.')
+
+	tmpMakeTurn()
+
+	matchData.printLogEntriesByTurn(matchData.currentTurn)
+
+	matchData.printMatchActorsStatus()
+
+	#print('Turn ' + str(matchData.currentTurn) + ' ends.')
+
+	matchData.currentTurn += 1
+
+	#matchData.printMatchActorsStatus()
