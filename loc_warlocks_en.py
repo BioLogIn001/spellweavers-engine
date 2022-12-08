@@ -114,6 +114,7 @@ warlocksStringsEN = {
 'attackMissesBlindness': "{name} attacks {attackname} but misses due to Blindness.",
 'attackMissesInvisibility': "{name} attacks {attackname} but misses due to Invisibility.",
 'attackMissesNobody': "{name} wanders around aimlessly.",
+'stabMissesNobody': "{name} doesn't attack anyone.",
 
 'attackFireElem': "The Fire Elemental runs amok!",
 'attackIceElem': "The Ice Elemental runs amok!",
@@ -146,7 +147,7 @@ warlocksStringsEN = {
 'castMagicMirrorResolved': "{targetname} is covered by a reflective shield.",
 'сastSummonMonsterNobody': 'A summoned creature, finding no master, returns from whence it came.',
 'castSummonMonsterCountered': "{name}'s {targetname} is absorbed into a Counterspell glow.",
-'castSummonMonsterResolved': "{targetname} is summoned to serve {name}",
+'castSummonMonsterResolved': "{targetname} is summoned to serve {name}.",
 'castFireElementalResolved': "A Fire Elemental appears in a furious roar of flame!",
 'castIceElementalResolved': "An Ice Elemental appears in a sudden rush of arctic wind!",
 'castHasteNobody': '',

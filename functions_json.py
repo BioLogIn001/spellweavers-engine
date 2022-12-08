@@ -25,9 +25,9 @@ class Order:
 		
 		self.attackOrders = {}
 
-	def printOrderData(self):
+	#def printOrderData(self):
 
-		print(vars(self))
+	#	print(vars(self))
 
 class Orders:
 
@@ -106,15 +106,15 @@ class Orders:
 			else:
 				newOrder.orderTargetRH = int(data[o]['orderTargetRH'])
 
-			if ('orderParalyzeHand' not in data[o]):
-				newOrder.paralyzeHand = -1
+			if ('paralyzeHandID' not in data[o]):
+				newOrder.paralyzeHandID = -1
 			else:
-				newOrder.paralyzeHand = int(data[o]['orderParalyzeHand'])
+				newOrder.paralyzeHandID = int(data[o]['paralyzeHandID'])
 
-			if ('orderCharmHand' not in data[o]):
-				newOrder.charmHand = -1
+			if ('charmHandID' not in data[o]):
+				newOrder.charmHandID = -1
 			else:
-				newOrder.charmHand = int(data[o]['orderCharmHand'])
+				newOrder.charmHandID = int(data[o]['charmHandID'])
 
 			if ('orderCastDelayedSpell' not in data[o]) or (int(data[o]['orderCastDelayedSpell']) not in [1]):
 				newOrder.castDelayedSpell = 0

@@ -266,10 +266,21 @@ class WarlocksParticipant(WarlocksActor):
 		self.stateSurrender = 0
 		self.destroyEOT = 0
 
+		self.attackType = 'Physical'
+		self.attackDamage = 1
+
 	def setHandIDs(self):
 		# TODO customize offset  - have to move function down the stream though
 		self.LHID = self.ID*10+1
 		self.RHID = self.ID*10+2
+
+	def getLHID(self):
+
+		return self.LHID
+
+	def getRHID(self):
+
+		return self.RHID
 
 	def setDestroyEOT(self):
 
@@ -715,52 +726,27 @@ class WarlocksMatchData:
 		for p in self.participantList:
 			if p.isAlive:
 				for s in p.statuses:
-					#if s in ['PShield', 'MShield', 'MagicMirror', 'ResistHeat', 
-					#			'ResistCold', 'CharmMonster', 'AntiSpell']: 
-						
+
+					if s == 'Blindness' and p.statuses[s] == 1:
+						self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
+					if s == 'Invisibility' and p.statuses[s] == 1:
+						self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
+
 					p.decreaseStatus(s)
 
 				for s in p.statusesNext:
 					if p.statusesNext[s]:
 						p.statuses[s] = p.statusesNext[s]
+						p.statusesNext[s] = 0
 						
-				if p.statuses['Blindness'] == 3:
-					self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
-				elif p.statuses['Blindness'] == 0:
-					self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
-
-				if p.statuses['Invisibility'] == 3:
-					self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
-				elif p.statuses['Invisibility'] == 0:
-					self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
+						if s == 'Blindness' and p.statuses[s] == 3:
+							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
+						if s == 'Invisibility' and p.statuses[s] == 3:
+							self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
 
 				p.stateMindSpellsThisTurn = 0
 				p.stateFireStormsThisTurn = 0
 				p.stateIceStormsThisTurn = 0
-
-	'''
-	def updateStatusesOnParticipantsBOT(self):
-
-		for p in self.participantList:
-			if p.isAlive:
-				for s in p.statuses:
-					if s in ['Paralysis', 'Amnesia', 'Fear', 'Maladroitness', 
-							'CharmPerson', 'Haste', 'TimeStop', 
-							'Disease', 'Poison', 'Blindness', 'Invisibility', 
-							'Permanency', 'DelayEffect']:
-
-						p.decreaseStatus(s)
-
-						if s == 'Blindness' and p.statuses[s] == 3:
-							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
-						elif s == 'Blindness' and p.statuses[s] == 0:
-							self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
-
-						if s == 'Invisibility' and p.statuses[s] == 3:
-							self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
-						elif s == 'Invisibility' and p.statuses[s] == 0:
-							self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
-	'''
 
 	def removeSurrenderedParticipants(self):
 
@@ -811,6 +797,7 @@ class WarlocksMatchData:
 		searchAliveOnly = 1
 		attackIDprev = m.attackID
 		orderCounted = 0 
+		dprint(attackIDprev, attackID)
 		# If there are no orders this turn
 		if attackID == -1:
 			# if there are no orders from previous turn as well
@@ -825,7 +812,9 @@ class WarlocksMatchData:
 		# else (if there are orders this turn)
 		else:
 			# Try to find requested target among valid targets
-			if attackID in self.getListOfMonstersIDs(searchAliveOnly):
+			if attackID == 0:
+				orderCounted = 1
+			elif attackID in self.getListOfMonstersIDs(searchAliveOnly):
 				target = self.getMonsterByID(attackID)
 				orderCounted = 1
 			elif attackID in self.getListOfParticipantsHandsIDs(searchAliveOnly):
@@ -835,7 +824,7 @@ class WarlocksMatchData:
 			elif attackID in self.getListOfParticipantsIDs(searchAliveOnly):
 				target = self.getParticipantByID(attackID)
 				orderCounted = 1
-			# If target not foind, redirect to nobody
+			# If target not found, redirect to nobody
 			else:
 				attackID = 0
 		# save updated target
@@ -853,13 +842,16 @@ class WarlocksMatchData:
 								targetname = m.name, 
 								attackname = targetname)
 
-	def giveAttackOrders(self, playerOrders):
+	def giveAttackOrders(self, matchOrders):
 
 		searchAliveOnly = 1
 		# checking all attack orders
-		for participantID in playerOrders:
-			if playerOrders[participantID].attackOrders:
-				for ID in playerOrders[participantID]['attackOrders']:
+		#for participantID in playerOrders:
+		for participantID in self.getListOfParticipantsIDs():
+			playerOrders = matchOrders.searchOrders(self.matchID, 
+									self.currentTurn, participantID)
+			if playerOrders.attackOrders:
+				for ID in playerOrders.attackOrders:
 					# trying to locate the object this order belongs to among monsters
 					if ID in self.getListOfMonstersIDs(searchAliveOnly):
 						m = self.getMonsterByID(ID)
@@ -869,7 +861,7 @@ class WarlocksMatchData:
 					# if object found, check check if order source is correct
 					# monsters won't listen anyone other than their controller
 					if m and (m.controllerID == participantID):
-						attackID = playerOrders[participantID]['attackOrders'][ID]
+						attackID = playerOrders.attackOrders[ID]
 						self.giveSingleAttackOrder(m, attackID)
 
 	def attackAction(self, a, d, ignoreVisibility = 0, ignoreShields = 0): #attacker,defender
@@ -927,33 +919,41 @@ class WarlocksMatchData:
 				self.addLogEntry(a.ID, 9, 'damagedByMonster', name = a.name,
 									attackname = d.name, damage = a.attackDamage)
 
-	def checkStabs(self, playerOrders):
+	def checkStabs(self, matchOrders):
 
 		for p in self.participantList:
 			if p.isAlive:
 				gLH = self.getLastGestureLH(p.ID)
-				gRH = self.getLastGestureLH(p.ID)
+				gRH = self.getLastGestureRH(p.ID)
 
+				playerOrders = matchOrders.searchOrders(self.matchID, 
+									self.currentTurn, p.ID)
 				attackID = 0
 				stabHandName=''
 				if gRH == '>':
-					attackID = playerOrders[p.ID]['orderTargetLH']
-					stabHandName = self.getTextStingsByCode('nameLeftHand')
-				elif gLH == '>':
-					attackID = playerOrders[p.ID]['orderTargetRH']
+					attackID = playerOrders.orderTargetRH
 					stabHandName = self.getTextStingsByCode('nameRightHand')
+				elif gLH == '>':
+					attackID = playerOrders.orderTargetLH
+					stabHandName = self.getTextStingsByCode('nameLeftHand')
+				else:
+					continue
 
+				if attackID == -1:
+					attackID = random.choice(self.getListOfOpponentsIDs(p.ID))
+	
+				dprint(attackID)
 				if attackID > 0:
 					target=self.getParticipantByID(attackID)
 					if target is None:
 						target=self.getMonsterByID(attackID)
 					if target is None:
-						target=self.getMonsterByTurnAndHand(currentTurn, attackID)
+						target=self.getMonsterByTurnAndHand(self.currentTurn, attackID)
 					if target is None:
 						attackID = 0					
 
 				if stabHandName:
-					if p.affectedByTimestop():
+					if p.affectedByTimeStop():
 						ignoreVisibility = 1
 						ignoreShields = 1
 					else:
@@ -961,10 +961,10 @@ class WarlocksMatchData:
 						ignoreShields = 0
 
 					if attackID > 0:
-						self.attackAction(p.ID, target, ignoreVisibility, ignoreShields)
+						self.attackAction(p, target, ignoreVisibility, ignoreShields)
 					else:
-						self.addLogEntry(p.ID, 10, 'attackMissesNobody', 
-												name = m.name)
+						self.addLogEntry(p.ID, 10, 'stabMissesNobody', 
+												name = p.name)
 
 	def attackPhase(self, phaseType):
 

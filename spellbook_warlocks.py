@@ -10,21 +10,21 @@ def tmpMakeTurn():
 
 	matchSpellBook.clearStack()
 
-	print(matchData.participantList[0].statuses)
+	#print(matchData.participantList[0].statuses)
 	# Step 1.1 - determine gestures for the turn
 	matchSpellBook.determineGestures(matchOrders, matchData)
 	#matchSpellBook.determineGestures(ordersTurn, matchData)
 
 	# Step 1.2 - for each participant make a list of spells that match gestures
-	for participantID in ordersTurn:
+	for participantID in matchData.getListOfParticipantsIDs():
 		matchSpellBook.matchSpellPattern(participantID, matchGestures, matchSpellBook.spells)
 
 	# Step 1.3 - for each participant select spells to cast (and their targets)
-	for participantID in ordersTurn:
-		matchSpellBook.selectSpellsForStack(ordersTurn[participantID], matchData)
+	#for participantID in matchData.getListOfParticipantsIDs():
+	matchSpellBook.selectSpellsForStack(matchOrders, matchData)
 
 	# Step 1.4 - for each participant cast delayed spells, if any and if ordered
-	matchSpellBook.checkDelayedSpellCast(ordersTurn, matchData)
+	matchSpellBook.checkDelayedSpellCast(matchOrders, matchData)
 
 	# Step 1.5 - sort queue by priority 
 	matchSpellBook.sortByID()
@@ -45,13 +45,13 @@ def tmpMakeTurn():
 	matchData.removeDeadMonstersBeforeAttack()
 
 	# Step 2.2 - determine attack targets
-	matchData.giveAttackOrders(ordersTurn)
+	matchData.giveAttackOrders(matchOrders)
 
 	# Step 2.3 - regular monster attacks
 	matchData.attackPhase(1)
 
 	# Step 2.4 - stabs
-	matchData.checkStabs(ordersTurn)
+	matchData.checkStabs(matchOrders)
 
 	# Step 2.5 - hasted monster attacks
 	matchData.attackPhase(2)

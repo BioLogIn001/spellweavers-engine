@@ -4,14 +4,14 @@
 	"turnNum": 1,
 	"participantID": 1,
 	"gestureLH": "D",
-	"gestureRH": "P"
+	"gestureRH": "S"
 },
 
 "zzz2": {
 	"matchID": 123456,
 	"turnNum": 1,
 	"participantID": 2,
-	"gestureLH": "F",
+	"gestureLH": "D",
 	"gestureRH": "W"
 },
 
@@ -19,15 +19,15 @@
 	"matchID": 123456,
 	"turnNum": 2,
 	"participantID": 1,
-	"gestureLH": "P",
-	"gestureRH": "S"
+	"gestureLH": "S",
+	"gestureRH": "F"
 },
 
 "zzz4": {
 	"matchID": 123456,
 	"turnNum": 2,
 	"participantID": 2,
-	"gestureLH": "F",
+	"gestureLH": "D",
 	"gestureRH": "W"
 },
 
@@ -35,35 +35,39 @@
 	"matchID": 123456,
 	"turnNum": 3,
 	"participantID": 1,
-	"gestureLH": "P",
-	"gestureRH": "D",
-	"orderTargetLH": -1,
-	"orderTargetRH": 2
+	"gestureLH": "F",
+	"gestureRH": "W",
+	"orderTargetLH": 0,
+	"orderTargetRH": -1,
+	"attackOrders": {"12": 2}
 },
 
 "zzz6": {
 	"matchID": 123456,
 	"turnNum": 3,
 	"participantID": 2,
-	"gestureLH": "F",
-	"gestureRH": "P"
+	"gestureLH": "D",
+	"gestureRH": "W",
+	"attackOrders": {"12": 101}
 },
 
 "zz345z": {
 	"matchID": 123456,
 	"turnNum": 4,
 	"participantID": 1,
-	"gestureLH": "S",
-	"gestureRH": "F"
+	"gestureLH": "W",
+	"gestureRH": "P",
+	"orderTargetLH": 101,
+	"orderTargetRH": 12
 },
 
 "zz345456z": {
 	"matchID": 123456,
 	"turnNum": 4,
 	"participantID": 2,
-	"gestureLH": "F",
-	"gestureRH": "P",
-	"paralyzeHand": "11"
+	"gestureLH": "D",
+	"gestureRH": "D",
+	"paralyzeHandID": "12"
 },
 
 "1": {

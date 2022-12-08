@@ -10,8 +10,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		spellDict = {'C': '.', 'D': '.', 'F': '.', 'P': '.', 'S': '.', 'W': '.', 'T': '.'}
 		SpellBook.__init__(self, title, spellDict)
 		
-		spellDictParaFC = {'C': 'C', 'D': 'D', 'F': 'C', 'P': 'P', 'S': 'D', 'W': 'P', 'T': 'T'}
-		spellDictFear = {'C': 'W', 'D': 'W', 'F': 'W', 'P': 'P', 'S': 'W', 'W': 'W', 'T': 'T'}
+		self.spellDictParaFC = {'C': 'C', 'D': 'D', 'F': 'C', 'P': 'P', 'S': 'D', 'W': 'P', 'T': 'T'}
+		self.spellDictFear = {'C': 'W', 'D': 'W', 'F': 'W', 'P': 'P', 'S': 'W', 'W': 'W', 'T': 'T'}
 		self.validGestures = ['C','D','F','P','S','W','>','-']
 		self.validSpellIDs = range(1, 40)
 		
@@ -122,68 +122,74 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		newGesture = gesture.translate(gesture.maketrans(self.spellDictFear))
 		return newGesture
 
-	def determineGestures(self, ordersTurn, matchData):
+	def determineGestures(self, matchOrders, matchData):
 		''' Determine participants gesture for the turn based on the orders and
 		effects they are affected with.
 
 		Arguments:
-		ordersTurn -- dictionary, orders for the turn
+		ordersTurn -- Orders object, match orders
 		matchData -- WarlocksMatchData object, match data
 		'''
 
-		for participantID in ordersTurn:
+		for participantID in matchData.getListOfParticipantsIDs():
 			# For each participant consider their orders
 			p = matchData.getParticipantByID(participantID)
-			gestureLH = ordersTurn[participantID].gestureLH
-			gestureRH = ordersTurn[participantID].gestureRH
+			order = matchOrders.searchOrders(matchData.matchID, 
+									matchData.currentTurn, participantID)
+			gestureLH = order.gestureLH
+			gestureRH = order.gestureRH
 			if p.affectedByParalysis():
 				# If participant is affected by Para, alter gestures in 
 				# paralysed hand using spellbook rules
-				if ordersTurn[p.paralyzedByID]['paralyzeOrders'][p.LHID]:
+				orderOppo = matchOrders.searchOrders(matchData.matchID, 
+									matchData.currentTurn, p.paralyzedByID)
+				paralyzeHandID = orderOppo.paralyzeHandID
+				if paralyzeHandID == p.getLHID():
 					prevGesture = matchData.getLastGestureLH(participantID)
 					gestureLH = self.effectParalysis(prevGesture)
 					handname = matchData.getTextStingsByCode('nameLeftHand')
-					matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
-											name = p.name, handname = handname)
-				elif ordersTurn[p.paralyzedByID]['paralyzeOrders'][p.RHID]:
+					#matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
+					#						targetname = p.name, handname = handname)
+				elif paralyzeHandID == p.getRHID():
 					prevGesture = matchData.getLastGestureRH(participantID)
 					gestureRH = self.effectParalysis(prevGesture)
 					handname = matchData.getTextStingsByCode('nameRightHand')
-					matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
-											name = p.name, handname = handname)
+				matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
+											targetname = p.name, handname = handname)
 			if p.affectedByAmnesia():
 				# If participant is affected by Amnesia, for both hands 
 				# use their previous gestures
 				gestureLH = matchData.getLastGestureLH(participantID)
 				gestureRH = matchData.getLastGestureRH(participantID)
 				matchData.addLogEntry(p.ID, 8, 'effectAmnesia1', 
-											name = p.name)
+											targetname = p.name)
 			if p.affectedByFear():
 				# If participant is affected by Fear, alter gestures in 
 				# paralysed hand using spellbook rules
 				gestureLH = self.effectFear(gestureLH)
 				gestureRH = self.effectFear(gestureRH)
 				matchData.addLogEntry(p.ID, 8, 'effectFear1', 
-											name = p.name)
+											targetname = p.name)
 			if p.affectedByMaladroitness():
 				# If participant is affected by Maladroitness, use RH gesture
 				# for both hands
 				gestureLH = gestureRH
 				matchData.addLogEntry(p.ID, 8, 'effectMaladroitness1', 
-											name = p.name)
+											targetname = p.name)
 			if p.affectedByCharmPerson():
 				# If participant is affected by Charm Person, use gesture
 				# selected by charmer for selected hand
+				handname = ''
 				if ordersTurn[p.charmedByID]['charmOrders'][p.LHID]:
 					gestureLH = ordersTurn[p.charmedByID]['charmOrders'][p.LHID]
 					handname = matchData.getTextStingsByCode('nameLeftHand')
-					matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
-											name = p.name, handname = handname)
+					#matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
+					#						name = p.name, handname = handname)
 				elif ordersTurn[p.charmedByID]['charmOrders'][p.RHID]:
 					gestureRH = ordersTurn[p.charmedByID]['charmOrders'][p.RHID]
 					handname = matchData.getTextStingsByCode('nameRightHand')
-					matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
-											name = p.name, handname = handname)
+				matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
+											targetname = p.name, handname = handname)
 			# Save updated gestures
 			matchData.addMatchGesturesTmp(participantID, gestureLH, gestureRH)
 			# Output text string(s) for updated gestures
@@ -363,155 +369,164 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 								targetname = target.name)
 		return target
 
-	def selectSpellsForStack(self, playerOrders, matchData):
+	def selectSpellsForStack(self, matchOrders, matchData):
 		''' Select spells to be cast this turn by this participant 
 		from those they theoretically could cast based on their spellflow. 
 
 		Arguments:
-		playerOrders -- dictionary, orders for the turn for specific participant
+		matchOrders -- Orders object, orders for the match
 		matchData -- WarlocksMatchData object, match data
 		'''
 
-		castSpellLH=None
-		castSpellRH=None
-		castSpellBH=None
-		# If participant ordered to cast a spell with a specific ID
-		# search for it in the heap for each hand
-		if playerOrders.orderSpellLH > 0:
-			castSpellLH = self.searchSpellSetByID(1, 
-							playerOrders.orderSpellLH, 
-							playerOrders.participantID)
-		if playerOrders.orderSpellRH > 0:
-			castSpellRH = self.searchSpellSetByID(2, 
-							playerOrders.orderSpellRH, 
-							playerOrders.participantID)
-		# If no valid orders were given, start selecting the spell from heap(s)
-		# based on the following criteria:
-		# - number of hands required (2-handed get priority over 1-handed)
-		# - length of spell pattern (longer gets priority)
-		# This way WPP is cast over P, PWPWWc over SWWc, and DWWFWD over DFWFd.
-		if (castSpellLH is None) and (castSpellRH is None): # check if we can cast a spell from both hands
-			castSpellBH = self.searchSpellSetByLength(1, castSpellBH, 
-							2, playerOrders.participantID)
-			castSpellBH = self.searchSpellSetByLength(2, castSpellBH, 
-							2, playerOrders.participantID)
-		if (castSpellBH is None) and (castSpellLH is None): # we cannot cast anything from BH and nothing pre-selected for LH
-			castSpellLH = self.searchSpellSetByLength(1, castSpellLH, 
-							1, playerOrders.participantID)
-		if (castSpellBH is None) and (castSpellRH is None):  # we cannot cast anything from BH and nothing pre-selected for RH
-			castSpellRH = self.searchSpellSetByLength(2, castSpellRH, 
-							1, playerOrders.participantID)
+		for participantID in matchData.getListOfParticipantsIDs():
+		
+			playerOrders = matchOrders.searchOrders(matchData.matchID, 
+									matchData.currentTurn, participantID)
 
-		if castSpellLH:
-			# If the spell was selected, choose it's target.
-			castSpellLH.targetID = self.selectSpellTarget(playerOrders.orderTargetLH, 
-									castSpellLH.defaultTarget, 
-									playerOrders.participantID, 
-									matchData)
-			castSpellLH.casterID = playerOrders.participantID
-			castSpellLH.castTurn = matchData.currentTurn
-			caster = matchData.getParticipantByID(castSpellLH.casterID)
-			# Check if it should be made permanent
-			if ((castSpellLH.ID in self.getListOfIDsOfPermanentableSpells()) 
-					and (caster.affectedByPermanency()) 
-					and ('makeLHSpellPermanent' in playerOrders)):
-				castSpellLH.duration = 9999
-				caster.statuses['Permanency'] = 0
-				matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
-										name = caster.name)
-			# Check if it should be made delayed
-			if ((caster.affectedByDelayEffect()) 
-					and ('storeLHSpell' in playerOrders)):
-				caster.stateDelayedSpell = castSpellLH
-				caster.statuses['DelayEffect'] = 0
-				matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
-										name = caster.name)
-			# Else add if to stack
-			else:
-				self.addSpellToStack(castSpellLH)
+			castSpellLH=None
+			castSpellRH=None
+			castSpellBH=None
+			# If participant ordered to cast a spell with a specific ID
+			# search for it in the heap for each hand
+			if playerOrders.orderSpellLH > 0:
+				castSpellLH = self.searchSpellSetByID(1, 
+								playerOrders.orderSpellLH, 
+								playerOrders.participantID)
+			if playerOrders.orderSpellRH > 0:
+				castSpellRH = self.searchSpellSetByID(2, 
+								playerOrders.orderSpellRH, 
+								playerOrders.participantID)
+			# If no valid orders were given, start selecting the spell from heap(s)
+			# based on the following criteria:
+			# - number of hands required (2-handed get priority over 1-handed)
+			# - length of spell pattern (longer gets priority)
+			# This way WPP is cast over P, PWPWWc over SWWc, and DWWFWD over DFWFd.
+			if (castSpellLH is None) and (castSpellRH is None): # check if we can cast a spell from both hands
+				castSpellBH = self.searchSpellSetByLength(1, castSpellBH, 
+								2, playerOrders.participantID)
+				castSpellBH = self.searchSpellSetByLength(2, castSpellBH, 
+								2, playerOrders.participantID)
+			if (castSpellBH is None) and (castSpellLH is None): # we cannot cast anything from BH and nothing pre-selected for LH
+				castSpellLH = self.searchSpellSetByLength(1, castSpellLH, 
+								1, playerOrders.participantID)
+			if (castSpellBH is None) and (castSpellRH is None):  # we cannot cast anything from BH and nothing pre-selected for RH
+				castSpellRH = self.searchSpellSetByLength(2, castSpellRH, 
+								1, playerOrders.participantID)
 
-		# Repeat the same process for spell(s) selected from other hands.
-		if castSpellRH:
-			castSpellRH.targetID = self.selectSpellTarget(playerOrders.orderTargetRH, 
-										castSpellRH.defaultTarget, 
+			if castSpellLH:
+				# If the spell was selected, choose it's target.
+				castSpellLH.targetID = self.selectSpellTarget(playerOrders.orderTargetLH, 
+										castSpellLH.defaultTarget, 
 										playerOrders.participantID, 
 										matchData)
-			castSpellRH.casterID = playerOrders.participantID
-			castSpellRH.castTurn = matchData.currentTurn
-			caster=matchData.getParticipantByID(castSpellRH.casterID)
-			if ((castSpellRH.ID in self.getListOfIDsOfPermanentableSpells()) 
-					and (caster.affectedByPermanency()) 
-					and ('makeRHSpellPermanent' in playerOrders)):
-				castSpellRH.duration = 9999
-				caster.statuses['Permanency'] = 0
-				matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
-										name = caster.name)
-			if ((caster.affectedByDelayEffect()) 
-					and ('storeRHSpell' in playerOrders)):
-				caster.stateDelayedSpell = castSpellRH
-				caster.statuses['DelayEffect'] = 0
-				matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
-										name = caster.name)
-			else:
-				self.addSpellToStack(castSpellRH)
-
-		# Repeat the same process for spell(s) selected from other hands.
-		if castSpellBH:
-			caster = matchData.getParticipantByID(castSpellBH.casterID)
-			if castSpellBH.usedHand == 1:
-				castSpellBH.targetID = self.selectSpellTarget(playerOrders.orderTargetLH, 
-										castSpellBH.defaultTarget, 
-										playerOrders.participantID, 
-										matchData)
-				if ((castSpellBH.ID in self.getListOfIDsOfPermanentableSpells()) 
+				castSpellLH.casterID = playerOrders.participantID
+				castSpellLH.castTurn = matchData.currentTurn
+				caster = matchData.getParticipantByID(castSpellLH.casterID)
+				# Check if it should be made permanent
+				if ((castSpellLH.ID in self.getListOfIDsOfPermanentableSpells()) 
 						and (caster.affectedByPermanency()) 
 						and ('makeLHSpellPermanent' in playerOrders)):
-					castSpellBH.duration = 9999
+					castSpellLH.duration = 9999
 					caster.statuses['Permanency'] = 0
 					matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
-										name = caster.name)
-			if castSpellBH.usedHand == 2:
-				castSpellBH.targetID = self.selectSpellTarget(playerOrders.orderTargetRH, 
-										castSpellBH.defaultTarget, 
-										playerOrders.participantID, 
-										matchData)
-				if ((castSpellBH.ID in self.getListOfIDsOfPermanentableSpells()) 
+											name = caster.name)
+				# Check if it should be made delayed
+				if ((caster.affectedByDelayEffect()) 
+						and ('storeLHSpell' in playerOrders)):
+					caster.stateDelayedSpell = castSpellLH
+					caster.statuses['DelayEffect'] = 0
+					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+											name = caster.name)
+				# Else add if to stack
+				else:
+					self.addSpellToStack(castSpellLH)
+
+			# Repeat the same process for spell(s) selected from other hands.
+			if castSpellRH:
+				castSpellRH.targetID = self.selectSpellTarget(playerOrders.orderTargetRH, 
+											castSpellRH.defaultTarget, 
+											playerOrders.participantID, 
+											matchData)
+				castSpellRH.casterID = playerOrders.participantID
+				castSpellRH.castTurn = matchData.currentTurn
+				caster=matchData.getParticipantByID(castSpellRH.casterID)
+				if ((castSpellRH.ID in self.getListOfIDsOfPermanentableSpells()) 
 						and (caster.affectedByPermanency()) 
 						and ('makeRHSpellPermanent' in playerOrders)):
-					castSpellBH.duration = 9999
+					castSpellRH.duration = 9999
 					caster.statuses['Permanency'] = 0
 					matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
-										name = caster.name)
-			castSpellBH.casterID = playerOrders.participantID
-			castSpellBH.castTurn = matchData.currentTurn
-			if ((caster.affectedByDelayEffect()) 
-						and (castSpellBH.usedHand==1) 
-						and ('storeLHSpell' in playerOrders)):
-				caster.stateDelayedSpell = castSpellBH
-				caster.statuses['DelayEffect'] = 0
-				matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
-										name = caster.name)
-			elif ((caster.affectedByDelayEffect()) 
-						and (castSpellBH.usedHand==2) 
+											name = caster.name)
+				if ((caster.affectedByDelayEffect()) 
 						and ('storeRHSpell' in playerOrders)):
-				caster.stateDelayedSpell = castSpellBH
-				caster.statuses['DelayEffect'] = 0
-				matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
-										name = caster.name)
-			else:
-				self.addSpellToStack(castSpellBH)
+					caster.stateDelayedSpell = castSpellRH
+					caster.statuses['DelayEffect'] = 0
+					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+											name = caster.name)
+				else:
+					self.addSpellToStack(castSpellRH)
 
-	def checkDelayedSpellCast(self, ordersTurn, matchData):
+			# Repeat the same process for spell(s) selected from other hands.
+			if castSpellBH:
+				caster = matchData.getParticipantByID(castSpellBH.casterID)
+				if castSpellBH.usedHand == 1:
+					castSpellBH.targetID = self.selectSpellTarget(playerOrders.orderTargetLH, 
+											castSpellBH.defaultTarget, 
+											playerOrders.participantID, 
+											matchData)
+					if ((castSpellBH.ID in self.getListOfIDsOfPermanentableSpells()) 
+							and (caster.affectedByPermanency()) 
+							and ('makeLHSpellPermanent' in playerOrders)):
+						castSpellBH.duration = 9999
+						caster.statuses['Permanency'] = 0
+						matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
+											name = caster.name)
+				if castSpellBH.usedHand == 2:
+					castSpellBH.targetID = self.selectSpellTarget(playerOrders.orderTargetRH, 
+											castSpellBH.defaultTarget, 
+											playerOrders.participantID, 
+											matchData)
+					if ((castSpellBH.ID in self.getListOfIDsOfPermanentableSpells()) 
+							and (caster.affectedByPermanency()) 
+							and ('makeRHSpellPermanent' in playerOrders)):
+						castSpellBH.duration = 9999
+						caster.statuses['Permanency'] = 0
+						matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
+											name = caster.name)
+				castSpellBH.casterID = playerOrders.participantID
+				castSpellBH.castTurn = matchData.currentTurn
+				if ((caster.affectedByDelayEffect()) 
+							and (castSpellBH.usedHand==1) 
+							and ('storeLHSpell' in playerOrders)):
+					caster.stateDelayedSpell = castSpellBH
+					caster.statuses['DelayEffect'] = 0
+					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+											name = caster.name)
+				elif ((caster.affectedByDelayEffect()) 
+							and (castSpellBH.usedHand==2) 
+							and ('storeRHSpell' in playerOrders)):
+					caster.stateDelayedSpell = castSpellBH
+					caster.statuses['DelayEffect'] = 0
+					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+											name = caster.name)
+				else:
+					self.addSpellToStack(castSpellBH)
+
+	def checkDelayedSpellCast(self, matchOrders, matchData):
 		''' Put delayed spell in queue if participant had a banked spell 
 		and gave respective orders. 
 
 		Arguments:
-		ordersTurn -- dictionary, orders for the turn
+		matchOrders -- Orders object, orders for the match
 		matchData -- WarlocksMatchData object, match data
 		'''
 
-		for participantID in ordersTurn:
-			if ordersTurn[participantID].castDelayedSpell == 1:
+		for participantID in matchData.getListOfParticipantsIDs():
+
+			playerOrders = matchOrders.searchOrders(matchData.matchID, 
+									matchData.currentTurn, participantID)
+
+			if playerOrders.castDelayedSpell == 1:
 				caster = matchData.getParticipantByID(participantID)
 				if caster.stateDelayedSpell is not None:
 					target = self.getActorByID(spell.targetID)
@@ -799,18 +814,19 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				newMonster.controllerID = target.ID
 			elif target.type == 2: #monster
 				newMonster.controllerID = target.controllerID
+			controller = matchData.getParticipantByID(newMonster.controllerID)
 			monsterID = matchData.getNextMonsterID()
 			newMonster.setIDs(monsterID)
 			orderedtargetID = -1
 			#if orderedtargetID == -1:
-			#	orderedtargetID = random.choice(matchData.getListOfOpponentsIDs(spell.casterID))
+			orderedtargetID = random.choice(matchData.getListOfOpponentsIDs(controller.ID))
 			newMonster.attackID = orderedtargetID
 			name = matchData.getNewMonsterName(monsterType)
 			newMonster.setName(name)
 
 			matchData.monsterList.append(newMonster)
 			matchData.addLogEntry(p.ID, 3, 'castSummonMonsterResolved', 
-								name = p.name,targetname=newMonster.name)
+								name = controller.name, targetname=newMonster.name)
 	
 		elif monsterType in [5,6]:
 		
@@ -1320,6 +1336,15 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 							targetname = target.name)
 
 	def castSpellShield(self, spell, matchData):
+
+		#TODO
+		#the problem with this approach is that shields at newly summoned monsters miss
+		#because the target is checked before monster is summoned
+		#however we also need target to check for counterspell state
+		#but mindspells check for counter before clashing, which is resonable
+		#also our approach is that counter is not a part or resolve
+		#this means that we should keep counter in cast function
+		#but move nobody check to resolve function
 
 		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
 		p = matchData.getParticipantByID(spell.casterID)
