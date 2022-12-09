@@ -1,7 +1,7 @@
 from class_warlocks_actor import WarlocksMatchData
 from class_warlocks_spellstack import WarlocksSpellBook
 from functions_output import dprint
-from loc_warlocks_en import warlocksStringsEN
+from loc_warlocks_en import warlocksStringsEN, warlocksMonsterNamesEN
 from functions_json import Orders
 
 def tmpMakeTurn():
@@ -104,6 +104,8 @@ matchData.initTextStrings(warlocksStringsEN)
 currentTurn = 1
 matchData.setCurrentTurn(currentTurn)
 
+matchData.initMonsterNames(warlocksMonsterNamesEN)
+
 matchPlayersInit = [
 {'playerID': 123, 'playerName': 'BioLogIn', 'teamID': 1},
 {'playerID': 445, 'playerName': 'TestFoe', 'teamID': 2},
@@ -144,7 +146,7 @@ while 1:
 
 	validParticipantIDs = matchData.getListOfParticipantsIDs()
 
-	print('Turn '+ str(matchData.currentTurn) + ' has started.')
+	print('Turn '+ str(matchData.currentTurn) + '.')
 	#print('Expecting orders from participants: ' + ', '.join(map(str, validParticipantIDs)) + '.')
 
 	matchOrders = Orders('match_orders.json')
@@ -178,6 +180,8 @@ while 1:
 	matchData.printLogEntriesByTurn(matchData.currentTurn)
 
 	matchData.printMatchActorsStatus()
+
+	print(' ')
 
 	#print('Turn ' + str(matchData.currentTurn) + ' ends.')
 

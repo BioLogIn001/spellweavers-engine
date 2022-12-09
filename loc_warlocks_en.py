@@ -25,7 +25,9 @@ warlocksMonsterNamesEN = {
 		1: ['White','Yellow','Blue','Red','Green','Black','Brown'],
 		2: ['Azure','Ivory','Teal','Silver','Purple','Navy blue','Pea green'],
 		3: ['Gray','Orange','Maroon','Charcoal','Aquamarine','Coral','Fuchsia'],
-		4: ['Wheat','Lime','Crimson','Khaki','Hot pink','Magenta','Olden','Plum','Olive','Cyan']
+		4: ['Wheat','Lime','Crimson','Khaki','Hot pink','Magenta','Olden','Plum','Olive','Cyan'],
+		5: ['Fire Elemental'],
+		6: ['Ice Elemental']
 }
 
 warlocksMonsterClassesEN = {
@@ -78,7 +80,7 @@ warlocksStringsEN = {
 'effectDelaySpell': '{name} banks a spell for later.',
 'effectDelaySpell2': '{name} casts his banked {spellname} at {targetname}.',
 
-'effectResistFire': "{name} basks in the fiery heat.",
+'effectResistHeat': "{name} basks in the fiery heat.",
 'effectResistCold': "{name} enjoys the icy chill.",
 
 'effectShieldFromElemental': "{attackname}'s shield keeps the {name} at bay.",
@@ -148,8 +150,10 @@ warlocksStringsEN = {
 'сastSummonMonsterNobody': 'A summoned creature, finding no master, returns from whence it came.',
 'castSummonMonsterCountered': "{name}'s {targetname} is absorbed into a Counterspell glow.",
 'castSummonMonsterResolved': "{targetname} is summoned to serve {name}.",
-'castFireElementalResolved': "A Fire Elemental appears in a furious roar of flame!",
-'castIceElementalResolved': "An Ice Elemental appears in a sudden rush of arctic wind!",
+'castFireElementalResolved': "{name} casts Summon Fire Elemental at {targetname}.",
+'castIceElementalResolved': "{name} casts Summon Ice Elemental at {targetname}.",
+'castFireElementalResolved2': "A Fire Elemental appears in a furious roar of flame!",
+'castIceElementalResolved2': "An Ice Elemental appears in a sudden rush of arctic wind!",
 'castHasteNobody': '',
 'castHasteCountered': "{targetname} shield sparkles rapidly for a moment.",
 'castHasteResolved': "{targetname} speeds up!",

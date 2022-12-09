@@ -1,76 +1,161 @@
 {
-"zzz1": {
+"a1": {
 	"matchID": 123456,
 	"turnNum": 1,
 	"participantID": 1,
-	"gestureLH": "D",
-	"gestureRH": "S"
+	"gestureLH": "W",
+	"gestureRH": "W",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}
 },
 
-"zzz2": {
+"b1": {
 	"matchID": 123456,
 	"turnNum": 1,
 	"participantID": 2,
-	"gestureLH": "D",
-	"gestureRH": "W"
+	"gestureLH": "P",
+	"gestureRH": "S",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}
 },
 
-"zzz3": {
+"a2": {
 	"matchID": 123456,
 	"turnNum": 2,
 	"participantID": 1,
 	"gestureLH": "S",
-	"gestureRH": "F"
+	"gestureRH": "W",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}	
 },
 
-"zzz4": {
+"b2": {
 	"matchID": 123456,
 	"turnNum": 2,
 	"participantID": 2,
-	"gestureLH": "D",
-	"gestureRH": "W"
+	"gestureLH": "S",
+	"gestureRH": "W",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}
 },
 
-"zzz5": {
+"a3": {
 	"matchID": 123456,
 	"turnNum": 3,
 	"participantID": 1,
-	"gestureLH": "F",
+	"gestureLH": "W",
 	"gestureRH": "W",
-	"orderTargetLH": 0,
-	"orderTargetRH": -1,
-	"attackOrders": {"12": 2}
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": 0,
+	"attackOrders": {}
 },
 
-"zzz6": {
+"b3": {
 	"matchID": 123456,
 	"turnNum": 3,
 	"participantID": 2,
-	"gestureLH": "D",
+	"gestureLH": "F",
 	"gestureRH": "W",
-	"attackOrders": {"12": 101}
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}
 },
 
-"zz345z": {
+"a4": {
 	"matchID": 123456,
 	"turnNum": 4,
 	"participantID": 1,
 	"gestureLH": "W",
-	"gestureRH": "P",
-	"orderTargetLH": 101,
-	"orderTargetRH": 12
+	"gestureRH": "W",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": 2,
+	"attackOrders": {}
 },
 
-"zz345456z": {
+"b4": {
 	"matchID": 123456,
 	"turnNum": 4,
 	"participantID": 2,
-	"gestureLH": "D",
-	"gestureRH": "D",
-	"paralyzeHandID": "12"
+	"gestureLH": "W",
+	"gestureRH": "S",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}
 },
 
-"1": {
+"a5": {
+	"matchID": 123456,
+	"turnNum": 5,
+	"participantID": 1,
+	"gestureLH": "D",
+	"gestureRH": "P",
+	"orderSpellLH": -1,
+	"orderSpellRH": 31,
+	"orderTargetLH": -1,
+	"orderTargetRH": 101,
+	"attackOrders": {}
+},
+
+"b5": {
+	"matchID": 123456,
+	"turnNum": 5,
+	"participantID": 2,
+	"gestureLH": "S",
+	"gestureRH": "S",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": -1,
+	"attackOrders": {}
+},
+
+"a6": {
+	"matchID": 123456,
+	"turnNum": 6,
+	"participantID": 1,
+	"gestureLH": "D",
+	"gestureRH": "D",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": 2,
+	"attackOrders": {}
+},
+
+"b6": {
+	"matchID": 123456,
+	"turnNum": 6,
+	"participantID": 2,
+	"gestureLH": "D",
+	"gestureRH": "D",
+	"orderSpellLH": -1,
+	"orderSpellRH": -1,
+	"orderTargetLH": -1,
+	"orderTargetRH": 102,
+	"attackOrders": {}
+},
+
+"a8": {
 	"matchID": 123456,
 	"turnNum": 8,
 	"participantID": 1,
@@ -84,7 +169,7 @@
 	"attackOrders": {"11": -1, "12": -1, "101": -1}
 
 },
-"2": {
+"b8": {
 	"matchID": 123456,
 	"turnNum": 8,
 	"participantID": 2,

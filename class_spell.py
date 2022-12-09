@@ -159,14 +159,32 @@ class SpellStack:
 		if hand == 1:
 			for spell in self.possibleSpellsLH:
 				if (spell.ID == orderedSpellID) and (spell.casterID == casterID):
-					selectedSpell = spell
-					selectedSpell.usedHand = hand		
+					# return fresh instance of Spell since possibleSpellsLH is mutable
+					l=[spell.usedPattern['notation']]
+					selectedSpell = Spell(spell.ID, 
+					  	spell.name, 
+						l, 
+						spell.defaultTarget, 
+						spell.duration,
+						self.dictionary)
+					selectedSpell.usedPattern = spell.usedPattern
+					selectedSpell.casterID = spell.casterID
+					selectedSpell.usedHand = hand
 					break
 		elif hand == 2:
 			for spell in self.possibleSpellsRH:
 				if (spell.ID == orderedSpellID) and (spell.casterID == casterID):
-					selectedSpell = spell
-					selectedSpell.usedHand = hand		
+					# return fresh instance of Spell since possibleSpellsRH is mutable
+					l=[spell.usedPattern['notation']]
+					selectedSpell = Spell(spell.ID, 
+					  	spell.name, 
+						l, 
+						spell.defaultTarget, 
+						spell.duration,
+						self.dictionary)
+					selectedSpell.usedPattern = spell.usedPattern
+					selectedSpell.casterID = spell.casterID
+					selectedSpell.usedHand = hand
 					break
 		return selectedSpell
 
@@ -197,6 +215,15 @@ class SpellStack:
 					and (spell.casterID == casterID)):
 				if ((selectedSpell is None) or (selectedSpell.usedPattern['length'] 
 						< spell.usedPattern['length'])):
-					selectedSpell = spell
+					# return fresh instance of Spell since possibleSpells is mutable
+					l=[spell.usedPattern['notation']]
+					selectedSpell = Spell(spell.ID, 
+					  	spell.name, 
+						l, 
+						spell.defaultTarget, 
+						spell.duration,
+						self.dictionary)
+					selectedSpell.usedPattern = spell.usedPattern
+					selectedSpell.casterID = spell.casterID
 					selectedSpell.usedHand = hand
 		return selectedSpell

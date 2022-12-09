@@ -50,7 +50,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 {'ID':29,'name':"Delay Effect",'patterns':["DWSSSP"],'defaultTarget':'self','duration':3,'startEffectNextTurn':1,'funcName':'SpellDelayEffect'},
 {'ID':30,'name':"Remove Enchantment",'patterns':["PDWP"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellRemoveEnchantment'},
 {'ID':31,'name':"Shield",'patterns':["P"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellShield'},
-{'ID':32,'name':"Magic Missile",'patterns':["SD"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellMagicMissile'},
+{'ID':32,'name':"Magic Missile",'patterns':["SD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellMagicMissile'},
 {'ID':33,'name':"Cause Light Wounds",'patterns':["WFP"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellCauseLightWounds'},
 {'ID':34,'name':"Cause Heavy Wounds",'patterns':["WPFD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellCauseHeavyWounds'},
 {'ID':35,'name':"Fireball",'patterns':["FSSDD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellFireball'},
@@ -272,7 +272,25 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		return targetID
 
 
-	#TODO move
+	#TODO currently we use 'castGeneralNobody' text to print when spell cast at hand with no new summon
+	#Ravenblack uses string "{name} casts {spellname} at the monster {targetname} is summoning with his {handname}."
+	#The same is true for casts at newly summoned monsters - we do retarget and use 'castGeneral'
+	#maybe it is okay. maybe the logic of checkSpellTarget() should be adjusted, in this case we need to check
+	#how current implementation resolved situation when something is cast by a blind caster at new summon
+	'''
+	BioLogIn casts Magic Missile at the monster localGhost is summoning with his right hand.
+	Nasty Goblin is summoned to serve localGhost.
+	BioLogIn looks intrigued by localGhost.
+	Nasty Goblin is hit by a Magic Missile, for 1 damage.
+
+	BioLogIn casts Charm Monster at the monster Alaric is summoning with his left hand.
+	BioLogIn casts Shield at himself.
+	Alaric wiggles the fingers of his left hand.
+	Alaric wiggles the fingers of his right hand.
+	Alaric casts Charm Person at himself.
+	The haze of an enchantment spell drifts aimlessly over the circle, and dissipates.
+	'''
+
 	def checkSpellTarget(self, spell, matchData, 
 							checkParticipants = 1, checkHands = 1, checkMonsters = 1, 
 							checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
@@ -377,7 +395,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		matchOrders -- Orders object, orders for the match
 		matchData -- WarlocksMatchData object, match data
 		'''
-
 		for participantID in matchData.getListOfParticipantsIDs():
 		
 			playerOrders = matchOrders.searchOrders(matchData.matchID, 
@@ -396,6 +413,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				castSpellRH = self.searchSpellSetByID(2, 
 								playerOrders.orderSpellRH, 
 								playerOrders.participantID)
+
 			# If no valid orders were given, start selecting the spell from heap(s)
 			# based on the following criteria:
 			# - number of hands required (2-handed get priority over 1-handed)
@@ -594,42 +612,47 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		fireElementalExists = len(fireElementalIDs)
 		iceElementalIDs = matchData.getListOfMonstersByType(6)
 		iceElementalExists = len(iceElementalIDs)
-		if fireStormsThisTurn:
-			if iceStormsThisTurn:
-				# If both Firestorm(s) and Icestorm(s) were cast, fizzle storms
-				for s in self.stack:
-					if s.resolve == 1 and s.ID in self.getListOfIDsOfStormSpells():
-						s.resolve = 0
-				matchData.addLogEntry(p.ID, 10, 'effectFireStormIceStormCancel')
-			if iceElementalExists:
-				# If Firestorm(s) were cast and Ice Elemental present, fizzle storms and destroy elem
-				for s in self.stack:
-					if s.resolve == 1 and s.ID in self.getListOfIDsOfFireStormSpells():
-						s.resolve = 0
-				for e in iceElementalIDs:
-					matchData.setDestroyBeforeAttackByID(e)
-				matchData.addLogEntry(p.ID, 10, 'effectFireStormIceElementalCancel')
-			if fireElementalExists:
-				# If Firestorm(s) were cast and Fire Elemental present, absorb elem
+
+		if fireStormsThisTurn and iceStormsThisTurn:
+			# If both Firestorm(s) and Icestorm(s) were cast, fizzle storms
+			for s in self.stack:
+				if s.resolve == 1 and s.ID in self.getListOfIDsOfStormSpells():
+					s.resolve = 0
+			matchData.addLogEntry(p.ID, 10, 'effectFireStormIceStormCancel')
+	
+		if fireElementalExists:
+			if fireStormsThisTurn:
+				# If Firestorm(s) were cast and Ice Elemental present, absorb elem
 				for e in fireElementalIDs:
-					matchData.setDestroyBeforeAttackByID(e)
+					matchData.setDestroyNowByID(e)
+				elemname = matchData.matchMonsterNames[6][0]
 				matchData.addLogEntry(p.ID, 10, 'effectElementalAbsorbedByStorm', 
-										name = e.name)
-		if iceStormsThisTurn:
-			if fireElementalExists:
+										name = elemname)
+			elif iceStormsThisTurn:
 				# If Icestorm(s) were cast and Fire Elemental present, fizzle storms and destroy elem
 				for s in self.stack:
 					if s.resolve == 1 and s.ID in self.getListOfIDsOfIceStormSpells():
 						s.resolve = 0
 				for e in fireElementalIDs:
-					matchData.setDestroyBeforeAttackByID(e)
+					matchData.setDestroyNowByID(e)
 				matchData.addLogEntry(p.ID, 10, 'effectIceStormFireElementalCancel')
-			if iceElementalExists:
+
+		if iceElementalExists:
+			if iceStormsThisTurn:
 				# If Icestorm(s) were cast and Ice Elemental present, absorb elem
 				for e in iceElementalIDs:
-					matchData.setDestroyBeforeAttackByID(e)
+					matchData.setDestroyNowByID(e)
+				elemname = matchData.matchMonsterNames[6][0]
 				matchData.addLogEntry(p.ID, 10, 'effectElementalAbsorbedByStorm', 
-										name = e.name)
+										name = elemname)
+			elif fireStormsThisTurn:
+				# If Firestorm(s) were cast and Ice Elemental present, fizzle storms and destroy elem
+				for s in self.stack:
+					if s.resolve == 1 and s.ID in self.getListOfIDsOfFireStormSpells():
+						s.resolve = 0
+				for e in iceElementalIDs:
+					matchData.setDestroyNowByID(e)
+				matchData.addLogEntry(p.ID, 10, 'effectFireStormIceElementalCancel')
 
 	def castSpellDispelMagic(self, spell, matchData):
 		
@@ -643,7 +666,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		target = matchData.getActorByID(spell.targetID)
 
 		# Remove all non-DispelMagic spells from queue
-		for s in spellStack.stack:
+		for s in self.stack:
 			if s.ID not in self.getListOfIDsOfDispelMagicSpells():
 				s.resolve = 0
 		
@@ -653,7 +676,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				p.initStatuses()
 
 		# Shield target
-		if target:
+		if target is not None:
 			target.statuses['PShield'] = 1
 
 		# Destroy all monsters EOT
@@ -663,6 +686,9 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 		p = matchData.getParticipantByID(spell.casterID)
 		matchData.addLogEntry(p.ID, 7, 'castDispelMagicResolved')
+		if target is not None:
+			matchData.addLogEntry(p.ID, 7, 'castShieldResolved', 
+									targetname = target.name)
 				
 	def castSpellCounterSpell(self, spell, matchData):
 		
@@ -831,23 +857,27 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		elif monsterType in [5,6]:
 		
 			target = None
+			if spell.targetID > 0:
+				target = matchData.getParticipantByID(spell.targetID)
+			if target is not None:
+				targetname = target.name
+			else:
+				targetname = matchData.getTextStingsByCode('nameNobody')
 			spell.targetID = 0
 			newMonster.controllerID = spell.casterID
-			fireElementalIDs = matchData.getMonsterByType(5)
+			fireElementalIDs = matchData.getListOfMonstersByType(5)
 			fireElementalExists = len(fireElementalIDs)
-			iceElementalIDs = matchData.getMonsterByType(6)
+			iceElementalIDs = matchData.getListOfMonstersByType(6)
 			iceElementalExists = len(iceElementalIDs)
 			#remove previous elem of the same type right now
-			if monsterType == 5:
-				if fireElementalExists: #there are previous fire elems
-					for e in fireElementalIDs:
-						matchData.setDestroyNow(e)
-					matchData.addLogEntry(p.ID, 6, 'effectFireElementalsMerge')
-			if monsterType == 6:
-				if iceElementalExists: #there are previous fire elems
-					for e in iceElementalIDs:
-						matchData.setDestroyNow(e)
-					matchData.addLogEntry(p.ID, 6, 'effectIceElementalsMerge')
+			if monsterType == 5 and fireElementalExists: #there are previous fire elems
+				for e in fireElementalIDs:
+					elem = matchData.getMonsterByID(e)
+					elem.setDestroyNow()
+			if monsterType == 6 and iceElementalExists: #there are previous ice elems
+				for e in iceElementalIDs:
+					elem = matchData.getMonsterByID(e)
+					elem.setDestroyNow()
 
 			monsterID = matchData.getNextMonsterID()
 			newMonster.setIDs(monsterID)
@@ -856,9 +886,17 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.monsterList.append(newMonster)
 			#aliveMonstersIDs.append(newMonster.ID)
 			if monsterType == 5:
-				matchData.addLogEntry(p.ID, 4, 'castFireElementalResolved')
+				matchData.addLogEntry(p.ID, 4, 'castFireElementalResolved', 
+										name = p.name, targetname = targetname)
+				matchData.addLogEntry(p.ID, 4, 'castFireElementalResolved2')
+				if fireElementalExists: #there are previous fire elems
+					matchData.addLogEntry(p.ID, 6, 'effectFireElementalsMerge')
 			elif monsterType == 6:
-				matchData.addLogEntry(p.ID, 4,'castIceElementalResolved')
+				matchData.addLogEntry(p.ID, 4,'castIceElementalResolved', 
+										name = p.name, targetname = targetname)
+				matchData.addLogEntry(p.ID, 4,'castIceElementalResolved2')
+				if iceElementalExists: #there are previous ice elems
+					matchData.addLogEntry(p.ID, 6, 'effectIceElementalsMerge')
 
 			#if both types of elems present, mark them for death before attacks
 			fireElementalIDs = matchData.getListOfMonstersByType(5)
@@ -1420,7 +1458,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellCauseLightWounds(self, spell, matchData):
 
 		damageAmount = 2
-		self.resolveSpellCauseWounds(self, spell,matchData,damageAmount)
+		self.resolveSpellCauseWounds(spell, matchData, damageAmount)
 
 	def castSpellCauseHeavyWounds(self, spell, matchData):
 
@@ -1429,7 +1467,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellCauseHeavyWounds(self, spell, matchData):
 
 		damageAmount = 3
-		self.resolveSpellCauseWounds(spell,matchData,damageAmount)
+		self.resolveSpellCauseWounds(spell, matchData, damageAmount)
 
 	def castSpellFireball(self, spell, matchData):
 
@@ -1534,6 +1572,17 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellFireStorm(self, spell, matchData):
 
 		caster=matchData.getParticipantByID(spell.casterID)
+		target = None
+		if spell.targetID > 0:
+			target = matchData.getParticipantByID(spell.targetID)
+		if target is not None:
+			targetname = target.name
+		else:
+			targetname = matchData.getTextStingsByCode('nameNobody')
+
+		matchData.addLogEntry(caster.ID, 9, 'castGeneral', 
+								name = caster.name, spellname = spell.name, 
+								targetname = targetname)
 		matchData.addLogEntry(caster.ID, 9, 'castFireStormResolved')
 		for p in matchData.participantList:
 			if p.isAlive:
@@ -1563,6 +1612,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellIceStorm(self, spell, matchData):
 
 		caster = matchData.getParticipantByID(spell.casterID)
+
+		target = None
+		if spell.targetID > 0:
+			target = matchData.getParticipantByID(spell.targetID)
+		if target is not None:
+			targetname = target.name
+		else:
+			targetname = matchData.getTextStingsByCode('nameNobody')
+
+		matchData.addLogEntry(caster.ID, 9, 'castGeneral', 
+								name = caster.name, spellname = spell.name, 
+								targetname = targetname)
 		matchData.addLogEntry(caster.ID, 9, 'castIceStormResolved')
 
 		for p in matchData.participantList:
