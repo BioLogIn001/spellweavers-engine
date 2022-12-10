@@ -134,6 +134,7 @@ warlocksStringsEN = {
 
 'castGeneral': "{name} casts {spellname} at {targetname}.",
 'castGeneralNobody': "{name} casts {spellname} at nobody.",
+'castGeneralHand': "{name} casts {spellname} at the monster {targetname} is summoning with his {handname}.",
 'castGeneralMissesBlindness': "{name} casts {spellname} at {targetname} but misses due to blindness.",
 'castGeneralMissesInvisibility': "{name} casts {spellname} at {targetname} but misses due to invisibility.",
 'castGeneralReflectMissesBlindness': "{name} reflects {spellname} at {targetname} but misses due to blindness.",

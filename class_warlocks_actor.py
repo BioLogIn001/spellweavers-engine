@@ -538,6 +538,8 @@ class WarlocksMatchData:
 			target = self.getParticipantByID(ID)
 		elif ID in self.getListOfMonstersIDs(searchAliveOnly):
 			target = self.getMonsterByID(ID)
+		elif ID in self.getListOfParticipantsHandsIDs(searchAliveOnly):
+			target = self.getMonsterByTurnAndHand(self.currentTurn, ID)
 		return target
 
 	def getListOfTargetsIDs(self, searchAliveOnly = 1):

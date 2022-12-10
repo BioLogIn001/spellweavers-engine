@@ -271,27 +271,89 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			targetID = 0
 		return targetID
 
+	def makePrecastTargetChecks(self, spell, matchData, checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
 
-	#TODO currently we use 'castGeneralNobody' text to print when spell cast at hand with no new summon
-	#Ravenblack uses string "{name} casts {spellname} at the monster {targetname} is summoning with his {handname}."
-	#The same is true for casts at newly summoned monsters - we do retarget and use 'castGeneral'
-	#maybe it is okay. maybe the logic of checkSpellTarget() should be adjusted, in this case we need to check
-	#how current implementation resolved situation when something is cast by a blind caster at new summon
-	'''
-	BioLogIn casts Magic Missile at the monster localGhost is summoning with his right hand.
-	Nasty Goblin is summoned to serve localGhost.
-	BioLogIn looks intrigued by localGhost.
-	Nasty Goblin is hit by a Magic Missile, for 1 damage.
+		caster = matchData.getActorByID(spell.casterID)
 
-	BioLogIn casts Charm Monster at the monster Alaric is summoning with his left hand.
-	BioLogIn casts Shield at himself.
-	Alaric wiggles the fingers of his left hand.
-	Alaric wiggles the fingers of his right hand.
-	Alaric casts Charm Person at himself.
-	The haze of an enchantment spell drifts aimlessly over the circle, and dissipates.
-	'''
+		if spell.targetID in matchData.getListOfParticipantsHandsIDs():
+			# if the spell is cast at a hand, there is not need to check anything else ATM
+			if spell.targetID % 2 == 1:
+				handname = matchData.getTextStingsByCode('nameLeftHand')
+			else:
+				handname = matchData.getTextStingsByCode('nameRightHand')
+			handowner = matchData.getParticipantByID(spell.targetID // 10)
+			spell.resolve = 1
+			matchData.addLogEntry(caster.ID, 2, 'castGeneralHand', 
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = handowner.name,
+								handname = handname)
 
-	def checkSpellTarget(self, spell, matchData, 
+		elif spell.targetID in matchData.getListOfMonstersIDs():
+			# If spell is cast at monster, we only need to check for 
+			# Blindness and MMirror, since monsters cannot be invisible
+			target = matchData.getMonsterByID(spell.targetID)
+			if (spell.casterID != spell.targetID) and checkBlindness and caster.affectedByBlindness():
+				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesBlindness', 
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+			elif (spell.casterID != spell.targetID) and checkMMirror and target.affectedByMMirror():
+				if spell.mirrored > 0:
+					matchData.addLogEntry(caster.ID, 5, 'castGeneralDoubleMagicMirror',
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+				else:
+					spell.mirrored = 1
+					spell.casterID = spell.targetID
+					spell.targetID = caster.ID
+					self.makePrecastTargetChecks(spell, matchData)
+			else:
+				spell.resolve = 1
+				matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+
+		elif spell.targetID in matchData.getListOfParticipantsIDs():
+			target = matchData.getParticipantByID(spell.targetID)
+			if (spell.casterID != spell.targetID) and checkBlindness and caster.affectedByBlindness():
+				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesBlindness', 
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+			elif (spell.casterID != spell.targetID) and checkInvisibility and target.affectedByInvisibility():
+				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesInvisibility',
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+			elif (spell.casterID != spell.targetID) and checkMMirror and target.affectedByMMirror():
+				if spell.mirrored > 0:
+					matchData.addLogEntry(caster.ID, 5, 'castGeneralDoubleMagicMirror',
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+				else:
+					spell.mirrored = 1
+					spell.casterID = spell.targetID
+					spell.targetID = caster.ID
+					self.makePrecastTargetChecks(spell, matchData, 
+							checkBlindness, checkInvisibility, checkMMirror)
+			else:
+				spell.resolve = 1
+				matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+								name = caster.name, 
+								spellname = spell.name, 
+								targetname = target.name)
+
+		else:
+			spell.targetID = 0
+			spell.resolve = 1
+			matchData.addLogEntry(caster.ID, 2, 'castGeneralNobody', 
+								name = caster.name, spellname = spell.name)
+
+	def STOPcheckSpellTarget(self, spell, matchData, 
 							checkParticipants = 1, checkHands = 1, checkMonsters = 1, 
 							checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
 		''' Check if spell target
@@ -333,6 +395,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		
 		# If the spell is cast at another actor, we need to do visibility checks
 		if spell.targetID and (caster.ID != target.ID):
+			#TODO add check for counterspell on caster
 			if checkBlindness and caster.affectedByBlindness():
 				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesBlindness', 
 								name = caster.name, 
@@ -446,14 +509,14 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 						and ('makeLHSpellPermanent' in playerOrders)):
 					castSpellLH.duration = 9999
 					caster.statuses['Permanency'] = 0
-					matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
+					matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
 											name = caster.name)
 				# Check if it should be made delayed
 				if ((caster.affectedByDelayEffect()) 
 						and ('storeLHSpell' in playerOrders)):
 					caster.stateDelayedSpell = castSpellLH
 					caster.statuses['DelayEffect'] = 0
-					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
 				# Else add if to stack
 				else:
@@ -473,13 +536,13 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 						and ('makeRHSpellPermanent' in playerOrders)):
 					castSpellRH.duration = 9999
 					caster.statuses['Permanency'] = 0
-					matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
+					matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
 											name = caster.name)
 				if ((caster.affectedByDelayEffect()) 
 						and ('storeRHSpell' in playerOrders)):
 					caster.stateDelayedSpell = castSpellRH
 					caster.statuses['DelayEffect'] = 0
-					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
 				else:
 					self.addSpellToStack(castSpellRH)
@@ -497,7 +560,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 							and ('makeLHSpellPermanent' in playerOrders)):
 						castSpellBH.duration = 9999
 						caster.statuses['Permanency'] = 0
-						matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
+						matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
 											name = caster.name)
 				if castSpellBH.usedHand == 2:
 					castSpellBH.targetID = self.selectSpellTarget(playerOrders.orderTargetRH, 
@@ -509,7 +572,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 							and ('makeRHSpellPermanent' in playerOrders)):
 						castSpellBH.duration = 9999
 						caster.statuses['Permanency'] = 0
-						matchData.addLogEntry(p.ID, 7, 'effectPermanency', 
+						matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
 											name = caster.name)
 				castSpellBH.casterID = playerOrders.participantID
 				castSpellBH.castTurn = matchData.currentTurn
@@ -518,14 +581,14 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 							and ('storeLHSpell' in playerOrders)):
 					caster.stateDelayedSpell = castSpellBH
 					caster.statuses['DelayEffect'] = 0
-					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
 				elif ((caster.affectedByDelayEffect()) 
 							and (castSpellBH.usedHand==2) 
 							and ('storeRHSpell' in playerOrders)):
 					caster.stateDelayedSpell = castSpellBH
 					caster.statuses['DelayEffect'] = 0
-					matchData.addLogEntry(p.ID, 7, 'effectDelaySpell', 
+					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
 				else:
 					self.addSpellToStack(castSpellBH)
@@ -572,13 +635,19 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		matchData -- WarlocksMatchData object, match data
 		'''
 
+		#TODO
+		# 1. mindspell resolve should affect m and p differently - for m use statuses for this turn, for p for next
+		# 2. it follows that removeMindSpellEffects() should be different for p and for m
+		# 3. also this implementation for m does not check clashed for new summons, as s.targetID = handID, not monsterID. rework
+		# 4. also this function should be called after resolve? this would improve log. consider
+		# 5. also with the new logic we should not switch resolve = 0 at all. let them resolve and annul them later.
 		for p in matchData.participantList:
 			if p.isAlive and p.stateMindSpellsThisTurn > 1:
 				p.removeMindSpellEffects()
 				for s in self.stack:
 					if ((s.targetID == p.ID) and (s.resolve == 1) 
 							and (s.ID in self.getListOfIDsOfMindSpells())):
-						s.resolve=0
+						s.resolve = 0
 				matchData.addLogEntry(p.ID, 6, 'effectMindSpellCancel', 
 										targetname = p.name)
 		for m in matchData.monsterList:
@@ -588,7 +657,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					if ((s.targetID == m.ID) and (s.resolve == 1) 
 							and (s.ID in self.getListOfIDsOfMindSpells())):
 						s.resolve = 0
-				matchData.addLogEntry(p.ID, 6, 'effectMindSpellCancel', 
+				matchData.addLogEntry(m.ID, 6, 'effectMindSpellCancel', 
 										targetname = m.name)
 
 	def checkElementalSpellsClash(self, matchData):
@@ -618,7 +687,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			for s in self.stack:
 				if s.resolve == 1 and s.ID in self.getListOfIDsOfStormSpells():
 					s.resolve = 0
-			matchData.addLogEntry(p.ID, 10, 'effectFireStormIceStormCancel')
+			#TODO this event has no actor ID
+			matchData.addLogEntry(0, 10, 'effectFireStormIceStormCancel')
 	
 		if fireElementalExists:
 			if fireStormsThisTurn:
@@ -626,7 +696,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				for e in fireElementalIDs:
 					matchData.setDestroyNowByID(e)
 				elemname = matchData.matchMonsterNames[6][0]
-				matchData.addLogEntry(p.ID, 10, 'effectElementalAbsorbedByStorm', 
+				#TODO this event has no actor ID
+				matchData.addLogEntry(0, 10, 'effectElementalAbsorbedByStorm', 
 										name = elemname)
 			elif iceStormsThisTurn:
 				# If Icestorm(s) were cast and Fire Elemental present, fizzle storms and destroy elem
@@ -635,7 +706,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 						s.resolve = 0
 				for e in fireElementalIDs:
 					matchData.setDestroyNowByID(e)
-				matchData.addLogEntry(p.ID, 10, 'effectIceStormFireElementalCancel')
+				#TODO this event has no actor ID		
+				matchData.addLogEntry(0, 10, 'effectIceStormFireElementalCancel')
 
 		if iceElementalExists:
 			if iceStormsThisTurn:
@@ -643,7 +715,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				for e in iceElementalIDs:
 					matchData.setDestroyNowByID(e)
 				elemname = matchData.matchMonsterNames[6][0]
-				matchData.addLogEntry(p.ID, 10, 'effectElementalAbsorbedByStorm', 
+				#TODO this event has no actor ID		
+				matchData.addLogEntry(0, 10, 'effectElementalAbsorbedByStorm', 
 										name = elemname)
 			elif fireStormsThisTurn:
 				# If Firestorm(s) were cast and Ice Elemental present, fizzle storms and destroy elem
@@ -652,18 +725,14 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 						s.resolve = 0
 				for e in iceElementalIDs:
 					matchData.setDestroyNowByID(e)
-				matchData.addLogEntry(p.ID, 10, 'effectFireStormIceElementalCancel')
+				#TODO this event has no actor ID		
+				matchData.addLogEntry(0, 10, 'effectFireStormIceElementalCancel')
 
 	def castSpellDispelMagic(self, spell, matchData):
 		
-		# Not checking hands as targets - Dispel Magic prevents summons
-		# Not checking Magic Mirror - Dispel Magic prevents mirrors
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 0)
-		spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 0)
 
-	def resolveSpellDispelMagic(self, spell, matchData):
-
-		target = matchData.getActorByID(spell.targetID)
+		matchData.addLogEntry(spell.casterID, 7, 'castDispelMagicResolved')
 
 		# Remove all non-DispelMagic spells from queue
 		for s in self.stack:
@@ -676,155 +745,173 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				p.initStatuses()
 
 		# Shield target
+		target = matchData.getActorByID(spell.targetID)
 		if target is not None:
 			target.statuses['PShield'] = 1
+			matchData.addLogEntry(spell.casterID, 7, 'castShieldResolved', 
+									targetname = target.name)
 
 		# Destroy all monsters EOT
 		for m in matchData.monsterList:
 			if m.isAlive:
 				m.setDestroyEOT()
 
-		p = matchData.getParticipantByID(spell.casterID)
-		matchData.addLogEntry(p.ID, 7, 'castDispelMagicResolved')
-		if target is not None:
-			matchData.addLogEntry(p.ID, 7, 'castShieldResolved', 
-									targetname = target.name)
+	def resolveSpellDispelMagic(self, spell, matchData):
+
+		return
 				
 	def castSpellCounterSpell(self, spell, matchData):
 		
-		# Not checking hands - Counterspell resolves before summons
-		# Not checking mirror - Counterspell resolves before MMirror
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 0)
-		p = matchData.getParticipantByID(spell.casterID)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 0)
 
+		target = matchData.getActorByID(spell.targetID)
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castCounterSpellNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'castCounterSpellNobody')
 		else:
-			spell.resolve = 1
+			matchData.addLogEntry(spell.casterID, 7, 'castCounterSpellResolved', 
+									targetname = target.name)
+			if target.statuses['PShield'] == 0:
+				target.statuses['PShield'] = 1
+			target.statuses['MShield'] = 1
 
 	def resolveSpellCounterSpell(self, spell, matchData):
 
-		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-		matchData.addLogEntry(p.ID, 7, 'castCounterSpellResolved', 
-								targetname = target.name)
-		if target.statuses['PShield'] == 0:
-			target.statuses['PShield'] = 1
-		target.statuses['MShield'] = 1
+		return
 
 	def castSpellMagicMirror(self, spell, matchData):
 
-		# Not checking hands - MMirror resolves before summons
-		# Not checking mirror - it would produce logical loop otherwise
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 0)
-		p = matchData.getParticipantByID(spell.casterID)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 0)
+
+		# TODO we need to modify getActorByID function to work with hands - and search hands as a optional parameter
+		target = matchData.getActorByID(spell.targetID)
 
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castMagicMirrorNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'castMagicMirrorNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castMagicMirrorCountered', 
+			matchData.addLogEntry(spell.casterID, 10, 'castMagicMirrorCountered', 
 								name = p.name)
 		else: #cast at target
-			spell.resolve = 1
+			matchData.addLogEntry(spell.casterID, 7, 'castMagicMirrorResolved',
+									targetname = target.name)
+			target.statuses['MagicMirror'] = 1
 
 	def resolveSpellMagicMirror(self, spell, matchData):
 
-		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-		matchData.addLogEntry(p.ID, 7, 'castMagicMirrorResolved',
-								targetname = target.name)
-		target.statuses['MagicMirror'] = 1
+		return
 
 	def castSpellSummonGoblin(self, spell, matchData):
 
-		# Not checking hands - summons can't  target fresh summons
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
+		caster = matchData.getParticipantByID(spell.casterID)
+		target = matchData.getActorByID(spell.targetID)
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'сastSummonMonsterNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'сastSummonMonsterNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castSummonMonsterCountered', 
-								name = p.name, targetname = spell.name)
+			matchData.addLogEntry(spell.casterID, 10, 'castSummonMonsterCountered', 
+								name = caster.name, targetname = spell.name)
 		else:
-			spell.resolve = 1
+			monsterType = 1
+			self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
 	def resolveSpellSummonGoblin(self, spell, matchData):
 
-		monsterType = 1
-		self.resolveSpellSummonMonster(spell, monsterType, matchData)
+		return
 
 	def castSpellSummonOgre(self, spell, matchData):
 
-		# Not checking hands - summons can't  target fresh summons
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
+		caster = matchData.getParticipantByID(spell.casterID)
+		target = matchData.getActorByID(spell.targetID)
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'сastSummonMonsterNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'сastSummonMonsterNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castSummonMonsterCountered', name = p.name, targetname = spell.name)
+			matchData.addLogEntry(spell.casterID, 10, 'castSummonMonsterCountered', 
+								name = caster.name, targetname = spell.name)
 		else:
-			spell.resolve = 1
+			monsterType = 2
+			self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
 	def resolveSpellSummonOgre(self, spell, matchData):
 
-		monsterType = 2
-		self.resolveSpellSummonMonster(spell, monsterType, matchData)
+		return
 
 	def castSpellSummonTroll(self, spell, matchData):
 		
-		# Not checking hands - summons can't  target fresh summons
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
+		caster = matchData.getParticipantByID(spell.casterID)
+		target = matchData.getActorByID(spell.targetID)
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'сastSummonMonsterNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'сastSummonMonsterNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castSummonMonsterCountered', name = p.name, targetname = spell.name)
+			matchData.addLogEntry(spell.casterID, 10, 'castSummonMonsterCountered', 
+								name = caster.name, targetname = spell.name)
 		else:
-			spell.resolve = 1
+			monsterType = 3
+			self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
 	def resolveSpellSummonTroll(self, spell, matchData):
 
-		monsterType = 3
-		self.resolveSpellSummonMonster(spell, monsterType, matchData)
+		return
 
 	def castSpellSummonGiant(self, spell, matchData):
 		
-		# Not checking hands - summons can't  target fresh summons
-		target = self.checkSpellTarget(spell, matchData, 1, 0, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
+		caster = matchData.getParticipantByID(spell.casterID)
+		target = matchData.getActorByID(spell.targetID)
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'сastSummonMonsterNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'сastSummonMonsterNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castSummonMonsterCountered', name = p.name, targetname = spell.name)
+			matchData.addLogEntry(spell.casterID, 10, 'castSummonMonsterCountered', 
+								name = caster.name, targetname = spell.name)
 		else:
-			spell.resolve = 1
+			monsterType = 4
+			self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
 	def resolveSpellSummonGiant(self, spell, matchData):
 
-		monsterType = 4
-		self.resolveSpellSummonMonster(spell, monsterType, matchData)
+		return
 
 	def castSpellSummonFireElemental(self, spell, matchData):
 		
-		spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 
-	def resolveSpellSummonFireElemental(self, spell, matchData):
-
+		caster = matchData.getParticipantByID(spell.casterID)
+		target = matchData.getActorByID(spell.targetID)
+		if target is not None:
+			targetname = target.name
+		else:
+			targetname = matchData.getTextStingsByCode('nameNobody')
+		matchData.addLogEntry(spell.casterID, 4, 'castFireElementalResolved', 
+									name = caster.name, targetname = targetname)
 		monsterType = 5
 		self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
+	def resolveSpellSummonFireElemental(self, spell, matchData):
+
+		return
+
 	def castSpellSummonIceElemental(self, spell, matchData):
 
-		spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 		
-	def resolveSpellSummonIceElemental(self, spell, matchData):
-
+		caster = matchData.getParticipantByID(spell.casterID)
+		target = matchData.getActorByID(spell.targetID)
+		if target is not None:
+			targetname = target.name
+		else:
+			targetname = matchData.getTextStingsByCode('nameNobody')
+		matchData.addLogEntry(spell.casterID, 4, 'castIceElementalResolved', 
+									name = caster.name, targetname = targetname)
 		monsterType = 6
 		self.resolveSpellSummonMonster(spell, monsterType, matchData)
+
+	def resolveSpellSummonIceElemental(self, spell, matchData):
+
+		return
 
 	def resolveSpellSummonMonster(self, spell, monsterType, matchData):
 		
@@ -832,7 +919,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 										spell.casterID, 
 										spell.casterID * 10 + spell.usedHand, 
 										spell.castTurn)
-		p = matchData.getParticipantByID(spell.casterID)
+		#p = matchData.getParticipantByID(spell.casterID)
 
 		if monsterType in [1,2,3,4]:
 			target = matchData.getActorByID(spell.targetID)
@@ -851,19 +938,12 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			newMonster.setName(name)
 
 			matchData.monsterList.append(newMonster)
-			matchData.addLogEntry(p.ID, 3, 'castSummonMonsterResolved', 
+			matchData.addLogEntry(spell.casterID, 3, 'castSummonMonsterResolved', 
 								name = controller.name, targetname=newMonster.name)
 	
 		elif monsterType in [5,6]:
 		
-			target = None
-			if spell.targetID > 0:
-				target = matchData.getParticipantByID(spell.targetID)
-			if target is not None:
-				targetname = target.name
-			else:
-				targetname = matchData.getTextStingsByCode('nameNobody')
-			spell.targetID = 0
+			#spell.targetID = 0
 			newMonster.controllerID = spell.casterID
 			fireElementalIDs = matchData.getListOfMonstersByType(5)
 			fireElementalExists = len(fireElementalIDs)
@@ -886,17 +966,13 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.monsterList.append(newMonster)
 			#aliveMonstersIDs.append(newMonster.ID)
 			if monsterType == 5:
-				matchData.addLogEntry(p.ID, 4, 'castFireElementalResolved', 
-										name = p.name, targetname = targetname)
-				matchData.addLogEntry(p.ID, 4, 'castFireElementalResolved2')
+				matchData.addLogEntry(spell.casterID, 4, 'castFireElementalResolved2')
 				if fireElementalExists: #there are previous fire elems
-					matchData.addLogEntry(p.ID, 6, 'effectFireElementalsMerge')
+					matchData.addLogEntry(spell.casterID, 6, 'effectFireElementalsMerge')
 			elif monsterType == 6:
-				matchData.addLogEntry(p.ID, 4,'castIceElementalResolved', 
-										name = p.name, targetname = targetname)
-				matchData.addLogEntry(p.ID, 4,'castIceElementalResolved2')
+				matchData.addLogEntry(spell.casterID, 4,'castIceElementalResolved2')
 				if iceElementalExists: #there are previous ice elems
-					matchData.addLogEntry(p.ID, 6, 'effectIceElementalsMerge')
+					matchData.addLogEntry(spell.casterID, 6, 'effectIceElementalsMerge')
 
 			#if both types of elems present, mark them for death before attacks
 			fireElementalIDs = matchData.getListOfMonstersByType(5)
@@ -909,140 +985,106 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					matchData.setDestroyBeforeAttackByID(e)
 				for e in iceElementalIDs:
 					matchData.setDestroyBeforeAttackByID(e)
-				matchData.addLogEntry(p.ID, 10, 'effectFireElementalIceElementalCancel')
+				matchData.addLogEntry(spell.casterID, 10, 'effectFireElementalIceElementalCancel')
 			
 	def castSpellHaste(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castHasteNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castHasteCountered', targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellHaste(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
 
-		if target.statuses['Haste'] < 9999:
-			target.statusesNext['Haste'] = spell.duration
-			matchData.addLogEntry(p.ID, 7, 'castHasteResolved', targetname = target.name)
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castHasteNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castHasteCountered', targetname = target.name)
+		else:
+			if target.statuses['Haste'] < 9999:
+				target.statusesNext['Haste'] = spell.duration
+				matchData.addLogEntry(spell.casterID, 7, 'castHasteResolved', targetname = target.name)
 
 	def castSpellTimeStop(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castTimeStopNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castTimeStopCountered', targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellTimeStop(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
 
-		target.statusesNext['TimeStop'] = 1
-		matchData.addLogEntry(p.ID, 7, 'castTimeStopResolved', 
-							targetname = target.name)
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castTimeStopNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castTimeStopCountered', targetname = target.name)
+		else:
+			target.statusesNext['TimeStop'] = 1
+			matchData.addLogEntry(spell.casterID, 7, 'castTimeStopResolved', 
+								targetname = target.name)
 
 	def castSpellProtection(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5 ,'castProtectionNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castProtectionCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellProtection(self, spell, matchData):
 		
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
 
-		if target.statuses['PShield'] < 9999:
-			target.statuses['PShield'] = spell.duration
-			matchData.addLogEntry(p.ID, 7, 'castProtectionResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5 ,'castProtectionNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castProtectionCountered', 
 							targetname = target.name)
+		else:
+			if target.statuses['PShield'] < 9999:
+				target.statuses['PShield'] = spell.duration
+				matchData.addLogEntry(spell.casterID, 7, 'castProtectionResolved', 
+								targetname = target.name)
 
 	def castSpellResistHeat(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castResistHeatNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castResistHeatCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellResistHeat(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 2 and target.monsterType == 5:
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castResistHeatNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castResistHeatCountered', 
+							targetname = target.name)
+		elif target.type == 2 and target.monsterType == 5:
 			matchData.setDestroyBeforeAttackByID(spell.targetID)
-			matchData.addLogEntry(p.ID, 6, 'castResistHeatDestroysFireElemental')
+			matchData.addLogEntry(spell.casterID, 6, 'castResistHeatDestroysFireElemental')
 		else:
 			target.statuses['ResistHeat'] = spell.duration
-			matchData.addLogEntry(p.ID, 7, 'castResistHeatResolved', 
+			matchData.addLogEntry(spell.casterID, 7, 'castResistHeatResolved', 
 							targetname = target.name)
 
 	def castSpellResistCold(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castResistColdNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castResistColdCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellResistCold(self, spell, matchData):
 		
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 2 and target.monsterType == 6:
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castResistColdNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castResistColdCountered', 
+							targetname = target.name)
+		elif target.type == 2 and target.monsterType == 6:
 			matchData.setDestroyBeforeAttackByID(spell.targetID)
-			matchData.addLogEntry(p.ID, 6, 'castResistColdDestroysIceElemental')
+			matchData.addLogEntry(spell.casterID, 6, 'castResistColdDestroysIceElemental')
 		else:
 			target.statuses['ResistCold'] = spell.duration
-			matchData.addLogEntry(p.ID, 7, 'castResistColdResolved', 
+			matchData.addLogEntry(spell.casterID, 7, 'castResistColdResolved', 
 							targetname = target.name)
 
 	def castSpellMindSpell(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castMindSpellNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castMindSpellCountered', 
-							targetname = target.name)
-		elif target.affectedByPermanentMindspell():
-			matchData.addLogEntry(p.ID, 6, 'castMindSpellOverridenByPermanent', 
-							targetname = target.name, spellname = spell.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
+		target = matchData.getActorByID(spell.targetID)
+		if target is not None:
 			target.stateMindSpellsThisTurn += 1
 
 	def castSpellParalysis(self, spell, matchData):
@@ -1052,12 +1094,20 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellParalysis(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.statusesNext['Paralysis'] = spell.duration
-		target.paralyzedByID = p.ID
-		matchData.addLogEntry(p.ID, 8, 'castParalysisResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castMindSpellNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castMindSpellCountered', 
 							targetname = target.name)
+		elif target.affectedByPermanentMindspell():
+			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
+							targetname = target.name, spellname = spell.name)
+		else:
+			target.statusesNext['Paralysis'] = spell.duration
+			#TODO
+			#target.paralyzedByID = spell.casterID
+			matchData.addLogEntry(spell.casterID, 8, 'castParalysisResolved', 
+								targetname = target.name)
 
 	def castSpellAmnesia(self, spell, matchData):
 
@@ -1066,11 +1116,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellAmnesia(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.statusesNext['Amnesia'] = spell.duration
-		matchData.addLogEntry(p.ID, 8, 'castAmnesiaResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castMindSpellNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castMindSpellCountered', 
 							targetname = target.name)
+		elif target.affectedByPermanentMindspell():
+			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
+							targetname = target.name, spellname = spell.name)
+		else:
+			target.statusesNext['Amnesia'] = spell.duration
+			matchData.addLogEntry(spell.casterID, 8, 'castAmnesiaResolved', 
+								targetname = target.name)
 
 	def castSpellFear(self, spell, matchData):
 
@@ -1079,11 +1136,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellFear(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.statusesNext['Fear'] = spell.duration
-		matchData.addLogEntry(p.ID, 8, 'castFearResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castMindSpellNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castMindSpellCountered', 
 							targetname = target.name)
+		elif target.affectedByPermanentMindspell():
+			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
+							targetname = target.name, spellname = spell.name)
+		else:
+			target.statusesNext['Fear'] = spell.duration
+			matchData.addLogEntry(spell.casterID, 8, 'castFearResolved', 
+								targetname = target.name)
 
 	def castSpellMaladroitness(self, spell, matchData):
 
@@ -1092,11 +1156,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellMaladroitness(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.statusesNext['Maladroitness'] = spell.duration
-		matchData.addLogEntry(p.ID, 8, 'castMaladroitnessResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castMindSpellNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castMindSpellCountered', 
 							targetname = target.name)
+		elif target.affectedByPermanentMindspell():
+			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
+							targetname = target.name, spellname = spell.name)
+		else:
+			target.statusesNext['Maladroitness'] = spell.duration
+			matchData.addLogEntry(spell.casterID, 8, 'castMaladroitnessResolved', 
+								targetname = target.name)
 
 	def castSpellCharmMonster(self, spell, matchData):
 
@@ -1104,16 +1175,24 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellCharmMonster(self, spell, matchData):
 
+		caster = matchData.getActorByID(spell.casterID)
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 1: #participant
-			matchData.addLogEntry(p.ID, 8, 'castCharmMonsterWrongTargetType', 
-							targetname = target.name, name = p.name)
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castMindSpellNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castMindSpellCountered', 
+							targetname = target.name)
+		elif target.affectedByPermanentMindspell():
+			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
+							targetname = target.name, spellname = spell.name)
 		else:
-			target.controllerID=caster.ID
-			matchData.addLogEntry(p.ID, 8, 'castCharmMonsterResolved', 
-							targetname = target.name, name = p.name)
+			if target.type == 1: #participant
+				matchData.addLogEntry(spell.casterID, 8, 'castCharmMonsterWrongTargetType', 
+								targetname = target.name, name = caster.name)
+			else:
+				target.controllerID = caster.ID
+				matchData.addLogEntry(spell.casterID, 8, 'castCharmMonsterResolved', 
+								targetname = target.name, name = caster.name)
 
 	def castSpellCharmPerson(self, spell, matchData):
 
@@ -1121,52 +1200,55 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellCharmPerson(self, spell, matchData):
 
+		caster = matchData.getActorByID(spell.casterID)
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 2: #monster
-			matchData.addLogEntry(p.ID, 8, 'castCharmPersonWrongTargetType', 
-							targetname = target.name, name = p.name)
-		else:
-			target.statusesNext['CharmPerson'] = 1
-			#TODO
-			#target.charmedByID = p.ID
-			matchData.addLogEntry(p.ID, 8, 'castCharmPersonResolved', 
-							targetname = target.name, name = p.name)
-
-	def castSpellSickness(self, spell, matchData):
-
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castSicknessNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'castMindSpellNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castSicknessCountered', 
+			matchData.addLogEntry(spell.casterID, 10, 'castMindSpellCountered', 
 							targetname = target.name)
+		elif target.affectedByPermanentMindspell():
+			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
+							targetname = target.name, spellname = spell.name)
 		else:
-			spell.resolve = 1
+			if target.type == 2: #monster
+				matchData.addLogEntry(spell.casterID, 8, 'castCharmPersonWrongTargetType', 
+								targetname = target.name, name = caster.name)
+			else:
+				target.statusesNext['CharmPerson'] = 1
+				#TODO
+				#target.charmedByID = spell.casterID
+				matchData.addLogEntry(spell.casterID, 8, 'castCharmPersonResolved', 
+								targetname = target.name, name = caster.name)
+
+	#def castSpellSickness(self, spell, matchData):
+
+	#	self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellSickness(self, spell, matchData, sicknessType):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 2:
-			monsterList.setDestroyEOT(spell.targetID)
-			target.statuses[sicknessType] = 1
-			#TODO move log to EOT effects?
-			matchData.addLogEntry(p.ID, 9, 'effectSickness1', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castSicknessNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castSicknessCountered', 
 							targetname = target.name)
 		else:
-			target.statusesNext[sicknessType] = spell.duration
-			#TODO move log to EOT effects?
-			matchData.addLogEntry(p.ID, 9, 'castSicknessResolved', 
-							targetname = target.name)
+			if target.type == 2:
+				monsterList.setDestroyEOT(spell.targetID)
+				target.statuses[sicknessType] = 1
+				#TODO move log to EOT effects?
+				matchData.addLogEntry(spell.casterID, 9, 'effectSickness1', 
+								targetname = target.name)
+			else:
+				target.statusesNext[sicknessType] = spell.duration
+				#TODO move log to EOT effects?
+				matchData.addLogEntry(spell.casterID, 9, 'castSicknessResolved', 
+								targetname = target.name)
 
 	def castSpellDisease(self, spell, matchData):
 
-		self.castSpellSickness(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellDisease(self, spell, matchData):
 
@@ -1175,38 +1257,34 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def castSpellPoison(self, spell, matchData):
 
-		self.castSpellSickness(spell, matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellPoison(self, spell, matchData):
 
 		sicknessType='Poison'
 		self.resolveSpellSickness(spell, matchData, sicknessType)
 
-	def castSpellCureWounds(self, spell, matchData):
+	#def castSpellCureWounds(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castCureWoundsNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castCureWoundsCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+	#	self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellCureWounds(self, spell,matchData, healAmount):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
 
-		target.increaseHP(healAmount)
-		matchData.addLogEntry(p.ID, 7, 'castCureWoundsResolved', 
-							targetname = target.name)
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castCureWoundsNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castCureWoundsCountered', 
+								targetname = target.name)
+		else:
+			target.increaseHP(healAmount)
+			matchData.addLogEntry(spell.casterID, 7, 'castCureWoundsResolved', 
+								targetname = target.name)
 
 	def castSpellCureLightWounds(self, spell, matchData):
 
-		self.castSpellCureWounds(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellCureLightWounds(self, spell, matchData):
 
@@ -1215,7 +1293,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def castSpellCureHeavyWounds(self, spell, matchData):
 
-		self.castSpellCureWounds(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellCureHeavyWounds(self, spell, matchData):
 
@@ -1224,236 +1302,180 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def castSpellAntiSpell(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castAntiSpellNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castAntiSpellCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellAntiSpell(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 1: #participant
-			target.statuses['AntiSpell'] = 1
-			#target.setLastGestures(spell.targetID, '-', '-')
-			matchData.addLogEntry(p.ID, 8, 'castAntiSpellResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castAntiSpellNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castAntiSpellCountered', 
 							targetname = target.name)
+		else:
+			if target.type == 1: #participant
+				target.statuses['AntiSpell'] = 1
+				#target.setLastGestures(spell.targetID, '-', '-')
+				matchData.addLogEntry(spell.casterID, 8, 'castAntiSpellResolved', 
+								targetname = target.name)
 
 	def castSpellBlindness(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castBlindnessNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castBlindnessCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellBlindness(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 1 and target.statuses['Blindness'] < 9999: #participant
-			target.statusesNext['Blindness'] = spell.duration
-			matchData.addLogEntry(p.ID, 8, 'castBlindnessResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castBlindnessNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castBlindnessCountered', 
 							targetname = target.name)
-		elif target.type == 2: #monster
-			matchData.setDestroyBeforeAttackByID(spell.targetID)
-			matchData.addLogEntry(p.ID, 11, 'castBlindnessResolvedMonster', 
-							targetname = target.name)
+		else:
+			if target.type == 1 and target.statuses['Blindness'] < 9999: #participant
+				target.statusesNext['Blindness'] = spell.duration
+				matchData.addLogEntry(spell.casterID, 8, 'castBlindnessResolved', 
+								targetname = target.name)
+			elif target.type == 2: #monster
+				matchData.setDestroyBeforeAttackByID(spell.targetID)
+				matchData.addLogEntry(spell.casterID, 11, 'castBlindnessResolvedMonster', 
+								targetname = target.name)
 
 	def castSpellInvisibility(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castInvisibilityNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castInvisibilityCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellInvisibility(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 1 and target.statuses['Invisibility'] < 9999: #participant
-			target.statusesNext['Invisibility'] = spell.duration
-			matchData.addLogEntry(p.ID, 8, 'castInvisibilityResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castInvisibilityNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castInvisibilityCountered', 
 							targetname = target.name)
-		elif target.type == 2: #monster
-			matchData.setDestroyBeforeAttackByID(spell.targetID)
-			matchData.addLogEntry(p.ID, 11, 'castInvisibilityResolvedMonster', 
-							targetname = target.name)
+		else:
+			if target.type == 1 and target.statuses['Invisibility'] < 9999: #participant
+				target.statusesNext['Invisibility'] = spell.duration
+				matchData.addLogEntry(spell.casterID, 8, 'castInvisibilityResolved', 
+								targetname = target.name)
+			elif target.type == 2: #monster
+				matchData.setDestroyBeforeAttackByID(spell.targetID)
+				matchData.addLogEntry(spell.casterID, 11, 'castInvisibilityResolvedMonster', 
+								targetname = target.name)
 
 	def castSpellPermanency(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castPermanencyAndDelayNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castPermanencyAndDelayCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellPermanency(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 1 and target.statuses['Permanency'] < 9999: #participant
-			target.statusesNext['Permanency'] = spell.duration
-			matchData.addLogEntry(p.ID, 7, 'castPermanencyAndDelayResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castPermanencyAndDelayNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castPermanencyAndDelayCountered', 
 							targetname = target.name)
+		else:
+			if target.type == 1 and target.statuses['Permanency'] < 9999: #participant
+				target.statusesNext['Permanency'] = spell.duration
+				matchData.addLogEntry(spell.casterID, 7, 'castPermanencyAndDelayResolved', 
+								targetname = target.name)
 
 	def castSpellDelayEffect(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castPermanencyAndDelayNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castPermanencyAndDelayCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellDelayEffect(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 1 and target.statuses['DelayEffect'] < 9999: #participant
-			target.statusesNext['DelayEffect'] = spell.duration
-			matchData.addLogEntry(p.ID, 7, 'castPermanencyAndDelayResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castPermanencyAndDelayNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castPermanencyAndDelayCountered', 
 							targetname = target.name)
+		else:
+			if target.type == 1 and target.statuses['DelayEffect'] < 9999: #participant
+				target.statusesNext['DelayEffect'] = spell.duration
+				matchData.addLogEntry(spell.casterID, 7, 'castPermanencyAndDelayResolved', 
+								targetname = target.name)
 
 	def castSpellRemoveEnchantment(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castRemoveEnchantmentNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castRemoveEnchantmentCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellRemoveEnchantment(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.removeEnchantments()
-		if target.type == 1: #participant
-			matchData.addLogEntry(p.ID, 8, 'castRemoveEnchantmentResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castRemoveEnchantmentNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castRemoveEnchantmentCountered', 
 							targetname = target.name)
-		elif target.type == 2: #monster
-			monsterList.setDestroyEOT(spell.targetID)
-			matchData.addLogEntry(p.ID, 11, 'castRemoveEnchantmentResolvedMonster', 
-							targetname = target.name)
+		else:
+			target.removeEnchantments()
+			if target.type == 1: #participant
+				matchData.addLogEntry(spell.casterID, 8, 'castRemoveEnchantmentResolved', 
+								targetname = target.name)
+			elif target.type == 2: #monster
+				monsterList.setDestroyEOT(spell.targetID)
+				matchData.addLogEntry(spell.casterID, 11, 'castRemoveEnchantmentResolvedMonster', 
+								targetname = target.name)
 
 	def castSpellShield(self, spell, matchData):
 
-		#TODO
-		#the problem with this approach is that shields at newly summoned monsters miss
-		#because the target is checked before monster is summoned
-		#however we also need target to check for counterspell state
-		#but mindspells check for counter before clashing, which is resonable
-		#also our approach is that counter is not a part or resolve
-		#this means that we should keep counter in cast function
-		#but move nobody check to resolve function
-
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castShieldNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castShieldCountered')
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellShield(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.statuses['PShield'] = 1
-		matchData.addLogEntry(p.ID, 7, 'castShieldResolved', 
-							targetname = target.name)
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castShieldNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castShieldCountered')
+		else:
+			target.statuses['PShield'] = 1
+			matchData.addLogEntry(spell.casterID, 7, 'castShieldResolved', 
+								targetname = target.name)
 
 	def castSpellMagicMissile(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castMagicMissileNobody')
-		#elif target.affectedByPShield():
-		#	matchData.addLogEntry(p.ID, 10, 'castMagicMissileCountered', 
-		#					targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellMagicMissile(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.affectedByPShield():
-			matchData.addLogEntry(p.ID, 9, 'castMagicMissileCountered', 
-							targetname = target.name)
-		else:
-			target.decreaseHP(1)
-			matchData.addLogEntry(p.ID, 9, 'castMagicMissileResolved', 
-							targetname = target.name)
-
-	def castSpellCauseWounds(self, spell, matchData):
-
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castCauseWoundsNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castCauseWoundsCountered', 
-							targetname = target.name)
+			matchData.addLogEntry(spell.casterID, 5, 'castMagicMissileNobody')
+		#elif target.affectedByPShield():
+		#	matchData.addLogEntry(spell.casterID, 10, 'castMagicMissileCountered', 
+		#					targetname = target.name)
 		else:
-			spell.resolve = 1
+			if target.affectedByPShield():
+				matchData.addLogEntry(spell.casterID, 9, 'castMagicMissileCountered', 
+								targetname = target.name)
+			else:
+				target.decreaseHP(1)
+				matchData.addLogEntry(spell.casterID, 9, 'castMagicMissileResolved', 
+								targetname = target.name)
+
+	#def castSpellCauseWounds(self, spell, matchData):
 
 	def resolveSpellCauseWounds(self, spell,matchData,damageAmount):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.decreaseHP(damageAmount)
-		matchData.addLogEntry(p.ID, 9, 'castCauseWoundsResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castCauseWoundsNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castCauseWoundsCountered', 
 							targetname = target.name)
+		else:
+			target.decreaseHP(damageAmount)
+			matchData.addLogEntry(spell.casterID, 9, 'castCauseWoundsResolved', 
+								targetname = target.name)
 
 	def castSpellCauseLightWounds(self, spell, matchData):
 
-		self.castSpellCauseWounds(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellCauseLightWounds(self, spell, matchData):
 
@@ -1462,7 +1484,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def castSpellCauseHeavyWounds(self, spell, matchData):
 
-		castSpellCauseWounds(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellCauseHeavyWounds(self, spell, matchData):
 
@@ -1471,176 +1493,164 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def castSpellFireball(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castFireballNobody')
-		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castFireballCountered', 
-							targetname = target.name)
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellFireball(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 2 and target.monsterType == 6:
-			matchData.setDestroyBeforeAttackByID(spell.targetID)
-			matchData.addLogEntry(p.ID, 11, 'castFireballIceElemental')
-		elif target.statuses['ResistHeat'] == 0:
-			target.decreaseHP(5)
-			matchData.addLogEntry(p.ID, 9, 'castFireballResolved', 
-							targetname = target.name)
-		else:
-			matchData.addLogEntry(p.ID, 7, 'castFireballResistHeat', 
-							targetname = target.name)
-
-	def castSpellLightningThingie(self, spell, matchData):
-
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
 		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castLightningBoltNobody')
+			matchData.addLogEntry(spell.casterID, 5, 'castFireballNobody')
 		elif target.affectedByMShield():
-			matchData.addLogEntry(p.ID, 10, 'castLightningBoltCountered', 
+			matchData.addLogEntry(spell.casterID, 10, 'castFireballCountered', 
 							targetname = target.name)
 		else:
-			spell.resolve = 1
+			if target.type == 2 and target.monsterType == 6:
+				matchData.setDestroyBeforeAttackByID(spell.targetID)
+				matchData.addLogEntry(spell.casterID, 11, 'castFireballIceElemental')
+			elif target.statuses['ResistHeat'] == 0:
+				target.decreaseHP(5)
+				matchData.addLogEntry(spell.casterID, 9, 'castFireballResolved', 
+								targetname = target.name)
+			else:
+				matchData.addLogEntry(spell.casterID, 7, 'castFireballResistHeat', 
+								targetname = target.name)
+
+	#def castSpellLightningThingie(self, spell, matchData):
+
+	#	self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def castSpellLightningBolt(self, spell, matchData):
 
-		self.castSpellLightningThingie(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellLightningBolt(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		target.decreaseHP(5)
-		matchData.addLogEntry(p.ID, 9, 'castLightningBoltResolved', 
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castLightningBoltNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castLightningBoltCountered', 
 							targetname = target.name)
+		else:
+			target.decreaseHP(5)
+			matchData.addLogEntry(spell.casterID, 9, 'castLightningBoltResolved', 
+								targetname = target.name)
 
 	def castSpellClapOfLightning(self, spell, matchData):
 
-		self.castSpellLightningThingie(spell,matchData)
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellClapOfLightning(self, spell, matchData):
 
-		caster=getActorByID(spell.casterID)
-		if caster.stateCastClapOfLightning == 0:
-			target = matchData.getActorByID(spell.targetID)
-			target.decreaseHP(5)
-			matchData.addLogEntry(p.ID, 9, 'castLightningBoltResolved', 
+		target = matchData.getActorByID(spell.targetID)
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castLightningBoltNobody')
+		elif target.affectedByMShield():
+			matchData.addLogEntry(spell.casterID, 10, 'castLightningBoltCountered', 
 							targetname = target.name)
-			caster.stateCastClapOfLightning += 1
 		else:
-			matchData.addLogEntry(p.ID, 10, 'castClapOfLightningFizzle',
-							name = caster.name)
+			caster=getActorByID(spell.casterID)
+			if caster.stateCastClapOfLightning == 0:
+				target.decreaseHP(5)
+				matchData.addLogEntry(spell.casterID, 9, 'castLightningBoltResolved', 
+								targetname = target.name)
+				caster.stateCastClapOfLightning += 1
+			else:
+				matchData.addLogEntry(spell.casterID, 10, 'castClapOfLightningFizzle',
+								name = caster.name)
 
 	def castSpellFingerOfDeath(self, spell, matchData):
 
-		target = self.checkSpellTarget(spell, matchData, 1, 1, 1, 1, 1, 1)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target is None:
-			matchData.addLogEntry(p.ID, 5, 'castFingerOfDeathNobody')
-		else:
-			spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 1, 1, 1)
 
 	def resolveSpellFingerOfDeath(self, spell, matchData):
 
 		target = matchData.getActorByID(spell.targetID)
-		p = matchData.getParticipantByID(spell.casterID)
-
-		if target.type == 2:
-			monsterList.setDestroyEOT(spell.targetID)
-		elif target.type == 1:
-			participantList.setDestroyEOT(spell.targetID)
-		matchData.addLogEntry(p.ID, 9, 'castFingerOfDeathResolved', 
-						targetname = target.name)		
+		if target is None:
+			matchData.addLogEntry(spell.casterID, 5, 'castFingerOfDeathNobody')
+		else:
+			if target.type == 2:
+				monsterList.setDestroyEOT(spell.targetID)
+			elif target.type == 1:
+				participantList.setDestroyEOT(spell.targetID)
+			matchData.addLogEntry(spell.casterID, 9, 'castFingerOfDeathResolved', 
+							targetname = target.name)		
 
 	def castSpellFireStorm(self, spell, matchData):
 
-		spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 		caster = matchData.getParticipantByID(spell.casterID)
 		caster.stateFireStormsThisTurn += 1
 
 	def resolveSpellFireStorm(self, spell, matchData):
 
-		caster=matchData.getParticipantByID(spell.casterID)
-		target = None
-		if spell.targetID > 0:
-			target = matchData.getParticipantByID(spell.targetID)
+		#caster=matchData.getParticipantByID(spell.casterID)
+		#if spell.targetID > 0:
+		target = matchData.getActorByID(spell.targetID)
 		if target is not None:
 			targetname = target.name
 		else:
 			targetname = matchData.getTextStingsByCode('nameNobody')
 
-		matchData.addLogEntry(caster.ID, 9, 'castGeneral', 
-								name = caster.name, spellname = spell.name, 
-								targetname = targetname)
-		matchData.addLogEntry(caster.ID, 9, 'castFireStormResolved')
+		#matchData.addLogEntry(spell.casterID, 9, 'castGeneral', 
+		#						name = caster.name, spellname = spell.name, 
+		#						targetname = targetname)
+		matchData.addLogEntry(spell.casterID, 9, 'castFireStormResolved')
 		for p in matchData.participantList:
 			if p.isAlive:
 				if p.affectedByResistHeat():
-					matchData.addLogEntry(caster.ID, 9, 'effectResistFire', 
+					matchData.addLogEntry(spell.casterID, 9, 'effectResistFire', 
 									name = p.name)
 				else:	
 					p.decreaseHP(5)
-					matchData.addLogEntry(caster.ID, 9, 'effectFireStormDamaged',
+					matchData.addLogEntry(spell.casterID, 9, 'effectFireStormDamaged',
 									targetname = p.name)		
 		for m in matchData.monsterList:
 			if m.isAlive:
 				if m.affectedByResistHeat():
-					matchData.addLogEntry(caster.ID,9, 'effectResistFire', 
+					matchData.addLogEntry(spell.casterID,9, 'effectResistFire', 
 									name = m.name)
 				else:	
 					m.decreaseHP(5)
-					matchData.addLogEntry(caster.ID, 9, 'effectFireStormDamaged', 
+					matchData.addLogEntry(spell.casterID, 9, 'effectFireStormDamaged', 
 									targetname = m.name)		
 
 	def castSpellIceStorm(self, spell, matchData):
 
-		spell.resolve = 1
+		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 		caster = matchData.getParticipantByID(spell.casterID)
 		caster.stateIceStormsThisTurn += 1
 
 	def resolveSpellIceStorm(self, spell, matchData):
 
-		caster = matchData.getParticipantByID(spell.casterID)
-
-		target = None
-		if spell.targetID > 0:
-			target = matchData.getParticipantByID(spell.targetID)
+		#caster=matchData.getParticipantByID(spell.casterID)
+		#if spell.targetID > 0:
+		target = matchData.getActorByID(spell.targetID)
 		if target is not None:
 			targetname = target.name
 		else:
 			targetname = matchData.getTextStingsByCode('nameNobody')
 
-		matchData.addLogEntry(caster.ID, 9, 'castGeneral', 
-								name = caster.name, spellname = spell.name, 
-								targetname = targetname)
-		matchData.addLogEntry(caster.ID, 9, 'castIceStormResolved')
+		#matchData.addLogEntry(spell.casterID, 9, 'castGeneral', 
+		#						name = caster.name, spellname = spell.name, 
+		#						targetname = targetname)
+		matchData.addLogEntry(spell.casterID, 9, 'castIceStormResolved')
 
 		for p in matchData.participantList:
 			if p.isAlive:
 				if p.affectedByResistCold():
-					matchData.addLogEntry(caster.ID, 9, 'effectResistCold', 
+					matchData.addLogEntry(spell.casterID, 9, 'effectResistCold', 
 									name = p.name)
 				else:	
 					p.decreaseHP(5)
-					matchData.addLogEntry(caster.ID, 9, 'effectIceStormDamaged', 
+					matchData.addLogEntry(spell.casterID, 9, 'effectIceStormDamaged', 
 									targetname = p.name)		
 		for m in matchData.monsterList:
 			if m.isAlive:
 				if m.affectedByResistCold():
-					matchData.addLogEntry(caster.ID, 9, 'effectResistCold', 
+					matchData.addLogEntry(spell.casterID, 9, 'effectResistCold', 
 									name = m.name)
 				else:	
 					m.decreaseHP(5)
-					matchData.addLogEntry(caster.ID, 9, 'effectIceStormDamaged', 
+					matchData.addLogEntry(spell.casterID, 9, 'effectIceStormDamaged', 
 									targetname = m.name)		
