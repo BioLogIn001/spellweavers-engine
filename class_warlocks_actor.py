@@ -1,8 +1,6 @@
 from class_actor import Actor
 import random
 from functions_output import *
-from loc_warlocks_en import warlocksMonsterClassesEN
-#from loc_warlocks_en import warlocksMonsterNamesEN,warlocksMonsterClassesEN
 
 class WarlocksActor(Actor):
 	'''Expands Actor class with Ravenblack's Warlocks-specific statuses.
@@ -29,7 +27,7 @@ class WarlocksActor(Actor):
 		'Fear': 0,
 		'Maladroitness': 0,
 		'CharmPerson': 0,
-		'CharmMonster': 0,
+		#'CharmMonster': 0,
 		'AntiSpell': 0,
 		
 		'Disease': 0,
@@ -117,7 +115,13 @@ class WarlocksActor(Actor):
 		self.statuses['Fear'] = 0
 		self.statuses['Maladroitness'] = 0
 		self.statuses['CharmPerson'] = 0
-		self.statuses['CharmMonster'] = 0
+		#self.statuses['CharmMonster'] = 0
+
+		self.statusesNext['Paralysis'] = 0
+		self.statusesNext['Amnesia'] = 0
+		self.statusesNext['Fear'] = 0
+		self.statusesNext['Maladroitness'] = 0
+		self.statusesNext['CharmPerson'] = 0
 
 		self.stateMindSpellsThisTurn = 0
 		self.paralyzedByID = 0
@@ -270,6 +274,10 @@ class WarlocksParticipant(WarlocksActor):
 		self.attackType = 'Physical'
 		self.attackDamage = 1
 
+		self.pronounA = ''
+		self.pronounB = ''
+		self.pronounC = ''
+
 	def setHandIDs(self):
 		# TODO customize offset  - have to move function down the stream though
 		self.LHID = self.ID*10+1
@@ -298,7 +306,7 @@ class WarlocksMonster(WarlocksActor):
 	'''
 
 	def __init__(self, controllerID, monsterType, summonerID, 
-					summonerHandID, summonTurn):
+					summonerHandID, summonTurn, pronounA, pronounB, pronounC):
 		
 		#TODO this kinda has to be moved, no sense storing it in each monster
 		#but where? consider
@@ -331,6 +339,10 @@ class WarlocksMonster(WarlocksActor):
 
 		self.destroyBeforeAttack = 0
 		self.destroyEOT = 0
+
+		self.pronounA = pronounA
+		self.pronounB = pronounB
+		self.pronounC = pronounC
 
 		# This is to initialize monsters with pre-defined statuses, f.e. 
 		# Fire Elems come with built-in Resist Heat
@@ -386,21 +398,18 @@ class WarlocksMatchData:
 		self.matchLog = []
 		self.textStrings = {}
 		self.matchMonsterNames = {}
+		self.matchMonsterClasses = {}
 
 	# INIT and ADD functions
 
-	def initActorsTmp(self, participants, monsters):
+	def initActorsTmp(self, participants):
 
 		for p in participants:
-			self.addParticipant(p['playerID'], p['playerName'], p['teamID'])
-		for m in monsters:
-			self.addMonster(m['controllerID'], m['monsterType'], 
-							m['summonerID'], m['summonerHandID'], 
-							m['summonTurn'], m['attackID'])
-			name = self.getNewMonsterName(m['monsterType'])
-			self.monsterList[-1].setName(name)
+			pronouns = self.getPronouns(p['gender'])
+			self.addParticipant(p['playerID'], p['playerName'], p['teamID'], 
+									pronouns[0], pronouns[1], pronouns[2])
 
-	def initMonsterNames(self, monsterNamesLoc):
+	def initMonsterNames(self, monsterNamesLoc, monsterClassesLoc):
 
 		for monsterType in [1,2,3,4,5,6]:
 			# We import localized names and then shuffle them using matchID
@@ -409,39 +418,46 @@ class WarlocksMatchData:
 			self.matchMonsterNames[monsterType] = monsterNamesLoc[monsterType]
 			random.Random(self.matchID).shuffle(self.matchMonsterNames[monsterType])
 
-	def initMatchGesturesTmp(self, matchGestures):
+		for monsterType in [1,2,3,4,5,6]:
+			self.matchMonsterClasses[monsterType] = monsterClassesLoc[monsterType]
 
-		#TODO separate gestures for each participant for each turn should be stored (not as string, not as part of orders)
-		#now this is interesting - maybe it is better to store these things in orders, since we kinda want to preserve random choices like targets
-		#so there should be func that builds strings of gestures respecting maxlength from the storage
-		self.matchGestures = matchGestures
+	def addGestures(self, participantID, turnNum, gestureLH, gestureRH):
 
-	def addMatchGesturesTmp(self, participantID, gestureLH, gestureRH):
+		g = {
+				'gLH': gestureLH,
+				'gRH': gestureRH,
+		}
 
-		#TODO see previous function
-		self.matchGestures[participantID]['gesturesLH'] += gestureLH
-		self.matchGestures[participantID]['gesturesRH'] += gestureRH
+		if participantID not in self.matchGestures:
+			self.matchGestures.update({participantID: {}})
+		self.matchGestures[participantID].update({turnNum: g})
 
-	def addLogEntry(self, actorID, strType, strCode, name='', targetname='', 
-					spellname='', attackname='', damage='', handname=''):
+	def addLogEntry(self, actorID, strType, strCode, name='', pronoun = '', 
+						targetname='', spellname='', attackname='', 
+						damage='', handname=''):
 		
 		newLogID = len(self.matchLog)
 		logEntry = {'logID': newLogID, 'matchID': self.matchID, 
 					'turnNum': self.currentTurn, 'actorID': actorID, 
 					'strType': strType, 'strCode': strCode, 
-					'name': name, 'targetname': targetname, 
+					'name': name, 'pronoun': pronoun, 'targetname': targetname, 
 					'spellname': spellname, 'attackname': attackname, 
 					'damage': damage, 'handname': handname
 		}
 		self.matchLog.append(logEntry)
 
-	def addParticipant(self, playerID, playerName, teamID):
+	def addParticipant(self, playerID, playerName, teamID, 
+							pronounA, pronounB, pronounC):
 
 		newParticipant = WarlocksParticipant(playerID, playerName, teamID)
 		newParticipant.setIDs(self.getNextParticipantID())
 		newParticipant.setHandIDs()
+		newParticipant.pronounA = pronounA
+		newParticipant.pronounB = pronounB
+		newParticipant.pronounC = pronounC
 		self.participantList.append(newParticipant)
 
+	'''
 	def addMonster(self, controllerID, monsterType, 
 					summonerID, summonerHandID, summonTurn, attackID):
 		
@@ -450,6 +466,7 @@ class WarlocksMatchData:
 		newMonster.attackID = attackID
 		newMonster.setIDs(self.getNextMonsterID())
 		self.monsterList.append(newMonster)
+	'''
 
 	def initTextStrings(self, currentTextStrings):
 
@@ -461,6 +478,25 @@ class WarlocksMatchData:
 
 		return self.matchStatus
 
+	def getPronouns(self, gender = -1):
+
+		if gender == -1:
+			gender = random.choice([0,1,2])
+		if gender == 0:
+			pronounA = self.getTextStingsByCode('pronounThey')
+			pronounB = self.getTextStingsByCode('pronounThem')
+			pronounC = self.getTextStingsByCode('pronounTheir')
+		elif gender == 1:
+			pronounA = self.getTextStingsByCode('pronounShe')
+			pronounB = self.getTextStingsByCode('pronounHer')
+			pronounC = self.getTextStingsByCode('pronounHers')
+		elif gender == 2:
+			pronounA = self.getTextStingsByCode('pronounHe')
+			pronounB = self.getTextStingsByCode('pronounHim')
+			pronounC = self.getTextStingsByCode('pronounHis')
+
+		return (pronounA, pronounB, pronounC)
+	
 	def getTextStingsByCode(self, code):
 
 		if code in self.textStrings:
@@ -468,13 +504,27 @@ class WarlocksMatchData:
 		else:
 			return ''
 	
-	def getLastGestureLH(self, participantID):
+	def getGesture(self, participantID, turnNum, hand):
 
-		return self.matchGestures[participantID]['gesturesLH'][-1]
+		g = ''
+		if ((participantID in self.matchGestures) 
+				and (turnNum in self.matchGestures[participantID])):
+			if hand == 1:
+				g = self.matchGestures[participantID][turnNum]['gLH']
+			elif hand == 2:
+				g = self.matchGestures[participantID][turnNum]['gRH']
+		return g
 
-	def getLastGestureRH(self, participantID):
+	def getGestureHistory(self, participantID, hand):
 
-		return self.matchGestures[participantID]['gesturesRH'][-1]
+		g = ''
+		if participantID in self.matchGestures:
+			for turnNum in self.matchGestures[participantID]:
+				if hand == 1:
+					g += self.matchGestures[participantID][turnNum]['gLH']
+				elif hand == 2:
+					g += self.matchGestures[participantID][turnNum]['gRH']
+		return g
 
 	def getGestureLogEntry(self, gestureLH, gestureRH):
 
@@ -636,7 +686,7 @@ class WarlocksMatchData:
 			size = len(self.matchMonsterNames[monsterType])
 			monsterName = (self.getTextStingsByCode('nameMonsterExtra') * (count//size) 
 							+ self.matchMonsterNames[monsterType][count%size] 
-							+ ' ' + warlocksMonsterClassesEN[monsterType])
+							+ ' ' + self.matchMonsterClasses[monsterType])
 		elif monsterType in [5,6]:
 			monsterName = self.matchMonsterNames[monsterType][0]
 
@@ -652,10 +702,14 @@ class WarlocksMatchData:
 
 		self.currentTurn = turn
 
-	def setLastGesturesByID(self, participantID, gLH, gRH):
+	def setGestures(self, participantID, turnNum, gLH, gRH):
 
-		matchData.matchGestures[participantID]['gesturesLH'][-1] = gLH
-		matchData.matchGestures[participantID]['gesturesRH'][-1] = gRH
+		g = {
+				'gLH': gLH,
+				'gRH': gRH,
+		}
+
+		self.matchGestures[participantID].update({turnNum: g})
 
 	def setDestroyNowByID(self, ID):
 
@@ -718,7 +772,8 @@ class WarlocksMatchData:
 		for p in self.participantList:
 			if p.isAlive:
 				if p.statuses['AntiSpell'] == 1:
-					self.setLastGesturesByID(p.ID, '-', '-')
+					self.setGestures(p.ID, self.currentTurn, '-', '-')
+					#self.setLastGesturesByID(p.ID, '-', '-')
 
 	def updateStatusesOnMonsters(self):
 
@@ -729,20 +784,6 @@ class WarlocksMatchData:
 					#if m.statuses[s] != 9999 and m.statuses[s] > 0:
 					#	m.statuses[s] -= 1
 				m.stateMindSpellsThisTurn = 0
-
-	#TODO
-	# new implemenation of effects management is needed
-	# there should be 2 groups of spells:
-	# one that starts immediately after resolve and ends after a set amount of EOT:
-	# ['PShield', 'MShield', 'MagicMirror', 'Protection', 'ResistHeat', 'ResistCold', 'CharmMonster', 'AntiSpell']
-	# another starts in the beginning of the next turn, and ends after a set amount of EOT:
-	# ['Paralysis', 'Amnesia', 'Fear', 'Maladroitness', 'CharmPerson', 'Haste', 'TimeStop', 
-	# 'Disease', 'Poison', 'Blindness', 'Invisibility', 'Permanency', 'DelayEffect']
-	# Spells from the second group should be dispellable by Remove Enchantment on the cast turn
-	# but should not trigger affectedByXXXX() methods on the cast turn
-	# but also multiple mindspells clash
-	# looks like the only way is to maintain 2 sets of effects during the turn and update them EOT
-	# update should be smart though
 
 	def updateStatusesOnParticipantsEOT(self):
 
@@ -771,12 +812,14 @@ class WarlocksMatchData:
 				p.stateFireStormsThisTurn = 0
 				p.stateIceStormsThisTurn = 0
 
-	def removeSurrenderedParticipants(self):
+	def removeSurrenderedParticipants(self, turnNum):
 
 		for p in self.participantList:
 			if (p.isAlive 
-					and self.getLastGestureLH(p.ID) == 'P' 
-					and self.getLastGestureRH(p.ID) == 'P'):
+					and self.getGesture(p.ID, turnNum, 1) == 'P' 
+					and self.getGesture(p.ID, turnNum, 2) == 'P'):
+					#and self.getLastGestureLH(p.ID) == 'P' 
+					#and self.getLastGestureRH(p.ID) == 'P'):
 				p.isAlive = 0
 				self.addLogEntry(p.ID, 11, 'resultActorSurrenders', name = p.name)
 
@@ -820,7 +863,6 @@ class WarlocksMatchData:
 		searchAliveOnly = 1
 		attackIDprev = m.attackID
 		orderCounted = 0 
-		dprint(attackIDprev, attackID)
 		# If there are no orders this turn
 		if attackID == -1:
 			# if there are no orders from previous turn as well
@@ -890,16 +932,16 @@ class WarlocksMatchData:
 	def attackAction(self, a, d, ignoreVisibility = 0, ignoreShields = 0): #attacker,defender
 
 		if ignoreShields == 0 and a.affectedByParalysis():
-			self.addLogEntry(a.ID, 8, 'effectParalysis2', name = a.name)
+			self.addLogEntry(a.ID, 8, 'effectParalysis2', targetname = a.name)
 			return
 		if ignoreShields == 0 and a.affectedByAmnesia():
-			self.addLogEntry(a.ID, 8, 'effectAmnesia2', name = a.name)
+			self.addLogEntry(a.ID, 8, 'effectAmnesia2', targetname = a.name)
 			return
 		if ignoreShields == 0 and a.affectedByFear():
-			self.addLogEntry(a.ID, 8, 'effectFear2', name = a.name)
+			self.addLogEntry(a.ID, 8, 'effectFear2', targetname = a.name)
 			return
 		if ignoreShields == 0 and a.affectedByMaladroitness():
-			self.addLogEntry(a.ID, 8, 'effectMaladroitness2', name = a.name)
+			self.addLogEntry(a.ID, 8, 'effectMaladroitness2', targetname = a.name)
 			return
 
 		if ignoreVisibility == 0 and a.affectedByBlindness():
@@ -946,8 +988,10 @@ class WarlocksMatchData:
 
 		for p in self.participantList:
 			if p.isAlive:
-				gLH = self.getLastGestureLH(p.ID)
-				gRH = self.getLastGestureRH(p.ID)
+				gLH = self.getGesture(p.ID, self.currentTurn, 1)
+				gRH = self.getGesture(p.ID, self.currentTurn, 2)
+				#gLH = self.getLastGestureLH(p.ID)
+				#gRH = self.getLastGestureRH(p.ID)
 
 				playerOrders = matchOrders.searchOrders(self.matchID, 
 									self.currentTurn, p.ID)
@@ -1065,8 +1109,10 @@ class WarlocksMatchData:
 				for i in range(0, self.currentTurn + 1):
 					tstr += str(i%10)
 				print('TURN:' + tstr)
-				print('  LH:B' + self.matchGestures[p.ID]['gesturesLH'])
-				print('  RH:B' + self.matchGestures[p.ID]['gesturesRH'])
+				print('  LH:B' + self.getGestureHistory(p.ID, 1))
+				print('  RH:B' + self.getGestureHistory(p.ID, 2))
+				#print('  LH:B' + self.matchGestures[p.ID]['gesturesLH'])
+				#print('  RH:B' + self.matchGestures[p.ID]['gesturesRH'])
 		for m in self.monsterList:
 			if m.isAlive:
 				controller = self.getParticipantByID(m.controllerID, 0)
@@ -1084,6 +1130,7 @@ class WarlocksMatchData:
 
 		if self.getTextStingsByCode(logEntry['strCode']):
 			strf = self.getTextStingsByCode(logEntry['strCode']).format(name = logEntry['name'], 
+													pronoun = logEntry['pronoun'],
 													targetname = logEntry['targetname'],
 													spellname = logEntry['spellname'],
 													attackname = logEntry['attackname'],

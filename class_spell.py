@@ -59,6 +59,7 @@ class Spell:
 		self.targetID = 0
 		self.usedHand = 0
 		self.castTurn = 0
+		self.mirrored = 0
 		self.resolve = 0
 
 	def printSpellDataTmp(self):
@@ -99,14 +100,14 @@ class SpellStack:
 
 		self.stack.sort(key = lambda spell: spell.ID)
 
-	def matchSpellPattern(self, participantID, matchGestures, spells):
+	def matchSpellPattern(self, participantID, matchData, spells):
 		'''Check participant's gestures to form two lists (possibleSpellsLH 
 		and possibleSpellsRH) of matched spells, that could potentially be cast 
 		by participant this turn.
 		
 		Arguments:
 		participantID -- ID of the participant 
-		matchGestures -- set of participant's orders, contains gestures
+		matchData -- matchData, contains gestures
 		spells -- dictionary of spells from match spellBook 
 		'''
 		
@@ -114,8 +115,12 @@ class SpellStack:
 		# Check these patterns against current player (reversed) pattern.
 		# If specific pattern is matches, add spell to the list of
 		# possible spells for the respective hand.
-		patternLHReversed = matchGestures[participantID]['gesturesLH'][::-1]
-		patternRHReversed = matchGestures[participantID]['gesturesRH'][::-1]
+		gesturesLH = matchData.getGestureHistory(participantID, 1)
+		gesturesRH = matchData.getGestureHistory(participantID, 2)
+		patternLHReversed = gesturesLH[::-1]
+		patternRHReversed = gesturesRH[::-1]
+		#patternLHReversed = matchGestures[participantID]['gesturesLH'][::-1]
+		#patternRHReversed = matchGestures[participantID]['gesturesRH'][::-1]
 		for spell in spells:
 			for pattern in spell.patterns:
 				# check spell pattern for LH as mainhand

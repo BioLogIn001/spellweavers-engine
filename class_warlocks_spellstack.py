@@ -189,18 +189,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					gestureRH = ordersTurn[p.charmedByID]['charmOrders'][p.RHID]
 					handname = matchData.getTextStingsByCode('nameRightHand')
 				matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
-											targetname = p.name, handname = handname)
+											targetname = p.name, pronoun = p.pronounC, handname = handname)
 			# Save updated gestures
-			matchData.addMatchGesturesTmp(participantID, gestureLH, gestureRH)
+			matchData.addGestures(participantID, matchData.currentTurn, gestureLH, gestureRH)
 			# Output text string(s) for updated gestures
 			gestureTexts = matchData.getGestureLogEntry(gestureLH, gestureRH)
 			handname = matchData.getTextStingsByCode('nameLeftHand')
 			matchData.addLogEntry(p.ID, 1, gestureTexts[0], 
-											name = p.name, handname = handname)
+											name = p.name, pronoun = p.pronounC, handname = handname)
 			if gestureTexts[1]:
 				handname = matchData.getTextStingsByCode('nameRightHand')
 				matchData.addLogEntry(p.ID, 1, gestureTexts[1], 
-											name = p.name, handname = handname)
+											name = p.name, pronoun = p.pronounC, handname = handname)
 
 	def castSpells(self, matchData):
 		''' Cast spells waiting in the queue, calling spell-specific function
@@ -287,6 +287,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 								name = caster.name, 
 								spellname = spell.name, 
 								targetname = handowner.name,
+								pronoun = caster.pronounC,
 								handname = handname)
 
 		elif spell.targetID in matchData.getListOfMonstersIDs():
@@ -352,104 +353,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			spell.resolve = 1
 			matchData.addLogEntry(caster.ID, 2, 'castGeneralNobody', 
 								name = caster.name, spellname = spell.name)
-
-	def STOPcheckSpellTarget(self, spell, matchData, 
-							checkParticipants = 1, checkHands = 1, checkMonsters = 1, 
-							checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
-		''' Check if spell target
-		- is a valid actor
-		- is visible
-		- is not covered with MMirror.
-
-		Arguments:
-		spell -- object of Spell class, the spell that is being cast
-		matchData -- object of WarlocksMatchData class, match data
-		checkParticipants -- flag to check participants as targets
-		checkHands -- flag to check this turn summons as targets
-		checkMonsters -- flag to check monsters as targets
-		checkBlindness -- flag to check Blindness visibility
-		checkInvisibility -- flag to check Invisibility visibility
-		checkMMirror --flag to check Magic Mirror bounces
-
-		Returns:
-		target -- object of WarlocksParticipant or WarlocksMonster class, or None
-		'''
-
-		caster = matchData.getParticipantByID(spell.casterID)
-		target = None
-		
-		# Try to locate submmitted target ID in valid lists according to flags
-		if checkParticipants and (spell.targetID in matchData.getListOfParticipantsIDs()):
-			target = matchData.getParticipantByID(spell.targetID)
-		elif checkHands and (spell.targetID in matchData.getListOfParticipantsHandsIDs()):
-			target = matchData.getMonsterByTurnAndHand(matchData.currentTurn,spell.targetID)
-			if target: #there is a hand with this ID and it did summon monster this turn
-				spell.targetID = target.ID
-		elif checkMonsters and (spell.targetID in matchData.getListOfMonstersIDs()):
-			target = matchData.getMonsterByID(spell.targetID)
-		# If submitted targetID does not match any target, 
-		# which should not generally happpen (famous last words),
-		# we can safely change target to nobody.
-		if (spell.targetID and target is None):
-			spell.targetID = 0
-		
-		# If the spell is cast at another actor, we need to do visibility checks
-		if spell.targetID and (caster.ID != target.ID):
-			#TODO add check for counterspell on caster
-			if checkBlindness and caster.affectedByBlindness():
-				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesBlindness', 
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-				spell.targetID = 0 #redirect to nobody
-			elif checkInvisibility and target.affectedByInvisibility():
-				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesInvisibility',
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-				spell.targetID = 0 #redirect to nobody
-			elif checkMMirror and target.affectedByMMirror():
-				# If the target was protected by MMirror, the spell 
-				# tries to bounce. In this case we have to check the same 
-				# checks again, but with caster and target reversed.
-				if target.affectedByBlindness():
-					matchData.addLogEntry(caster.ID, 5, 'castGeneralReflectMissesBlindness',
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-					spell.targetID = 0
-				elif caster.affectedByInvisibility():
-					matchData.addLogEntry(caster.ID, 5, 'castGeneralReflectMissesInvisibility',
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-					spell.targetID = 0
-				# If both caster and target are protected by MMirror we consider
-				# spell to be fizzled to avoid the infinite loop.
-				elif caster.affectedByMMirror():
-					matchData.addLogEntry(caster.ID, 5, 'castGeneralDoubleMagicMirror',
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-					spell.targetID = 0
-				else:
-					matchData.addLogEntry(caster.ID, 7, 'castGeneralMagicMirrorSuccess',
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-					spell.targetID = caster.ID
-					target = caster
-						
-		if spell.targetID == 0:
-			matchData.addLogEntry(caster.ID, 2, 'castGeneralNobody', 
-								name = caster.name, spellname = spell.name)
-		else:
-			matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
-		return target
-
+	
 	def selectSpellsForStack(self, matchOrders, matchData):
 		''' Select spells to be cast this turn by this participant 
 		from those they theoretically could cast based on their spellflow. 
@@ -620,6 +524,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					self.addLogEntry(caster.ID, 6, 'effectDelaySpell2', 
 										name = caster.name, 
 										spellname = caster.stateDelayedSpell.name, 
+										gender = p.pronounC,
 										targetname = targetname)
 					caster.stateDelayedSpell = None
 
@@ -628,37 +533,31 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		and fizzle (i.e. negate each other) if cast at the same target. 
 		When we attempt to cast a mind spell (for example with .castSpellFear())
 		we increase .stateMindSpellsThisTurn counter for the mind spell target.
-		Before resolving those spells (calling .resolveSpellFear()) we check
-		for clashes here.
+		After resolving those spells (f.e. calling .resolveSpellFear()) we check
+		for clashes here and remove effects for all actors that have a clash.
 
 		Arguments:
 		matchData -- WarlocksMatchData object, match data
 		'''
 
-		#TODO
-		# 1. mindspell resolve should affect m and p differently - for m use statuses for this turn, for p for next
-		# 2. it follows that removeMindSpellEffects() should be different for p and for m
-		# 3. also this implementation for m does not check clashed for new summons, as s.targetID = handID, not monsterID. rework
-		# 4. also this function should be called after resolve? this would improve log. consider
-		# 5. also with the new logic we should not switch resolve = 0 at all. let them resolve and annul them later.
 		for p in matchData.participantList:
 			if p.isAlive and p.stateMindSpellsThisTurn > 1:
 				p.removeMindSpellEffects()
-				for s in self.stack:
-					if ((s.targetID == p.ID) and (s.resolve == 1) 
-							and (s.ID in self.getListOfIDsOfMindSpells())):
-						s.resolve = 0
+				#for s in self.stack:
+				#	if ((s.targetID == p.ID) and (s.resolve == 1) 
+				#			and (s.ID in self.getListOfIDsOfMindSpells())):
+				#		s.resolve = 0
 				matchData.addLogEntry(p.ID, 6, 'effectMindSpellCancel', 
-										targetname = p.name)
+										targetname = p.name, gender = p.pronounC)
 		for m in matchData.monsterList:
 			if m.isAlive and m.stateMindSpellsThisTurn > 1:
 				m.removeMindSpellEffects()
-				for s in self.stack:
-					if ((s.targetID == m.ID) and (s.resolve == 1) 
-							and (s.ID in self.getListOfIDsOfMindSpells())):
-						s.resolve = 0
+				#for s in self.stack:
+				#	if ((s.targetID == m.ID) and (s.resolve == 1) 
+				#			and (s.ID in self.getListOfIDsOfMindSpells())):
+				#		s.resolve = 0
 				matchData.addLogEntry(m.ID, 6, 'effectMindSpellCancel', 
-										targetname = m.name)
+										targetname = m.name, gender = m.pronounC)
 
 	def checkElementalSpellsClash(self, matchData):
 		''' Elemental spells (storms and elementals) clash 
@@ -782,7 +681,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 		self.makePrecastTargetChecks(spell, matchData, 1, 1, 0)
 
-		# TODO we need to modify getActorByID function to work with hands - and search hands as a optional parameter
 		target = matchData.getActorByID(spell.targetID)
 
 		if target is None:
@@ -915,10 +813,12 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellSummonMonster(self, spell, monsterType, matchData):
 		
+		pronouns = matchData.getPronouns()
 		newMonster = WarlocksMonster(spell.casterID, monsterType, 
 										spell.casterID, 
 										spell.casterID * 10 + spell.usedHand, 
-										spell.castTurn)
+										spell.castTurn,
+										pronouns[0], pronouns[1], pronouns[2])
 		#p = matchData.getParticipantByID(spell.casterID)
 
 		if monsterType in [1,2,3,4]:
@@ -1103,9 +1003,12 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
 							targetname = target.name, spellname = spell.name)
 		else:
-			target.statusesNext['Paralysis'] = spell.duration
-			#TODO
-			#target.paralyzedByID = spell.casterID
+			if target.type == 1: # participant
+				target.statusesNext['Paralysis'] = spell.duration
+				#TODO
+				#target.paralyzedByID = spell.casterID
+			else: 
+				target.statuses['Paralysis'] = spell.duration
 			matchData.addLogEntry(spell.casterID, 8, 'castParalysisResolved', 
 								targetname = target.name)
 
@@ -1125,7 +1028,10 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
 							targetname = target.name, spellname = spell.name)
 		else:
-			target.statusesNext['Amnesia'] = spell.duration
+			if target.type == 1: # participant
+				target.statusesNext['Amnesia'] = spell.duration
+			else: 
+				target.statuses['Amnesia'] = spell.duration
 			matchData.addLogEntry(spell.casterID, 8, 'castAmnesiaResolved', 
 								targetname = target.name)
 
@@ -1145,7 +1051,10 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
 							targetname = target.name, spellname = spell.name)
 		else:
-			target.statusesNext['Fear'] = spell.duration
+			if target.type == 1: # participant
+				target.statusesNext['Fear'] = spell.duration
+			else: 
+				target.statuses['Fear'] = spell.duration
 			matchData.addLogEntry(spell.casterID, 8, 'castFearResolved', 
 								targetname = target.name)
 
@@ -1165,7 +1074,10 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 6, 'castMindSpellOverridenByPermanent', 
 							targetname = target.name, spellname = spell.name)
 		else:
-			target.statusesNext['Maladroitness'] = spell.duration
+			if target.type == 1: # participant
+				target.statusesNext['Maladroitness'] = spell.duration
+			else: 
+				target.statuses['Maladroitness'] = spell.duration
 			matchData.addLogEntry(spell.casterID, 8, 'castMaladroitnessResolved', 
 								targetname = target.name)
 
@@ -1188,7 +1100,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		else:
 			if target.type == 1: #participant
 				matchData.addLogEntry(spell.casterID, 8, 'castCharmMonsterWrongTargetType', 
-								targetname = target.name, name = caster.name)
+								targetname = target.name, pronoun = target.pronounC, name = caster.name)
 			else:
 				target.controllerID = caster.ID
 				matchData.addLogEntry(spell.casterID, 8, 'castCharmMonsterResolved', 
@@ -1215,7 +1127,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				matchData.addLogEntry(spell.casterID, 8, 'castCharmPersonWrongTargetType', 
 								targetname = target.name, name = caster.name)
 			else:
-				target.statusesNext['CharmPerson'] = 1
+				target.statusesNext['CharmPerson'] = spell.duration
 				#TODO
 				#target.charmedByID = spell.casterID
 				matchData.addLogEntry(spell.casterID, 8, 'castCharmPersonResolved', 
@@ -1510,7 +1422,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			elif target.statuses['ResistHeat'] == 0:
 				target.decreaseHP(5)
 				matchData.addLogEntry(spell.casterID, 9, 'castFireballResolved', 
-								targetname = target.name)
+								targetname = target.name, pronoun = target.pronounB)
 			else:
 				matchData.addLogEntry(spell.casterID, 7, 'castFireballResistHeat', 
 								targetname = target.name)

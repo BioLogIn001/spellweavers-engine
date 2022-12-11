@@ -19,8 +19,6 @@
 12 victory, draw #FFFFFF bold
 '''
 
-#TODO gender pronouns
-
 warlocksMonsterNamesEN = {
 		1: ['White','Yellow','Blue','Red','Green','Black','Brown'],
 		2: ['Azure','Ivory','Teal','Silver','Purple','Navy blue','Pea green'],
@@ -41,24 +39,36 @@ warlocksMonsterClassesEN = {
 
 warlocksStringsEN = {
 
+'pronounThey': 'they',
+'pronounHe': 'he',
+'pronounShe': 'she',
+
+'pronounThem': 'them',
+'pronounHim': 'him',
+'pronounHer': 'her',
+
+'pronounTheir': 'their',
+'pronounHis': 'his',
+'pronounHers': 'her',
+
 'nameLeftHand': 'left hand',
 'nameRightHand': 'right hand',
 'nameNobody': 'nobody',
 'nameMonsterExtra': 'Very ',
 
-'gestureN': '{name} makes no gesture with his {handname}.',
+'gestureN': '{name} makes no gesture with {pronoun} {handname}.',
 'gestureC': '{name} claps.',
-'gestureC2': '{name} flailingly half-claps with his {handname}.',
-'gestureD': '{name} points the digit of his {handname}.',
-'gestureF': '{name} wiggles the fingers of his {handname}.',
-'gestureP': '{name} proffers the palm of his {handname}.',
-'gestureS': '{name} snaps the fingers of his {handname}.',
-'gestureW': '{name} waves his {handname}.',
-'gestureT': '{name} stabs with his {handname}.',
+'gestureC2': '{name} flailingly half-claps with {pronoun} {handname}.',
+'gestureD': '{name} points the digit of {pronoun} {handname}.',
+'gestureF': '{name} wiggles the fingers of {pronoun} {handname}.',
+'gestureP': '{name} proffers the palm of {pronoun} {handname}.',
+'gestureS': '{name} snaps the fingers of {pronoun} {handname}.',
+'gestureW': '{name} waves {pronoun} {handname}.',
+'gestureT': '{name} stabs with {pronoun} {handname}.',
 
 'resultActorDies': '{name} dies.',
 'resultActorSurrenders': '{name} surrenders.',
-'resultActorSuicides': "{name} stops his heart through force of will alone.",
+'resultActorSuicides': "{name} stops {pronoun} heart through force of will alone.",
 'resultActorVictorious': '{name} is victorious!',
 'resultTeamVictorious': 'Team of {name} is victorious!',
 'resultDraw': 'No Warlocks remaining. An ignominious end to a battle.',
@@ -71,14 +81,14 @@ warlocksStringsEN = {
 'effectFear2': "{targetname} is too scared to attack.",
 'effectMaladroitness1': "{targetname} is rendered maladroit!",
 'effectMaladroitness2': "{targetname} tries to attack, but trips on its feet.",
-'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with his {handname}.",
+'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with {pronoun} {handname}.",
 'effectCharmPerson2': "{targetname} is charmed, but ends up making the gestures he intended anyway!",
 
-'effectMindSpellCancel': '{targetname} shakes his head and regains control, as enchantments cancel each other out.',
+'effectMindSpellCancel': '{targetname} shakes {pronoun} head and regains control, as enchantments cancel each other out.',
 
 'effectPermanency': '{name} attempts to make the spell permanent!',
 'effectDelaySpell': '{name} banks a spell for later.',
-'effectDelaySpell2': '{name} casts his banked {spellname} at {targetname}.',
+'effectDelaySpell2': '{name} casts {pronoun} banked {spellname} at {targetname}.',
 
 'effectResistHeat': "{name} basks in the fiery heat.",
 'effectResistCold': "{name} enjoys the icy chill.",
@@ -134,7 +144,7 @@ warlocksStringsEN = {
 
 'castGeneral': "{name} casts {spellname} at {targetname}.",
 'castGeneralNobody': "{name} casts {spellname} at nobody.",
-'castGeneralHand': "{name} casts {spellname} at the monster {targetname} is summoning with his {handname}.",
+'castGeneralHand': "{name} casts {spellname} at the monster {targetname} is summoning with {pronoun} {handname}.",
 'castGeneralMissesBlindness': "{name} casts {spellname} at {targetname} but misses due to blindness.",
 'castGeneralMissesInvisibility': "{name} casts {spellname} at {targetname} but misses due to invisibility.",
 'castGeneralReflectMissesBlindness': "{name} reflects {spellname} at {targetname} but misses due to blindness.",
@@ -179,7 +189,7 @@ warlocksStringsEN = {
 'castAmnesiaResolved': "{targetname} starts to look blank.",
 'castFearResolved': "{targetname} cringes in fear.",
 'castMaladroitnessResolved': "{targetname} starts to lose coordination.",
-'castCharmMonsterWrongTargetType': "{targetname} ignores {name}'s appeal to his baser instincts.",
+'castCharmMonsterWrongTargetType': "{targetname} ignores {name}'s appeal to {pronoun} baser instincts.",
 'castCharmMonsterResolved': "{targetname} looks, glassy-eyed, at {name}",
 'castCharmPersonWrongTargetType': "{targetname} appears unaffected by {name}'s intellectual charms.",
 'castCharmPersonResolved': "{targetname} looks intrigued by {name}.",
@@ -218,7 +228,7 @@ warlocksStringsEN = {
 'castCauseWoundsResolved': "Wounds appear all over {targetname}'s body!",
 'castFireballNobody': "A fireball flies into the distance and burns itself out.",
 'castFireballCountered': "A fireball strikes, and flames roar all around {targetname}'s shield.",
-'castFireballResolved': "A fireball strikes {targetname}, burning him for 5 damage.",
+'castFireballResolved': "A fireball strikes {targetname}, burning {pronoun} for 5 damage.",
 'castFireballResistHeat': "A fireball strikes, and flames roar around {targetname}. He stands calmly in the inferno.",
 'castFireballIceElemental': "Ice Elemental is destroyed by a Fireball spell",
 'castLightningBoltNobody': "A bolt of lightning arcs to the ground.",

@@ -139,35 +139,3 @@ class Orders:
 						newOrder.attackOrders[int(i)] = int(data[o]['attackOrders'][i])
 
 			self.orders.append(newOrder)
-
-'''
-matchID = 123456
-turnNum = 1
-validParticipantIDs = [1, 2]
-
-validGestures = ['C','D','F','P','S','W','>','-']
-validSpellIDs = range(1, 40)
-
-print('Turn '+ str(turnNum) + 'has started. Expecting orders from participants: ' + ', '.join(map(str,validParticipantIDs)) + '.')
-
-orders = Orders('match_orders.json')
-
-data = orders.loadRawOrdersFromJSON()
-orders.validateOrders(data, matchID, turnNum, validParticipantIDs, validGestures, validSpellIDs)
-
-receivedOrders = []
-missingOrders = []
-for p in validParticipantIDs:
-	check = orders.searchOrders(matchID, turnNum, p)
-	if check:
-		receivedOrders.append(p)
-	else:
-		missingOrders.append(p)
-
-print('Found orders from participants: ' + ', '.join(map(str,receivedOrders)) + '.')
-
-if len(missingOrders) == 0:
-	print('All orders received, processing with casting spells for the turn.')
-else:
-	print('Missing orders from participants: ' + ', '.join(map(str,missingOrders)) + '.')
-'''
