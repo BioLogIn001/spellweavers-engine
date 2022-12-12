@@ -149,8 +149,8 @@ warlocksStringsEN = {
 'castGeneralMissesInvisibility': "{name} casts {spellname} at {targetname} but misses due to invisibility.",
 'castGeneralReflectMissesBlindness': "{name} reflects {spellname} at {targetname} but misses due to blindness.",
 'castGeneralReflectMissesInvisibility': "{name} reflects {spellname} at {targetname} but misses due to invisibility.",
+'castGeneralMagicMirrorReflect': "The {spellname} spell is reflected from {targetname}'s Magic Mirror.",
 'castGeneralDoubleMagicMirror': "{name} casts {spellname} at {targetname}. The spell bounces between Magic Mirrors until it is gone.",
-'castGeneralMagicMirrorSuccess': "{name} casts {spellname} at {targetname}. The spell bounces off Magic Mirror back to {name}.",
 
 'castDispelMagicResolved': "All magical effects are erased! All other spells fail!",
 'castCounterSpellNobody': "A Counter Spell drifts away aimlessly.",
@@ -236,7 +236,7 @@ warlocksStringsEN = {
 'castLightningBoltResolved': "{targetname} is hit by a bolt of lightning, for 5 damage.",
 'castClapOfLightningFizzle': "{name} tries to cast Clap of Lightning, but doesn't have the charge for it.",
 'castFingerOfDeathNobody': "",
-'castFingerOfDeathResolved': "is touched with the Finger of Death.",
+'castFingerOfDeathResolved': "{targetname} is touched with the Finger of Death.",
 'castFireStormResolved': "A Fire Storm rages through the circle!",
 'castIceStormResolved': "An Ice Storm rages through the circle!",
 }

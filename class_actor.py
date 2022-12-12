@@ -30,6 +30,8 @@ class Actor:
 	def actorStatusReport(self):
 
 		statusStr = 'Name: ' + self.name
+		if self.isAlive == 0:
+			statusStr += ' (DEAD)'
 		statusStr += ', HP: ' + str(self.HP)
 		for key in self.statuses:
 			if self.statuses[key] > 0:

@@ -300,6 +300,11 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 								spellname = spell.name, 
 								targetname = target.name)
 			elif (spell.casterID != spell.targetID) and checkMMirror and target.affectedByMMirror():
+				if spell.mirrored == 0:
+					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+									name = caster.name, 
+									spellname = spell.name, 
+									targetname = target.name)
 				if spell.mirrored > 0:
 					matchData.addLogEntry(caster.ID, 5, 'castGeneralDoubleMagicMirror',
 								name = caster.name, 
@@ -309,27 +314,36 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					spell.mirrored = 1
 					spell.casterID = spell.targetID
 					spell.targetID = caster.ID
+					matchData.addLogEntry(caster.ID, 5, 'castGeneralMagicMirrorReflect',
+								spellname = spell.name, 
+								targetname = target.name)
 					self.makePrecastTargetChecks(spell, matchData)
 			else:
 				spell.resolve = 1
-				matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
+				if spell.mirrored == 0:
+					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+									name = caster.name, 
+									spellname = spell.name, 
+									targetname = target.name)
 
 		elif spell.targetID in matchData.getListOfParticipantsIDs():
 			target = matchData.getParticipantByID(spell.targetID)
 			if (spell.casterID != spell.targetID) and checkBlindness and caster.affectedByBlindness():
 				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesBlindness', 
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
+									name = caster.name, 
+									spellname = spell.name, 
+									targetname = target.name)
 			elif (spell.casterID != spell.targetID) and checkInvisibility and target.affectedByInvisibility():
 				matchData.addLogEntry(caster.ID, 5, 'castGeneralMissesInvisibility',
 								name = caster.name, 
 								spellname = spell.name, 
 								targetname = target.name)
 			elif (spell.casterID != spell.targetID) and checkMMirror and target.affectedByMMirror():
+				if spell.mirrored == 0:
+					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+									name = caster.name, 
+									spellname = spell.name, 
+									targetname = target.name)
 				if spell.mirrored > 0:
 					matchData.addLogEntry(caster.ID, 5, 'castGeneralDoubleMagicMirror',
 								name = caster.name, 
@@ -339,14 +353,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					spell.mirrored = 1
 					spell.casterID = spell.targetID
 					spell.targetID = caster.ID
+					matchData.addLogEntry(caster.ID, 5, 'castGeneralMagicMirrorReflect',
+								spellname = spell.name, 
+								targetname = target.name)
 					self.makePrecastTargetChecks(spell, matchData, 
 							checkBlindness, checkInvisibility, checkMMirror)
 			else:
 				spell.resolve = 1
-				matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
-								name = caster.name, 
-								spellname = spell.name, 
-								targetname = target.name)
+				if spell.mirrored == 0:
+					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+									name = caster.name, 
+									spellname = spell.name, 
+									targetname = target.name)
 
 		else:
 			spell.targetID = 0
@@ -636,7 +654,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		# Remove all non-DispelMagic spells from queue
 		for s in self.stack:
 			if s.ID not in self.getListOfIDsOfDispelMagicSpells():
-				s.resolve = 0
+				self.stack.remove(s)
+				#s.resolve = 0
 		
 		# Remove all effects from all participants
 		for p in matchData.participantList:
@@ -682,12 +701,13 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		self.makePrecastTargetChecks(spell, matchData, 1, 1, 0)
 
 		target = matchData.getActorByID(spell.targetID)
+		caster = matchData.getActorByID(spell.casterID)
 
 		if target is None:
 			matchData.addLogEntry(spell.casterID, 5, 'castMagicMirrorNobody')
 		elif target.affectedByMShield():
 			matchData.addLogEntry(spell.casterID, 10, 'castMagicMirrorCountered', 
-								name = p.name)
+								name = caster.name)
 		else: #cast at target
 			matchData.addLogEntry(spell.casterID, 7, 'castMagicMirrorResolved',
 									targetname = target.name)
@@ -777,14 +797,14 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		
 		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 
-		caster = matchData.getParticipantByID(spell.casterID)
-		target = matchData.getActorByID(spell.targetID)
-		if target is not None:
-			targetname = target.name
-		else:
-			targetname = matchData.getTextStingsByCode('nameNobody')
-		matchData.addLogEntry(spell.casterID, 4, 'castFireElementalResolved', 
-									name = caster.name, targetname = targetname)
+		#caster = matchData.getParticipantByID(spell.casterID)
+		#target = matchData.getActorByID(spell.targetID)
+		#if target is not None:
+		#	targetname = target.name
+		#else:
+		#	targetname = matchData.getTextStingsByCode('nameNobody')
+		#matchData.addLogEntry(spell.casterID, 4, 'castFireElementalResolved', 
+		#							name = caster.name, targetname = targetname)
 		monsterType = 5
 		self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
@@ -796,14 +816,14 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 		
-		caster = matchData.getParticipantByID(spell.casterID)
-		target = matchData.getActorByID(spell.targetID)
-		if target is not None:
-			targetname = target.name
-		else:
-			targetname = matchData.getTextStingsByCode('nameNobody')
-		matchData.addLogEntry(spell.casterID, 4, 'castIceElementalResolved', 
-									name = caster.name, targetname = targetname)
+		#caster = matchData.getParticipantByID(spell.casterID)
+		#target = matchData.getActorByID(spell.targetID)
+		#if target is not None:
+		#	targetname = target.name
+		#else:
+		#	targetname = matchData.getTextStingsByCode('nameNobody')
+		#matchData.addLogEntry(spell.casterID, 4, 'castIceElementalResolved', 
+		#							name = caster.name, targetname = targetname)
 		monsterType = 6
 		self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
@@ -1372,7 +1392,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	#def castSpellCauseWounds(self, spell, matchData):
 
-	def resolveSpellCauseWounds(self, spell,matchData,damageAmount):
+	def resolveSpellCauseWounds(self, spell, matchData, damageAmount):
 
 		target = matchData.getActorByID(spell.targetID)
 		if target is None:
@@ -1461,7 +1481,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 10, 'castLightningBoltCountered', 
 							targetname = target.name)
 		else:
-			caster=getActorByID(spell.casterID)
+			caster=matchData.getActorByID(spell.casterID)
 			if caster.stateCastClapOfLightning == 0:
 				target.decreaseHP(5)
 				matchData.addLogEntry(spell.casterID, 9, 'castLightningBoltResolved', 
@@ -1481,10 +1501,10 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		if target is None:
 			matchData.addLogEntry(spell.casterID, 5, 'castFingerOfDeathNobody')
 		else:
-			if target.type == 2:
-				monsterList.setDestroyEOT(spell.targetID)
-			elif target.type == 1:
-				participantList.setDestroyEOT(spell.targetID)
+			#if target.type == 2:
+			#	matchData.setDestroyEOTByID(spell.targetID)
+			#elif target.type == 1:
+			matchData.setDestroyEOTByID(spell.targetID)
 			matchData.addLogEntry(spell.casterID, 9, 'castFingerOfDeathResolved', 
 							targetname = target.name)		
 

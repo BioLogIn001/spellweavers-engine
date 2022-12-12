@@ -17,7 +17,7 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Step 1.2 - for each participant make a list of spells that match gestures
 	for participantID in matchData.getListOfParticipantsIDs():
 		matchSpellBook.matchSpellPattern(participantID, matchData, matchSpellBook.spells)
-
+	
 	# Step 1.3 - for each participant select spells to cast (and their targets)
 	matchSpellBook.selectSpellsForStack(matchOrders, matchData)
 
@@ -152,6 +152,7 @@ if __name__ == '__main__':
 	{'playerID': 123, 'playerName': 'BioLogIn', 'gender': 1, 'teamID': 1},
 	{'playerID': 445, 'playerName': 'TestFoe', 'gender': 0, 'teamID': 2},
 	]
-	matchJsonFname = 'match_orders.json'
+	#matchJsonFname = 'match_orders.json'
+	matchJsonFname = 'test_fire_elemental_merge.json'
 
 	matchData = parseJsonGame(matchID, matchPlayersInit, matchJsonFname)

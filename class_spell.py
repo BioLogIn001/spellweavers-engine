@@ -129,7 +129,14 @@ class SpellStack:
 				OffhandMatch = re.search('^' + pattern['offhandReversed'] 
 									+ '.*$', patternRHReversed)
 				if MainhandMatch and OffhandMatch:
-					spellTmp = spell
+					#spellTmp = spell
+					l = [pattern['notation']]
+					spellTmp = Spell(spell.ID, 
+					  	spell.name, 
+						l, 
+						spell.defaultTarget, 
+						spell.duration,
+						self.dictionary)
 					spellTmp.usedPattern = pattern
 					spellTmp.casterID = participantID
 					self.possibleSpellsLH.append(spellTmp)
@@ -139,7 +146,14 @@ class SpellStack:
 				OffhandMatch = re.search('^' + pattern['offhandReversed'] 
 									+ '.*$', patternLHReversed)
 				if MainhandMatch and OffhandMatch:
-					spellTmp = spell
+					#spellTmp = spell
+					l = [pattern['notation']]
+					spellTmp = Spell(spell.ID, 
+					  	spell.name, 
+						l, 
+						spell.defaultTarget, 
+						spell.duration,
+						self.dictionary)
 					spellTmp.usedPattern = pattern
 					spellTmp.casterID = participantID
 					self.possibleSpellsRH.append(spellTmp)

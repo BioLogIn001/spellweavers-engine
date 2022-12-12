@@ -502,6 +502,8 @@ class WarlocksMatchData:
 		if code in self.textStrings:
 			return self.textStrings[code]
 		else:
+			#TODO debug
+			raise NameError('Missing Loc String '+code)
 			return ''
 	
 	def getGesture(self, participantID, turnNum, hand):
@@ -727,10 +729,24 @@ class WarlocksMatchData:
 
 	def setDestroyEOTByID(self, ID):
 
-		for m in self.monsterList:
-			if m.isAlive and (m.ID == ID):
+		for pID in self.getListOfParticipantsIDs():
+			if pID == ID:
+				p = self.getParticipantByID(pID)
+				p.setDestroyEOT()
+				break
+
+		for mID in self.getListOfMonstersIDs():
+			if mID == ID:
+				m = self.getMonsterByID(mID)
 				m.setDestroyEOT()
 				break
+
+		for hID in self.getListOfParticipantsHandsIDs():
+			if hID == ID:
+				m = self.getMonsterByTurnAndHand(self.currentTurn, hID)
+				m.setDestroyEOT()
+				break
+
 	
 	# GAME LOGIC functions #TODO rework names and maybe move functions
 
@@ -1103,7 +1119,7 @@ class WarlocksMatchData:
 	def printMatchActorsStatus(self):
 
 		for p in self.participantList:
-			if p.isAlive:
+			if p.isAlive in [0,1]:
 				p.printParticipantStatus()
 				tstr = ''
 				for i in range(0, self.currentTurn + 1):
