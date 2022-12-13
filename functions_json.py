@@ -16,18 +16,16 @@ class Order:
 		self.orderTargetLH = -1,
 		self.orderTargetRH = -1,
 
-		self.paralyzeHandID = -1
+		self.paralyzedHandID = -1
 		self.charmHandID = -1
 
 		self.castDelayedSpell = 0,
 		self.makeSpellPermanent = 0,
 		self.commitSuicide = 0,
 		
+		self.paralyzeOrders = {}
+		self.charmOrders = {}
 		self.attackOrders = {}
-
-	#def printOrderData(self):
-
-	#	print(vars(self))
 
 class Orders:
 
@@ -106,16 +104,6 @@ class Orders:
 			else:
 				newOrder.orderTargetRH = int(data[o]['orderTargetRH'])
 
-			if ('paralyzeHandID' not in data[o]):
-				newOrder.paralyzeHandID = -1
-			else:
-				newOrder.paralyzeHandID = int(data[o]['paralyzeHandID'])
-
-			if ('charmHandID' not in data[o]):
-				newOrder.charmHandID = -1
-			else:
-				newOrder.charmHandID = int(data[o]['charmHandID'])
-
 			if ('orderCastDelayedSpell' not in data[o]) or (int(data[o]['orderCastDelayedSpell']) not in [1]):
 				newOrder.castDelayedSpell = 0
 			else:
@@ -131,9 +119,35 @@ class Orders:
 			else:
 				newOrder.commitSuicide = int(data[o]['commitSuicide'])
 
-			if ('attackOrders' not in data[o]):
-				newOrder.attackOrders = {}
+			'''
+			if ('paralyzedHandID' not in data[o]):
+				newOrder.paralyzedHandID = -1
 			else:
+				newOrder.paralyzedHandID = int(data[o]['paralyzedHandID'])
+
+			if ('charmHandID' not in data[o]):
+				newOrder.charmHandID = -1
+			else:
+				newOrder.charmHandID = int(data[o]['charmHandID'])
+			'''
+
+			if ('paralyzeOrders' in data[o]):
+				#newOrder.paralyzeOrders = {}
+			#else:
+				for i in data[o]['paralyzeOrders']:
+					if data[o]['paralyzeOrders'][i] is not None:
+						newOrder.paralyzeOrders[int(i)//10] = int(i) #int(data[o]['paralyzeOrders'][i])
+
+			if ('charmOrders' in data[o]):
+				#newOrder.charmOrders = {}
+			#else:
+				for i in data[o]['charmOrders']:
+					if data[o]['charmOrders'][i] is not None:
+						newOrder.charmOrders[int(i)//10] = (int(i), data[o]['charmOrders'][i])
+
+			if ('attackOrders' in data[o]):
+				#newOrder.attackOrders = {}
+			#else:
 				for i in data[o]['attackOrders']:
 					if data[o]['attackOrders'][i] is not None:
 						newOrder.attackOrders[int(i)] = int(data[o]['attackOrders'][i])

@@ -73,7 +73,7 @@ warlocksStringsEN = {
 'resultTeamVictorious': 'Team of {name} is victorious!',
 'resultDraw': 'No Warlocks remaining. An ignominious end to a battle.',
 
-'effectParalysis1': "{targetname}'s {handname} hand is paralyzed.",
+'effectParalysis1': "{targetname}'s {handname} is paralyzed.",
 'effectParalysis2': "{targetname} can't move to attack.",
 'effectAmnesia1': "{targetname} forgets what he's doing, and makes the same gestures as last round!",
 'effectAmnesia2': "{targetname} forgets to attack anyone.",
@@ -82,7 +82,7 @@ warlocksStringsEN = {
 'effectMaladroitness1': "{targetname} is rendered maladroit!",
 'effectMaladroitness2': "{targetname} tries to attack, but trips on its feet.",
 'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with {pronoun} {handname}.",
-'effectCharmPerson2': "{targetname} is charmed, but ends up making the gestures he intended anyway!",
+'effectCharmPerson2': "{targetname} is charmed, but ends up making the gestures {pronoun} intended anyway!",
 
 'effectMindSpellCancel': '{targetname} shakes {pronoun} head and regains control, as enchantments cancel each other out.',
 
@@ -113,7 +113,7 @@ warlocksStringsEN = {
 'effectDiseaseFatal': "{name}'s Disease is fatal.",
 'effectSickness1': "{name} starts coughing up blood.",
 'effectSickness2': "{name} staggers weakly.",
-'effectSickness3': "{name} is sweating feverishly",
+'effectSickness3': "{name} is sweating feverishly.",
 'effectSickness4': "{name} is having difficulty breathing.",
 'effectSickness5': "{name} is looking pale.",
 'effectSickness6': "{name} is a bit nauseous.",
@@ -121,6 +121,9 @@ warlocksStringsEN = {
 'effectBlindness2': "The scales are removed from {name}'s eyes.",
 'effectInvisibility1': "There is a flash, and {name} disappears!",
 'effectInvisibility2': "{name} fades back into visibility.",
+
+'effectTimeStop': "This turn took place outside of time.",
+'effectHaste': "Fast warlocks sneak in an extra set of gestures.",
 
 'attackOrder': "{name} orders {targetname} to attack {attackname}.",
 'attackMissesBlindness': "{name} attacks {attackname} but misses due to Blindness.",
@@ -195,7 +198,7 @@ warlocksStringsEN = {
 'castCharmPersonResolved': "{targetname} looks intrigued by {name}.",
 'castSicknessNobody': "",
 'castSicknessCountered': "{targetname}'s shield turns a greenish hue for a moment.",
-'castSicknessResolved': "{name} starts to look sick.",
+'castSicknessResolved': "{targetname} starts to look sick.",
 'castCureWoundsNobody': "",
 'castCureWoundsCountered': "Tiny holes in {targetname}'s shield are sealed up.",
 'castCureWoundsResolved': "{targetname} is healed.",
@@ -229,7 +232,7 @@ warlocksStringsEN = {
 'castFireballNobody': "A fireball flies into the distance and burns itself out.",
 'castFireballCountered': "A fireball strikes, and flames roar all around {targetname}'s shield.",
 'castFireballResolved': "A fireball strikes {targetname}, burning {pronoun} for 5 damage.",
-'castFireballResistHeat': "A fireball strikes, and flames roar around {targetname}. He stands calmly in the inferno.",
+'castFireballResistHeat': "A fireball strikes, and flames roar around {targetname}. {pronoun} stands calmly in the inferno.",
 'castFireballIceElemental': "Ice Elemental is destroyed by a Fireball spell",
 'castLightningBoltNobody': "A bolt of lightning arcs to the ground.",
 'castLightningBoltCountered': "Lightning sparks all around {targetname}'s shield.",

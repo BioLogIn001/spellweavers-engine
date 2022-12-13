@@ -122,6 +122,80 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		newGesture = gesture.translate(gesture.maketrans(self.spellDictFear))
 		return newGesture
 
+	def logEffectsSOT(self, matchOrders, matchData):
+
+		if matchData.currentTurnType == 3:
+			matchData.addLogEntry(0, 7, 'effectTimeStop')
+
+		if matchData.currentTurnType == 2:
+			matchData.addLogEntry(0, 7, 'effectHaste')
+
+		
+		if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+			for pID in matchData.getListOfParticipantsIDs():
+				p = matchData.getParticipantByID(pID)
+				
+				if p.affectedByDisease():
+					if p.statuses['Disease'] in [1, 2, 3, 4, 5, 6]:
+						strtmp='effectSickness'+str(p.statuses['Disease'])
+						matchData.addLogEntry(p.ID, 9, strtmp, 
+									name = p.name)
+				
+				if p.affectedByPoison():
+					if p.statuses['Poison'] in [1, 2, 3, 4, 5, 6]:
+						strtmp='effectSickness'+str(p.statuses['Poison'])
+						matchData.addLogEntry(p.ID, 9, strtmp, 
+									name = p.name)
+
+				if p.affectedByParalysis():
+					if p.paralyzedHandID == p.getLHID():
+						handname = matchData.getTextStingsByCode('nameLeftHand')
+					#elif paralyzeHandID == p.getRHID():
+					else:
+						handname = matchData.getTextStingsByCode('nameRightHand')
+					matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
+												targetname = p.name, handname = handname)
+
+				if p.affectedByAmnesia():
+					matchData.addLogEntry(p.ID, 8, 'effectAmnesia1', 
+												targetname = p.name)
+
+				if p.affectedByFear():
+					matchData.addLogEntry(p.ID, 8, 'effectFear1', 
+												targetname = p.name)
+
+				if p.affectedByMaladroitness():
+					matchData.addLogEntry(p.ID, 8, 'effectMaladroitness1', 
+												targetname = p.name)
+
+				if p.affectedByCharmPerson():
+					if p.charmedHandID == p.getLHID():
+						handname = matchData.getTextStingsByCode('nameLeftHand')
+					#elif ordersTurn[p.charmedByID]['charmOrders'][p.RHID]:
+					else:
+						handname = matchData.getTextStingsByCode('nameRightHand')
+					#TODO we need to pass here info if the charmed gesture was the same as intended.
+					# if yes, we call:
+					# matchData.addLogEntry(p.ID, 8, 'effectCharmPerson2', targetname = p.name, pronoun = p.pronounA)
+					# if no:
+					matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
+												targetname = p.name, pronoun = p.pronounC, handname = handname)
+
+	def logGestureMessages(self, matchData):
+
+		for participantID in matchData.getListOfParticipantsIDsActiveThisTurn():
+			p = matchData.getParticipantByID(participantID)
+			gestureLH = matchData.getGestureLast(participantID, 1)
+			gestureRH = matchData.getGestureLast(participantID, 2)
+			gestureTexts = matchData.getGestureLogEntry(gestureLH, gestureRH)
+			handname = matchData.getTextStingsByCode('nameLeftHand')
+			matchData.addLogEntry(p.ID, 1, gestureTexts[0], 
+											name = p.name, pronoun = p.pronounC, handname = handname)
+			if gestureTexts[1]:
+				handname = matchData.getTextStingsByCode('nameRightHand')
+				matchData.addLogEntry(p.ID, 1, gestureTexts[1], 
+											name = p.name, pronoun = p.pronounC, handname = handname)		
+
 	def determineGestures(self, matchOrders, matchData):
 		''' Determine participants gesture for the turn based on the orders and
 		effects they are affected with.
@@ -131,76 +205,75 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		matchData -- WarlocksMatchData object, match data
 		'''
 
-		for participantID in matchData.getListOfParticipantsIDs():
+		for participantID in matchData.getListOfParticipantsIDsActiveThisTurn():
 			# For each participant consider their orders
 			p = matchData.getParticipantByID(participantID)
 			order = matchOrders.searchOrders(matchData.matchID, 
 									matchData.currentTurn, participantID)
 			gestureLH = order.gestureLH
 			gestureRH = order.gestureRH
-			if p.affectedByParalysis():
-				# If participant is affected by Para, alter gestures in 
-				# paralysed hand using spellbook rules
-				orderOppo = matchOrders.searchOrders(matchData.matchID, 
-									matchData.currentTurn, p.paralyzedByID)
-				paralyzeHandID = orderOppo.paralyzeHandID
-				if paralyzeHandID == p.getLHID():
-					prevGesture = matchData.getLastGestureLH(participantID)
-					gestureLH = self.effectParalysis(prevGesture)
-					handname = matchData.getTextStingsByCode('nameLeftHand')
+			if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+				if p.affectedByParalysis():
+					# If participant is affected by Para, alter gestures in 
+					# paralysed hand using spellbook rules
+					if p.paralyzedByID == p.paralyzedByIDPrev:
+						p.paralyzedHandID = p.paralyzedHandIDPrev
+					else:
+						orderOppo = matchOrders.searchOrders(matchData.matchID, 
+											matchData.currentTurn, p.paralyzedByID)
+						if p.ID in orderOppo.paralyzeOrders:
+							p.paralyzedHandID = orderOppo.paralyzeOrders[p.ID]
+					if p.paralyzedHandID == p.getLHID():
+						prevGesture = matchData.getGesture(participantID, matchData.currentTurn-1, 1)
+						gestureLH = self.effectParalysis(prevGesture)
+						#handname = matchData.getTextStingsByCode('nameLeftHand')
+					#elif paralyzeHandID == p.getRHID():
+					else:
+						prevGesture = matchData.getGesture(participantID, matchData.currentTurn-1, 2)
+						gestureRH = self.effectParalysis(prevGesture)
+						#handname = matchData.getTextStingsByCode('nameRightHand')
 					#matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
-					#						targetname = p.name, handname = handname)
-				elif paralyzeHandID == p.getRHID():
-					prevGesture = matchData.getLastGestureRH(participantID)
-					gestureRH = self.effectParalysis(prevGesture)
-					handname = matchData.getTextStingsByCode('nameRightHand')
-				matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
-											targetname = p.name, handname = handname)
-			if p.affectedByAmnesia():
-				# If participant is affected by Amnesia, for both hands 
-				# use their previous gestures
-				gestureLH = matchData.getLastGestureLH(participantID)
-				gestureRH = matchData.getLastGestureRH(participantID)
-				matchData.addLogEntry(p.ID, 8, 'effectAmnesia1', 
-											targetname = p.name)
-			if p.affectedByFear():
-				# If participant is affected by Fear, alter gestures in 
-				# paralysed hand using spellbook rules
-				gestureLH = self.effectFear(gestureLH)
-				gestureRH = self.effectFear(gestureRH)
-				matchData.addLogEntry(p.ID, 8, 'effectFear1', 
-											targetname = p.name)
-			if p.affectedByMaladroitness():
-				# If participant is affected by Maladroitness, use RH gesture
-				# for both hands
-				gestureLH = gestureRH
-				matchData.addLogEntry(p.ID, 8, 'effectMaladroitness1', 
-											targetname = p.name)
-			if p.affectedByCharmPerson():
-				# If participant is affected by Charm Person, use gesture
-				# selected by charmer for selected hand
-				handname = ''
-				if ordersTurn[p.charmedByID]['charmOrders'][p.LHID]:
-					gestureLH = ordersTurn[p.charmedByID]['charmOrders'][p.LHID]
-					handname = matchData.getTextStingsByCode('nameLeftHand')
-					#matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
-					#						name = p.name, handname = handname)
-				elif ordersTurn[p.charmedByID]['charmOrders'][p.RHID]:
-					gestureRH = ordersTurn[p.charmedByID]['charmOrders'][p.RHID]
-					handname = matchData.getTextStingsByCode('nameRightHand')
-				matchData.addLogEntry(p.ID, 8, 'effectCharmPerson1', 
-											targetname = p.name, pronoun = p.pronounC, handname = handname)
+					#							targetname = p.name, handname = handname)
+				if p.affectedByAmnesia():
+					# If participant is affected by Amnesia, for both hands 
+					# use their previous gestures
+					gestureLH = matchData.getGesture(participantID, matchData.currentTurn-1, 1)
+					gestureRH = matchData.getGesture(participantID, matchData.currentTurn-1, 2)
+					#matchData.addLogEntry(p.ID, 8, 'effectAmnesia1', 
+					#							targetname = p.name)
+				if p.affectedByFear():
+					# If participant is affected by Fear, alter gestures in 
+					# paralysed hand using spellbook rules
+					gestureLH = self.effectFear(gestureLH)
+					gestureRH = self.effectFear(gestureRH)
+					#matchData.addLogEntry(p.ID, 8, 'effectFear1', 
+					#							targetname = p.name)
+				if p.affectedByMaladroitness():
+					# If participant is affected by Maladroitness, use RH gesture
+					# for both hands
+					gestureLH = gestureRH
+					#matchData.addLogEntry(p.ID, 8, 'effectMaladroitness1', 
+					#							targetname = p.name)
+				if p.affectedByCharmPerson():
+					# If participant is affected by Charm Person, use gesture
+					# selected by charmer for selected hand
+					handname = ''
+					orderOppo = matchOrders.searchOrders(matchData.matchID, 
+											matchData.currentTurn, p.charmedByID)
+					if p.ID in orderOppo.charmOrders:
+						order = orderOppo.charmOrders[p.ID]
+					#order = ordersTurn[p.charmedByID]['charmOrders'][p.ID]
+					if order[0] == p.LHID:
+						p.charmedHandID = p.LHID
+						gestureLH = order[1]
+					elif order[0] == p.RHID:
+						p.charmedHandID = p.RHID
+						gestureRH = order[1]
+					else:
+						p.charmedHandID = p.RHID
+						gestureRH = '-'
 			# Save updated gestures
 			matchData.addGestures(participantID, matchData.currentTurn, gestureLH, gestureRH)
-			# Output text string(s) for updated gestures
-			gestureTexts = matchData.getGestureLogEntry(gestureLH, gestureRH)
-			handname = matchData.getTextStingsByCode('nameLeftHand')
-			matchData.addLogEntry(p.ID, 1, gestureTexts[0], 
-											name = p.name, pronoun = p.pronounC, handname = handname)
-			if gestureTexts[1]:
-				handname = matchData.getTextStingsByCode('nameRightHand')
-				matchData.addLogEntry(p.ID, 1, gestureTexts[1], 
-											name = p.name, pronoun = p.pronounC, handname = handname)
 
 	def castSpells(self, matchData):
 		''' Cast spells waiting in the queue, calling spell-specific function
@@ -380,7 +453,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		matchOrders -- Orders object, orders for the match
 		matchData -- WarlocksMatchData object, match data
 		'''
-		for participantID in matchData.getListOfParticipantsIDs():
+		for participantID in matchData.getListOfParticipantsIDsActiveThisTurn():
 		
 			playerOrders = matchOrders.searchOrders(matchData.matchID, 
 									matchData.currentTurn, participantID)
@@ -524,7 +597,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		matchData -- WarlocksMatchData object, match data
 		'''
 
-		for participantID in matchData.getListOfParticipantsIDs():
+		for participantID in matchData.getListOfParticipantsIDsActiveThisTurn():
 
 			playerOrders = matchOrders.searchOrders(matchData.matchID, 
 									matchData.currentTurn, participantID)
@@ -1026,7 +1099,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			if target.type == 1: # participant
 				target.statusesNext['Paralysis'] = spell.duration
 				#TODO
-				#target.paralyzedByID = spell.casterID
+				target.paralyzedByIDNext = spell.casterID
 			else: 
 				target.statuses['Paralysis'] = spell.duration
 			matchData.addLogEntry(spell.casterID, 8, 'castParalysisResolved', 
@@ -1148,6 +1221,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 								targetname = target.name, name = caster.name)
 			else:
 				target.statusesNext['CharmPerson'] = spell.duration
+				target.charmedByIDNext = caster.ID
 				#TODO
 				#target.charmedByID = spell.casterID
 				matchData.addLogEntry(spell.casterID, 8, 'castCharmPersonResolved', 
@@ -1171,7 +1245,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				target.statuses[sicknessType] = 1
 				#TODO move log to EOT effects?
 				matchData.addLogEntry(spell.casterID, 9, 'effectSickness1', 
-								targetname = target.name)
+								name = target.name)
 			else:
 				target.statusesNext[sicknessType] = spell.duration
 				#TODO move log to EOT effects?
@@ -1445,7 +1519,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 								targetname = target.name, pronoun = target.pronounB)
 			else:
 				matchData.addLogEntry(spell.casterID, 7, 'castFireballResistHeat', 
-								targetname = target.name)
+								targetname = target.name, pronoun = target.pronounA.capitalize())
 
 	#def castSpellLightningThingie(self, spell, matchData):
 

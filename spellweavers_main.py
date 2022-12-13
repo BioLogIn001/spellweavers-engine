@@ -6,13 +6,17 @@ from functions_output import dprint
 
 def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 
-	# Phase 1 - cast spells
-
 	matchSpellBook.clearStack()
 
-	#print(matchData.participantList[0].statuses)
+	# Phase 1 - cast spells
+
+	# Step 1.0 - print effects for the turn
+
 	# Step 1.1 - determine gestures for the turn
 	matchSpellBook.determineGestures(matchOrders, matchData)
+
+	matchSpellBook.logEffectsSOT(matchOrders, matchData)
+	matchSpellBook.logGestureMessages(matchData)
 
 	# Step 1.2 - for each participant make a list of spells that match gestures
 	for participantID in matchData.getListOfParticipantsIDs():
@@ -36,7 +40,7 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Step 1.8 - resolve spells
 	matchSpellBook.resolveSpells(matchData)
 
-	# Step 1.9 - pre-resolution checks (mindspells)
+	# Step 1.9 - post-resolution checks (mindspells)
 	matchSpellBook.checkMindSpellsClash(matchData)
 
 	# Phase 2 - Combat
@@ -47,17 +51,21 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Step 2.2 - determine attack targets
 	matchData.giveAttackOrders(matchOrders)
 
-	# Step 2.3 - regular monster attacks
-	matchData.attackPhase(1)
+	#TODO if a monster is summoned during timestopped turn, would it attack on this timestopped turn? check RB
+	if matchData.setCurrentTurnType == 1:
+		# Step 2.3 - regular monster attacks
+		matchData.attackPhase(1)
 
 	# Step 2.4 - stabs
 	matchData.checkStabs(matchOrders)
 
-	# Step 2.5 - hasted monster attacks
-	matchData.attackPhase(2)
+	if matchData.setCurrentTurnType == 1:
+		# Step 2.5 - hasted monster attacks
+		matchData.attackPhase(2)
 
-	# Step 2.6 - timestopped monster attacks
-	matchData.attackPhase(3)
+	if matchData.setCurrentTurnType == 1:
+		# Step 2.6 - timestopped monster attacks
+		matchData.attackPhase(3)
 
 	# Phase 3 - Clean-up
 
@@ -107,14 +115,16 @@ def parseJsonGame(matchID, matchPlayersInit, matchJsonFname):
 
 	while 1:
 
-		validParticipantIDs = matchData.getListOfParticipantsIDs()
+		matchData.setCurrentTurnType()
+		validParticipantIDs = matchData.getListOfParticipantsIDsActiveThisTurn()
 
 		print('Turn '+ str(matchData.currentTurn) + '.')
 		#print('Expecting orders from participants: ' + ', '.join(map(str, validParticipantIDs)) + '.')
 
 		matchOrders = Orders(matchJsonFname)
 		data = matchOrders.loadRawOrdersFromJSON()
-		matchOrders.validateOrders(data, matchData.matchID, matchData.currentTurn, validParticipantIDs, matchSpellBook.validGestures, matchSpellBook.validSpellIDs)
+		matchOrders.validateOrders(data, matchData.matchID, matchData.currentTurn, validParticipantIDs, 
+									matchSpellBook.validGestures, matchSpellBook.validSpellIDs)
 
 		missingOrders = []
 		for p in validParticipantIDs:
@@ -141,7 +151,7 @@ def parseJsonGame(matchID, matchPlayersInit, matchJsonFname):
 
 		print(' ')
 
-		matchData.currentTurn += 1
+		matchData.setCurrentTurn(matchData.currentTurn + 1)
 
 	return matchData
 
@@ -153,6 +163,6 @@ if __name__ == '__main__':
 	{'playerID': 445, 'playerName': 'TestFoe', 'gender': 0, 'teamID': 2},
 	]
 	#matchJsonFname = 'match_orders.json'
-	matchJsonFname = 'test_fire_elemental_merge.json'
+	matchJsonFname = 'test_timestop.json'
 
 	matchData = parseJsonGame(matchID, matchPlayersInit, matchJsonFname)

@@ -57,8 +57,14 @@ class WarlocksActor(Actor):
 		}
 
 		self.stateMindSpellsThisTurn = 0
+		self.paralyzedByIDNext = 0
 		self.paralyzedByID = 0
+		self.paralyzedByIDPrev = 0		
+		self.paralyzedHandID = 0
+		self.paralyzedHandIDPrev = 0
 		self.charmedByID = 0
+		self.charmedByIDNext = 0
+		self.charmedHandID = 0
 		self.stateFireStormsThisTurn = 0
 		self.stateIceStormsThisTurn = 0
 
@@ -105,7 +111,7 @@ class WarlocksActor(Actor):
 		self.statusesNext['DelayEffect'] = 0
 
 		self.stateMindSpellsThisTurn = 0
-		self.paralyzedByID = 0
+		self.paralyzedByIDNext = 0
 		self.charmedByID = 0
 
 	def removeMindSpellEffects(self):
@@ -124,7 +130,7 @@ class WarlocksActor(Actor):
 		self.statusesNext['CharmPerson'] = 0
 
 		self.stateMindSpellsThisTurn = 0
-		self.paralyzedByID = 0
+		self.paralyzedByIDNext = 0
 		self.charmedByID = 0
 
 	def affectedByPermanentMindspell(self):
@@ -245,6 +251,20 @@ class WarlocksActor(Actor):
 	def affectedByDelayEffect(self):
 
 		if self.statuses['DelayEffect'] in [1, 2, 3, 9999]:
+			return 1
+		else:
+			return 0
+
+	def affectedByDisease(self):
+
+		if self.statuses['Disease'] in [1, 2, 3, 4, 5, 6, 7]:
+			return 1
+		else:
+			return 0
+
+	def affectedByPoison(self):
+
+		if self.statuses['Poison'] in [1, 2, 3, 4, 5, 6, 7]:
 			return 1
 		else:
 			return 0
@@ -390,6 +410,7 @@ class WarlocksMatchData:
 		self.matchID = matchID
 		self.matchStatus = 0  # 0 - ongoing, 1 - ended
 		self.currentTurn = 0
+		self.currentTurnType = 1 # 1 - normal, 2 - hasted, 3 - timestopped
 		self.participantList = []
 		self.monsterList = []
 		#TODO consider moving monsterIDOffset to Warlocks settings?
@@ -503,9 +524,14 @@ class WarlocksMatchData:
 			return self.textStrings[code]
 		else:
 			#TODO debug
-			raise NameError('Missing Loc String '+code)
+			#raise NameError('Missing Loc String '+code+'!')
 			return ''
 	
+	def getGestureLast(self, participantID, hand):
+
+		g = self.getGesture(participantID, self.currentTurn, hand) 
+		return g
+
 	def getGesture(self, participantID, turnNum, hand):
 
 		g = ''
@@ -517,15 +543,19 @@ class WarlocksMatchData:
 				g = self.matchGestures[participantID][turnNum]['gRH']
 		return g
 
-	def getGestureHistory(self, participantID, hand):
+	def getGestureHistory(self, participantID, hand, spaced = 0):
 
 		g = ''
 		if participantID in self.matchGestures:
-			for turnNum in self.matchGestures[participantID]:
-				if hand == 1:
-					g += self.matchGestures[participantID][turnNum]['gLH']
-				elif hand == 2:
-					g += self.matchGestures[participantID][turnNum]['gRH']
+			#for turnNum in self.matchGestures[participantID]:
+			for turnNum in range(1,self.currentTurn + 1):
+				if turnNum in self.matchGestures[participantID]:
+					if hand == 1:
+						g += self.matchGestures[participantID][turnNum]['gLH']
+					elif hand == 2:
+						g += self.matchGestures[participantID][turnNum]['gRH']
+				elif spaced==1:
+					g += ' '
 		return g
 
 	def getGestureLogEntry(self, gestureLH, gestureRH):
@@ -617,6 +647,32 @@ class WarlocksMatchData:
 				l.append(p.ID)
 		return l
 
+	def getListOfParticipantsIDsHasted(self):
+		
+		l = []
+		for pID in self.getListOfParticipantsIDs():
+			p = self.getParticipantByID(pID)
+			if p.affectedByHaste():
+				l.append(pID)
+		return l
+
+	def getListOfParticipantsIDsTimestopped(self):
+		
+		l = []
+		for pID in self.getListOfParticipantsIDs():
+			p = self.getParticipantByID(pID)
+			if p.affectedByTimeStop():
+				l.append(pID)
+		return l
+
+	def getListOfParticipantsIDsActiveThisTurn(self):
+		
+		if self.currentTurnType == 3:
+			return self.getListOfParticipantsIDsTimestopped()
+		if self.currentTurnType == 2:
+			return self.getListOfParticipantsIDsHasted()
+		return self.getListOfParticipantsIDs()
+
 	def getListOfOpponentsIDs(self, participantID, searchAliveOnly = 1):
 		
 		p = self.getParticipantByID(participantID)
@@ -703,6 +759,15 @@ class WarlocksMatchData:
 	def setCurrentTurn(self, turn):
 
 		self.currentTurn = turn
+
+	def setCurrentTurnType(self):
+
+		if self.getListOfParticipantsIDsTimestopped():
+			self.currentTurnType = 3 # timestopped
+		elif self.getListOfParticipantsIDsHasted():
+			self.currentTurnType = 2 # hasted
+		else:
+			self.currentTurnType = 1 # normal
 
 	def setGestures(self, participantID, turnNum, gLH, gRH):
 
@@ -796,9 +861,8 @@ class WarlocksMatchData:
 		for m in self.monsterList:
 			if m.isAlive:
 				for s in m.statuses:
-					m.decreaseStatus(s)
-					#if m.statuses[s] != 9999 and m.statuses[s] > 0:
-					#	m.statuses[s] -= 1
+					if self.currentTurnType in [1, 2]:
+						m.decreaseStatus(s)
 				m.stateMindSpellsThisTurn = 0
 
 	def updateStatusesOnParticipantsEOT(self):
@@ -807,23 +871,35 @@ class WarlocksMatchData:
 			if p.isAlive:
 				for s in p.statuses:
 
+					#TODO move log entries to separate functions
 					if s == 'Blindness' and p.statuses[s] == 1:
 						self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
 					if s == 'Invisibility' and p.statuses[s] == 1:
 						self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
 
-					p.decreaseStatus(s)
+					if self.currentTurnType in [1, 2] or s == 'TimeStop':
+						p.decreaseStatus(s)
 
 				for s in p.statusesNext:
 					if p.statusesNext[s]:
 						p.statuses[s] = p.statusesNext[s]
 						p.statusesNext[s] = 0
 						
+						#TODO move log entries to separate functions
 						if s == 'Blindness' and p.statuses[s] == 3:
 							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
 						if s == 'Invisibility' and p.statuses[s] == 3:
 							self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
 
+				p.paralyzedByIDPrev = p.paralyzedByID
+				p.paralyzedByID = p.paralyzedByIDNext
+				p.paralyzedByIDNext = 0
+				p.paralyzedHandIDPrev = p.paralyzedHandID
+				p.paralyzedHandID = 0
+				
+				p.charmedByID = p.charmedByIDNext
+				p.charmedByIDNext = 0
+		
 				p.stateMindSpellsThisTurn = 0
 				p.stateFireStormsThisTurn = 0
 				p.stateIceStormsThisTurn = 0
@@ -928,7 +1004,7 @@ class WarlocksMatchData:
 		searchAliveOnly = 1
 		# checking all attack orders
 		#for participantID in playerOrders:
-		for participantID in self.getListOfParticipantsIDs():
+		for participantID in self.getListOfParticipantsIDsActiveThisTurn():
 			playerOrders = matchOrders.searchOrders(self.matchID, 
 									self.currentTurn, participantID)
 			if playerOrders.attackOrders:
@@ -1125,8 +1201,8 @@ class WarlocksMatchData:
 				for i in range(0, self.currentTurn + 1):
 					tstr += str(i%10)
 				print('TURN:' + tstr)
-				print('  LH:B' + self.getGestureHistory(p.ID, 1))
-				print('  RH:B' + self.getGestureHistory(p.ID, 2))
+				print('  LH:B' + self.getGestureHistory(p.ID, 1, 1))
+				print('  RH:B' + self.getGestureHistory(p.ID, 2, 1))
 				#print('  LH:B' + self.matchGestures[p.ID]['gesturesLH'])
 				#print('  RH:B' + self.matchGestures[p.ID]['gesturesRH'])
 		for m in self.monsterList:
@@ -1154,6 +1230,8 @@ class WarlocksMatchData:
 													handname = logEntry['handname'])
 			#TODO style with logEntry[strType]
 			print(strf)
+		else:
+			dprint(logEntry)
 
 	def printLogEntriesByTurn(self, turnNum):
 		
