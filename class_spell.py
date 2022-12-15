@@ -60,6 +60,7 @@ class Spell:
 		self.usedHand = 0
 		self.castTurn = 0
 		self.mirrored = 0
+		self.delayed = 0
 		self.resolve = 0
 
 	def printSpellDataTmp(self):
@@ -100,7 +101,7 @@ class SpellStack:
 
 		self.stack.sort(key = lambda spell: spell.ID)
 
-	def matchSpellPattern(self, participantID, matchData, spells):
+	def matchSpellPattern(self, matchData):
 		'''Check participant's gestures to form two lists (possibleSpellsLH 
 		and possibleSpellsRH) of matched spells, that could potentially be cast 
 		by participant this turn.
@@ -111,52 +112,53 @@ class SpellStack:
 		spells -- dictionary of spells from match spellBook 
 		'''
 		
-		# Cycle through all (reversed) patterns of all spells.
-		# Check these patterns against current player (reversed) pattern.
-		# If specific pattern is matches, add spell to the list of
-		# possible spells for the respective hand.
-		gesturesLH = matchData.getGestureHistory(participantID, 1)
-		gesturesRH = matchData.getGestureHistory(participantID, 2)
-		patternLHReversed = gesturesLH[::-1]
-		patternRHReversed = gesturesRH[::-1]
-		#patternLHReversed = matchGestures[participantID]['gesturesLH'][::-1]
-		#patternRHReversed = matchGestures[participantID]['gesturesRH'][::-1]
-		for spell in spells:
-			for pattern in spell.patterns:
-				# check spell pattern for LH as mainhand
-				MainhandMatch = re.search('^' + pattern['mainhandReversed'] 
-									+ '.*$', patternLHReversed)
-				OffhandMatch = re.search('^' + pattern['offhandReversed'] 
-									+ '.*$', patternRHReversed)
-				if MainhandMatch and OffhandMatch:
-					#spellTmp = spell
-					l = [pattern['notation']]
-					spellTmp = Spell(spell.ID, 
-					  	spell.name, 
-						l, 
-						spell.defaultTarget, 
-						spell.duration,
-						self.dictionary)
-					spellTmp.usedPattern = pattern
-					spellTmp.casterID = participantID
-					self.possibleSpellsLH.append(spellTmp)
-				# check spell pattern for RH as mainhand
-				MainhandMatch = re.search('^' + pattern['mainhandReversed'] 
-									+ '.*$', patternRHReversed)
-				OffhandMatch = re.search('^' + pattern['offhandReversed'] 
-									+ '.*$', patternLHReversed)
-				if MainhandMatch and OffhandMatch:
-					#spellTmp = spell
-					l = [pattern['notation']]
-					spellTmp = Spell(spell.ID, 
-					  	spell.name, 
-						l, 
-						spell.defaultTarget, 
-						spell.duration,
-						self.dictionary)
-					spellTmp.usedPattern = pattern
-					spellTmp.casterID = participantID
-					self.possibleSpellsRH.append(spellTmp)
+		for participantID in matchData.getListOfParticipantsIDs():
+			# Cycle through all (reversed) patterns of all spells.
+			# Check these patterns against current player (reversed) pattern.
+			# If specific pattern is matches, add spell to the list of
+			# possible spells for the respective hand.
+			gesturesLH = matchData.getGestureHistory(participantID, 1)
+			gesturesRH = matchData.getGestureHistory(participantID, 2)
+			patternLHReversed = gesturesLH[::-1]
+			patternRHReversed = gesturesRH[::-1]
+			#patternLHReversed = matchGestures[participantID]['gesturesLH'][::-1]
+			#patternRHReversed = matchGestures[participantID]['gesturesRH'][::-1]
+			for spell in self.spells:
+				for pattern in spell.patterns:
+					# check spell pattern for LH as mainhand
+					MainhandMatch = re.search('^' + pattern['mainhandReversed'] 
+										+ '.*$', patternLHReversed)
+					OffhandMatch = re.search('^' + pattern['offhandReversed'] 
+										+ '.*$', patternRHReversed)
+					if MainhandMatch and OffhandMatch:
+						#spellTmp = spell
+						l = [pattern['notation']]
+						spellTmp = Spell(spell.ID, 
+						  	spell.name, 
+							l, 
+							spell.defaultTarget, 
+							spell.duration,
+							self.dictionary)
+						spellTmp.usedPattern = pattern
+						spellTmp.casterID = participantID
+						self.possibleSpellsLH.append(spellTmp)
+					# check spell pattern for RH as mainhand
+					MainhandMatch = re.search('^' + pattern['mainhandReversed'] 
+										+ '.*$', patternRHReversed)
+					OffhandMatch = re.search('^' + pattern['offhandReversed'] 
+										+ '.*$', patternLHReversed)
+					if MainhandMatch and OffhandMatch:
+						#spellTmp = spell
+						l = [pattern['notation']]
+						spellTmp = Spell(spell.ID, 
+						  	spell.name, 
+							l, 
+							spell.defaultTarget, 
+							spell.duration,
+							self.dictionary)
+						spellTmp.usedPattern = pattern
+						spellTmp.casterID = participantID
+						self.possibleSpellsRH.append(spellTmp)
 
 	def searchSpellSetByID(self, hand, orderedSpellID, casterID):
 		'''Search previously formed spell lists by ID.

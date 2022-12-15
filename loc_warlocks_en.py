@@ -88,7 +88,6 @@ warlocksStringsEN = {
 
 'effectPermanency': '{name} attempts to make the spell permanent!',
 'effectDelaySpell': '{name} banks a spell for later.',
-'effectDelaySpell2': '{name} casts {pronoun} banked {spellname} at {targetname}.',
 
 'effectResistHeat': "{name} basks in the fiery heat.",
 'effectResistCold': "{name} enjoys the icy chill.",
@@ -154,6 +153,7 @@ warlocksStringsEN = {
 'castGeneralReflectMissesInvisibility': "{name} reflects {spellname} at {targetname} but misses due to invisibility.",
 'castGeneralMagicMirrorReflect': "The {spellname} spell is reflected from {targetname}'s Magic Mirror.",
 'castGeneralDoubleMagicMirror': "{name} casts {spellname} at {targetname}. The spell bounces between Magic Mirrors until it is gone.",
+'castGeneralDelayed': '{name} casts {pronoun} banked {spellname} at {targetname}.',
 
 'castDispelMagicResolved': "All magical effects are erased! All other spells fail!",
 'castCounterSpellNobody': "A Counter Spell drifts away aimlessly.",

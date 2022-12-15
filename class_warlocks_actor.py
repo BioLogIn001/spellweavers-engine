@@ -112,7 +112,7 @@ class WarlocksActor(Actor):
 
 		self.stateMindSpellsThisTurn = 0
 		self.paralyzedByIDNext = 0
-		self.charmedByID = 0
+		self.charmedByIDNext = 0
 
 	def removeMindSpellEffects(self):
 
@@ -131,7 +131,7 @@ class WarlocksActor(Actor):
 
 		self.stateMindSpellsThisTurn = 0
 		self.paralyzedByIDNext = 0
-		self.charmedByID = 0
+		self.charmedByIDNext = 0
 
 	def affectedByPermanentMindspell(self):
 
@@ -284,7 +284,7 @@ class WarlocksParticipant(WarlocksActor):
 		self.playerID = playerID
 		self.teamID = teamID
 
-		self.stateDelayedSpell = 0
+		self.stateDelayedSpell = None
 
 		self.stateStab = 0
 		self.stateCastClapOfLightning = 0
@@ -453,6 +453,7 @@ class WarlocksMatchData:
 			self.matchGestures.update({participantID: {}})
 		self.matchGestures[participantID].update({turnNum: g})
 
+	#TODO check code for addLogEntry(0 and consider implications for visibility
 	def addLogEntry(self, actorID, strType, strCode, name='', pronoun = '', 
 						targetname='', spellname='', attackname='', 
 						damage='', handname=''):
@@ -529,7 +530,17 @@ class WarlocksMatchData:
 	
 	def getGestureLast(self, participantID, hand):
 
-		g = self.getGesture(participantID, self.currentTurn, hand) 
+		g = ''
+		turnPrev = 0
+		for turnNum in self.matchGestures[participantID]:
+			if turnNum > turnPrev:
+				if hand == 1:
+					g = self.matchGestures[participantID][turnNum]['gLH']
+				elif hand == 2:
+					g = self.matchGestures[participantID][turnNum]['gRH']
+				turnPrev = turnNum
+
+		#g = self.getGesture(participantID, self.currentTurn, hand) 
 		return g
 
 	def getGesture(self, participantID, turnNum, hand):
@@ -787,10 +798,12 @@ class WarlocksMatchData:
 
 	def setDestroyBeforeAttackByID(self, ID):
 
-		for m in self.monsterList:
-			if m.isAlive and (m.ID == ID):
-				m.setDestroyBeforeAttack()
-				break
+		if ID in self.getListOfMonstersIDs():
+			m = self.getMonsterByID(ID)
+			m.setDestroyBeforeAttack()
+		elif ID in self.getListOfParticipantsHandsIDs():
+			m = self.getMonsterByTurnAndHand(self.currentTurn, ID)
+			m.setDestroyBeforeAttack()
 
 	def setDestroyEOTByID(self, ID):
 
@@ -871,7 +884,6 @@ class WarlocksMatchData:
 			if p.isAlive:
 				for s in p.statuses:
 
-					#TODO move log entries to separate functions
 					if s == 'Blindness' and p.statuses[s] == 1:
 						self.addLogEntry(p.ID, 8, 'effectBlindness2', name = p.name)
 					if s == 'Invisibility' and p.statuses[s] == 1:
@@ -885,7 +897,6 @@ class WarlocksMatchData:
 						p.statuses[s] = p.statusesNext[s]
 						p.statusesNext[s] = 0
 						
-						#TODO move log entries to separate functions
 						if s == 'Blindness' and p.statuses[s] == 3:
 							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
 						if s == 'Invisibility' and p.statuses[s] == 3:
@@ -1125,6 +1136,11 @@ class WarlocksMatchData:
 												name = p.name)
 
 	def attackPhase(self, phaseType):
+
+		# Skip attack phase entirely if turn is for tamistopped or hasted participants
+		# Note that a monster summoned during timestopped turn would not attack as well. This is also how it works in RB
+		if self.setCurrentTurnType in [2, 3]:
+			return
 
 		for m in self.monsterList:
 			if m.isAlive and (phaseType == 1 

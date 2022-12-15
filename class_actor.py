@@ -40,4 +40,8 @@ class Actor:
 				else:
 					strLength = str(self.statuses[key])
 				statusStr += ', ' + key + ': ' + strLength
+		#TODO to display stored spell status, we should check spellbook-specific arguments. consider
+		if self.type == 1 and self.stateDelayedSpell is not None:
+			statusStr += ', Stored: ' + self.stateDelayedSpell.name
+
 		return statusStr

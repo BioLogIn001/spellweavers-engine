@@ -19,6 +19,7 @@ class Order:
 		self.paralyzedHandID = -1
 		self.charmHandID = -1
 
+		self.delaySpell = 0,
 		self.castDelayedSpell = 0,
 		self.makeSpellPermanent = 0,
 		self.commitSuicide = 0,
@@ -104,15 +105,20 @@ class Orders:
 			else:
 				newOrder.orderTargetRH = int(data[o]['orderTargetRH'])
 
-			if ('orderCastDelayedSpell' not in data[o]) or (int(data[o]['orderCastDelayedSpell']) not in [1]):
+			if ('delaySpell' not in data[o]):
+				newOrder.delaySpell = 0
+			else:
+				newOrder.delaySpell = int(data[o]['delaySpell'])
+
+			if ('castDelayedSpell' not in data[o]) or (int(data[o]['castDelayedSpell']) not in [1]):
 				newOrder.castDelayedSpell = 0
 			else:
-				newOrder.castDelayedSpell = int(data[o]['orderCastDelayedSpell'])
+				newOrder.castDelayedSpell = int(data[o]['castDelayedSpell'])
 
-			if ('orderMakeSpellPermanent' not in data[o]) or (int(data[o]['orderMakeSpellPermanent']) not in [1,2]):
+			if ('makeSpellPermanent' not in data[o]):
 				newOrder.makeSpellPermanent = 0
 			else:
-				newOrder.makeSpellPermanent = int(data[o]['orderMakeSpellPermanent'])
+				newOrder.makeSpellPermanent = int(data[o]['makeSpellPermanent'])
 
 			if ('commitSuicide' not in data[o]) or (int(data[o]['commitSuicide']) not in [1]):
 				newOrder.commitSuicide = 0

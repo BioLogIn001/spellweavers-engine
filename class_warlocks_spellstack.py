@@ -68,8 +68,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def getListOfIDsOfPermanentableSpells(self):
 
-		# Haste, Protection, Blindness, Invisibility, Permanency, Delay Effect
-		return [10,12,26,27,28,29]
+		# Haste, Protection, Paralysis, Amnesia, Maladroitness, Fear, Charm Person, Blindness, Invisibility, Permanency, Delay Effect
+		return [10,12,15,16,17,18,20,26,27,28,29]
 
 	def getListOfIDsOfMindSpells(self):
 
@@ -258,17 +258,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					# If participant is affected by Charm Person, use gesture
 					# selected by charmer for selected hand
 					handname = ''
+					charmOrder = ()
 					orderOppo = matchOrders.searchOrders(matchData.matchID, 
 											matchData.currentTurn, p.charmedByID)
 					if p.ID in orderOppo.charmOrders:
-						order = orderOppo.charmOrders[p.ID]
+						charmOrder = orderOppo.charmOrders[p.ID]
 					#order = ordersTurn[p.charmedByID]['charmOrders'][p.ID]
-					if order[0] == p.LHID:
+					if charmOrder[0] == p.LHID:
 						p.charmedHandID = p.LHID
-						gestureLH = order[1]
-					elif order[0] == p.RHID:
+						gestureLH = charmOrder[1]
+					elif charmOrder[0] == p.RHID:
 						p.charmedHandID = p.RHID
-						gestureRH = order[1]
+						gestureRH = charmOrder[1]
 					else:
 						p.charmedHandID = p.RHID
 						gestureRH = '-'
@@ -346,6 +347,10 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def makePrecastTargetChecks(self, spell, matchData, checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
 
+		# TODO 
+		# 1. currently for delayed spell cast there is no option of blindness / invis / mirroed message
+		# 2. also the logic of this function in general seems convoluted. 
+		# Consider maybe reworking and creating a complex message mechanism for cast report?
 		caster = matchData.getActorByID(spell.casterID)
 
 		if spell.targetID in matchData.getListOfParticipantsHandsIDs():
@@ -394,10 +399,17 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			else:
 				spell.resolve = 1
 				if spell.mirrored == 0:
-					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
-									name = caster.name, 
-									spellname = spell.name, 
-									targetname = target.name)
+					if spell.delayed == 0:
+						matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+										name = caster.name, 
+										spellname = spell.name, 
+										targetname = target.name)
+					else:
+						matchData.addLogEntry(caster.ID, 6, 'castGeneralDelayed', 
+										name = caster.name, 
+										spellname = spell.name, 
+										pronoun = caster.pronounC,
+										targetname = target.name)
 
 		elif spell.targetID in matchData.getListOfParticipantsIDs():
 			target = matchData.getParticipantByID(spell.targetID)
@@ -434,10 +446,17 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			else:
 				spell.resolve = 1
 				if spell.mirrored == 0:
-					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
-									name = caster.name, 
-									spellname = spell.name, 
-									targetname = target.name)
+					if spell.delayed == 0:
+						matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
+										name = caster.name, 
+										spellname = spell.name, 
+										targetname = target.name)
+					else:
+						matchData.addLogEntry(caster.ID, 6, 'castGeneralDelayed', 
+										name = caster.name, 
+										spellname = spell.name, 
+										pronoun = caster.pronounC,
+										targetname = target.name)
 
 		else:
 			spell.targetID = 0
@@ -501,15 +520,16 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				# Check if it should be made permanent
 				if ((castSpellLH.ID in self.getListOfIDsOfPermanentableSpells()) 
 						and (caster.affectedByPermanency()) 
-						and ('makeLHSpellPermanent' in playerOrders)):
+						and (playerOrders.makeSpellPermanent == caster.LHID)):
 					castSpellLH.duration = 9999
 					caster.statuses['Permanency'] = 0
 					matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
 											name = caster.name)
 				# Check if it should be made delayed
 				if ((caster.affectedByDelayEffect()) 
-						and ('storeLHSpell' in playerOrders)):
+						and (playerOrders.delaySpell == caster.LHID)):
 					caster.stateDelayedSpell = castSpellLH
+					caster.stateDelayedSpell.delayed = 1
 					caster.statuses['DelayEffect'] = 0
 					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
@@ -528,14 +548,15 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				caster=matchData.getParticipantByID(castSpellRH.casterID)
 				if ((castSpellRH.ID in self.getListOfIDsOfPermanentableSpells()) 
 						and (caster.affectedByPermanency()) 
-						and ('makeRHSpellPermanent' in playerOrders)):
+						and (playerOrders.makeSpellPermanent == caster.RHID)):
 					castSpellRH.duration = 9999
 					caster.statuses['Permanency'] = 0
 					matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
 											name = caster.name)
 				if ((caster.affectedByDelayEffect()) 
-						and ('storeRHSpell' in playerOrders)):
+						and (playerOrders.delaySpell == caster.RHID)):
 					caster.stateDelayedSpell = castSpellRH
+					caster.stateDelayedSpell.delayed = 1
 					caster.statuses['DelayEffect'] = 0
 					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
@@ -552,7 +573,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 											matchData)
 					if ((castSpellBH.ID in self.getListOfIDsOfPermanentableSpells()) 
 							and (caster.affectedByPermanency()) 
-							and ('makeLHSpellPermanent' in playerOrders)):
+							and (playerOrders.makeSpellPermanent == caster.LHID)):
 						castSpellBH.duration = 9999
 						caster.statuses['Permanency'] = 0
 						matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
@@ -564,7 +585,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 											matchData)
 					if ((castSpellBH.ID in self.getListOfIDsOfPermanentableSpells()) 
 							and (caster.affectedByPermanency()) 
-							and ('makeRHSpellPermanent' in playerOrders)):
+							and (playerOrders.makeSpellPermanent == caster.RHID)):
 						castSpellBH.duration = 9999
 						caster.statuses['Permanency'] = 0
 						matchData.addLogEntry(caster.ID, 7, 'effectPermanency', 
@@ -572,16 +593,18 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				castSpellBH.casterID = playerOrders.participantID
 				castSpellBH.castTurn = matchData.currentTurn
 				if ((caster.affectedByDelayEffect()) 
-							and (castSpellBH.usedHand==1) 
-							and ('storeLHSpell' in playerOrders)):
+							and (castSpellBH.usedHand == 1) 
+							and (playerOrders.delaySpell == caster.LHID)):
 					caster.stateDelayedSpell = castSpellBH
+					caster.stateDelayedSpell.delayed = 1
 					caster.statuses['DelayEffect'] = 0
 					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
 				elif ((caster.affectedByDelayEffect()) 
-							and (castSpellBH.usedHand==2) 
-							and ('storeRHSpell' in playerOrders)):
+							and (castSpellBH.usedHand == 2) 
+							and (playerOrders.delaySpell == caster.RHID)):
 					caster.stateDelayedSpell = castSpellBH
+					caster.stateDelayedSpell.delayed = 1
 					caster.statuses['DelayEffect'] = 0
 					matchData.addLogEntry(caster.ID, 7, 'effectDelaySpell', 
 											name = caster.name)
@@ -589,7 +612,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 					self.addSpellToStack(castSpellBH)
 
 	def checkDelayedSpellCast(self, matchOrders, matchData):
-		''' Put delayed spell in queue if participant had a banked spell 
+		''' Put delayed spell in queue if participant had a delayed spell 
 		and gave respective orders. 
 
 		Arguments:
@@ -605,18 +628,13 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			if playerOrders.castDelayedSpell == 1:
 				caster = matchData.getParticipantByID(participantID)
 				if caster.stateDelayedSpell is not None:
-					target = self.getActorByID(spell.targetID)
+					target = matchData.getActorByID(caster.stateDelayedSpell.targetID)
 					if target is not None:
 						targetname = target.name
 					else:
 						targetname = 'nobody'
 						spell.targetID = 0
 					self.addSpellToStack(caster.stateDelayedSpell)
-					self.addLogEntry(caster.ID, 6, 'effectDelaySpell2', 
-										name = caster.name, 
-										spellname = caster.stateDelayedSpell.name, 
-										gender = p.pronounC,
-										targetname = targetname)
 					caster.stateDelayedSpell = None
 
 	def checkMindSpellsClash(self, matchData):
@@ -677,7 +695,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			for s in self.stack:
 				if s.resolve == 1 and s.ID in self.getListOfIDsOfStormSpells():
 					s.resolve = 0
-			#TODO this event has no actor ID
 			matchData.addLogEntry(0, 10, 'effectFireStormIceStormCancel')
 	
 		if fireElementalExists:
@@ -686,7 +703,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				for e in fireElementalIDs:
 					matchData.setDestroyNowByID(e)
 				elemname = matchData.matchMonsterNames[6][0]
-				#TODO this event has no actor ID
 				matchData.addLogEntry(0, 10, 'effectElementalAbsorbedByStorm', 
 										name = elemname)
 			elif iceStormsThisTurn:
@@ -696,7 +712,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 						s.resolve = 0
 				for e in fireElementalIDs:
 					matchData.setDestroyNowByID(e)
-				#TODO this event has no actor ID		
 				matchData.addLogEntry(0, 10, 'effectIceStormFireElementalCancel')
 
 		if iceElementalExists:
@@ -705,7 +720,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				for e in iceElementalIDs:
 					matchData.setDestroyNowByID(e)
 				elemname = matchData.matchMonsterNames[6][0]
-				#TODO this event has no actor ID		
 				matchData.addLogEntry(0, 10, 'effectElementalAbsorbedByStorm', 
 										name = elemname)
 			elif fireStormsThisTurn:
@@ -715,7 +729,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 						s.resolve = 0
 				for e in iceElementalIDs:
 					matchData.setDestroyNowByID(e)
-				#TODO this event has no actor ID		
 				matchData.addLogEntry(0, 10, 'effectFireStormIceElementalCancel')
 
 	def castSpellDispelMagic(self, spell, matchData):
@@ -1098,7 +1111,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		else:
 			if target.type == 1: # participant
 				target.statusesNext['Paralysis'] = spell.duration
-				#TODO
 				target.paralyzedByIDNext = spell.casterID
 			else: 
 				target.statuses['Paralysis'] = spell.duration
@@ -1222,8 +1234,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			else:
 				target.statusesNext['CharmPerson'] = spell.duration
 				target.charmedByIDNext = caster.ID
-				#TODO
-				#target.charmedByID = spell.casterID
 				matchData.addLogEntry(spell.casterID, 8, 'castCharmPersonResolved', 
 								targetname = target.name, name = caster.name)
 
@@ -1241,14 +1251,12 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 							targetname = target.name)
 		else:
 			if target.type == 2:
-				monsterList.setDestroyEOT(spell.targetID)
+				matchData.setDestroyEOTByID(spell.targetID)
 				target.statuses[sicknessType] = 1
-				#TODO move log to EOT effects?
 				matchData.addLogEntry(spell.casterID, 9, 'effectSickness1', 
 								name = target.name)
 			else:
 				target.statusesNext[sicknessType] = spell.duration
-				#TODO move log to EOT effects?
 				matchData.addLogEntry(spell.casterID, 9, 'castSicknessResolved', 
 								targetname = target.name)
 
@@ -1285,6 +1293,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 								targetname = target.name)
 		else:
 			target.increaseHP(healAmount)
+			if healAmount == 2:
+				target.statuses['Disease'] = 0
 			matchData.addLogEntry(spell.casterID, 7, 'castCureWoundsResolved', 
 								targetname = target.name)
 
@@ -1423,7 +1433,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				matchData.addLogEntry(spell.casterID, 8, 'castRemoveEnchantmentResolved', 
 								targetname = target.name)
 			elif target.type == 2: #monster
-				monsterList.setDestroyEOT(spell.targetID)
+				matchData.setDestroyEOTByID(spell.targetID)
 				matchData.addLogEntry(spell.casterID, 11, 'castRemoveEnchantmentResolvedMonster', 
 								targetname = target.name)
 

@@ -10,37 +10,35 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 
 	# Phase 1 - cast spells
 
-	# Step 1.0 - print effects for the turn
-
 	# Step 1.1 - determine gestures for the turn
 	matchSpellBook.determineGestures(matchOrders, matchData)
 
+	# Step 1.2 - print effects and gestures for the turn
 	matchSpellBook.logEffectsSOT(matchOrders, matchData)
 	matchSpellBook.logGestureMessages(matchData)
 
-	# Step 1.2 - for each participant make a list of spells that match gestures
-	for participantID in matchData.getListOfParticipantsIDs():
-		matchSpellBook.matchSpellPattern(participantID, matchData, matchSpellBook.spells)
+	# Step 1.3 - make a list of spells that match gestures for all participants
+	matchSpellBook.matchSpellPattern(matchData)
 	
-	# Step 1.3 - for each participant select spells to cast (and their targets)
+	# Step 1.4 - select spells to cast (and their targets) for all participants
 	matchSpellBook.selectSpellsForStack(matchOrders, matchData)
 
-	# Step 1.4 - for each participant cast delayed spells, if any and if ordered
+	# Step 1.5 - cast delayed spells, if any and if ordered, for all participants
 	matchSpellBook.checkDelayedSpellCast(matchOrders, matchData)
 
-	# Step 1.5 - sort queue by priority 
+	# Step 1.6 - sort spell queue by priority 
 	matchSpellBook.sortByID()
 
-	# Step 1.6 - cast spells in queue
+	# Step 1.7 - cast spells in queue
 	matchSpellBook.castSpells(matchData)
 
-	# Step 1.7 - pre-resolution checks (elem)
+	# Step 1.8 - pre-resolution checks (elem)
 	matchSpellBook.checkElementalSpellsClash(matchData)
 
-	# Step 1.8 - resolve spells
+	# Step 1.9 - resolve spells
 	matchSpellBook.resolveSpells(matchData)
 
-	# Step 1.9 - post-resolution checks (mindspells)
+	# Step 1.10 - post-resolution checks (mindspells)
 	matchSpellBook.checkMindSpellsClash(matchData)
 
 	# Phase 2 - Combat
@@ -51,21 +49,17 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Step 2.2 - determine attack targets
 	matchData.giveAttackOrders(matchOrders)
 
-	#TODO if a monster is summoned during timestopped turn, would it attack on this timestopped turn? check RB
-	if matchData.setCurrentTurnType == 1:
-		# Step 2.3 - regular monster attacks
-		matchData.attackPhase(1)
+	# Step 2.3 - regular monster attacks
+	matchData.attackPhase(1)
 
 	# Step 2.4 - stabs
 	matchData.checkStabs(matchOrders)
 
-	if matchData.setCurrentTurnType == 1:
-		# Step 2.5 - hasted monster attacks
-		matchData.attackPhase(2)
+	# Step 2.5 - hasted monster attacks
+	matchData.attackPhase(2)
 
-	if matchData.setCurrentTurnType == 1:
-		# Step 2.6 - timestopped monster attacks
-		matchData.attackPhase(3)
+	# Step 2.6 - timestopped monster attacks
+	matchData.attackPhase(3)
 
 	# Phase 3 - Clean-up
 
@@ -75,6 +69,9 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Step 3.2 - check spell effects that occur EOT 
 	matchData.checkSicknessStatuses()
 	matchData.checkAntiSpellStatuses()
+
+	# TODO we need to check for 'commitSuicide' order from players that affectedByPermanentMindspell(). 
+	# if the order was valid, they die EOT with log message 'resultActorSuicides'
 
 	# Step 3.3 - remove players killed in combat or by spells	
 	matchData.removeDeadParticipants()
@@ -163,6 +160,6 @@ if __name__ == '__main__':
 	{'playerID': 445, 'playerName': 'TestFoe', 'gender': 0, 'teamID': 2},
 	]
 	#matchJsonFname = 'match_orders.json'
-	matchJsonFname = 'test_timestop.json'
+	matchJsonFname = 'test_delayeffect.json'
 
 	matchData = parseJsonGame(matchID, matchPlayersInit, matchJsonFname)

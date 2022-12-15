@@ -9,7 +9,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b1": {
@@ -22,7 +28,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a2": {
@@ -35,7 +47,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b2": {
@@ -48,7 +66,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a3": {
@@ -61,7 +85,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b3": {
@@ -74,7 +104,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a4": {
@@ -87,7 +123,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b4": {
@@ -100,7 +142,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a5": {
@@ -113,7 +161,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b5": {
@@ -126,7 +180,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a6": {
@@ -139,7 +199,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b6": {
@@ -152,7 +218,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a7": {
@@ -165,7 +237,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b7": {
@@ -178,7 +256,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a8": {
@@ -191,7 +275,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b8": {
@@ -204,7 +294,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a9": {
@@ -217,7 +313,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b9": {
@@ -230,7 +332,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "a10": {
@@ -243,7 +351,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 },
 
 "b10": {
@@ -256,7 +370,13 @@
 	"orderSpellRH": -1,
 	"orderTargetLH": -1,
 	"orderTargetRH": -1,
-	"attackOrders": {}
+    "delaySpell": -1,    
+    "castDelayedSpell": -1,
+    "makeSpellPermanent": -1,
+    "commitSuicide": -1,
+	"paralyzeOrders": {},
+	"charmOrders": {},
+    "attackOrders": {}
 }
 
 }
