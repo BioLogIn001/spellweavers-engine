@@ -477,6 +477,115 @@ def test_spell_09_iceelemental_J_merge(silentRun = 1):
 	assert(m2.isAlive == 1)
 	assert(m2.monsterType == 6)
 
+# Time Stop
+
+def test_spell_11_timestop_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 15)
+	assert(p2.HP == 14)
+	assert(p2.affectedByPShield() > 0)
+
+def test_spell_11_timestop_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 15)
+	assert(p2.HP == 14)
+	assert(p2.affectedByPShield() > 0)
+
+def test_spell_11_timestop_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	assert(p1.statuses['ResistHeat'] == 9999)
+	assert(p2.statuses['ResistHeat'] == 9999)
+
+def test_spell_11_timestop_J_pattern(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_11_timestop_J_pattern.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 15)
+	assert(p2.HP == 14)
+	assert(p2.affectedByPShield() > 0)
+
 # Protection
 
 def test_spell_12_protection_A_deftarget(silentRun = 1):
@@ -488,8 +597,8 @@ def test_spell_12_protection_A_deftarget(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 15)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 2)
-	assert(p2.statuses['PShield'] == 0)
+	assert(p1.affectedByPShield() == 2)
+	assert(p2.affectedByPShield() == 0)
 
 def test_spell_12_protection_B_nobody(silentRun = 1):
 
@@ -500,8 +609,8 @@ def test_spell_12_protection_B_nobody(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 14)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 0)
-	assert(p2.statuses['PShield'] == 0)
+	assert(p1.affectedByPShield() == 0)
+	assert(p2.affectedByPShield() == 0)
 	
 def test_spell_12_protection_C_self(silentRun = 1):
 
@@ -512,8 +621,8 @@ def test_spell_12_protection_C_self(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 15)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 2)
-	assert(p2.statuses['PShield'] == 0)
+	assert(p1.affectedByPShield() == 2)
+	assert(p2.affectedByPShield() == 0)
 
 def test_spell_12_protection_D_oppo(silentRun = 1):
 
@@ -524,8 +633,8 @@ def test_spell_12_protection_D_oppo(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 14)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 0)
-	assert(p2.statuses['PShield'] == 2)
+	assert(p1.affectedByPShield() == 0)
+	assert(p2.affectedByPShield() == 2)
 
 def test_spell_12_protection_E_hand(silentRun = 1):
 
@@ -536,8 +645,8 @@ def test_spell_12_protection_E_hand(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 14)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 0)
-	assert(p2.statuses['PShield'] == 0)
+	assert(p1.affectedByPShield() == 0)
+	assert(p2.affectedByPShield() == 0)
 	
 def test_spell_12_protection_F_newsummon(silentRun = 1):
 
@@ -548,9 +657,9 @@ def test_spell_12_protection_F_newsummon(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 14)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 0)
-	assert(p2.statuses['PShield'] == 0)
-	assert(m1.statuses['PShield'] == 2)
+	assert(p1.affectedByPShield() == 0)
+	assert(p2.affectedByPShield() == 0)
+	assert(m1.affectedByPShield() == 2)
 
 def test_spell_12_protection_G_monster(silentRun = 1):
 
@@ -561,9 +670,9 @@ def test_spell_12_protection_G_monster(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 14)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 0)
-	assert(p2.statuses['PShield'] == 0)
-	assert(m1.statuses['PShield'] == 2)
+	assert(p1.affectedByPShield() == 0)
+	assert(p2.affectedByPShield() == 0)
+	assert(m1.affectedByPShield() == 2)
 
 def test_spell_12_protection_H_countered(silentRun = 1):
 
@@ -574,8 +683,8 @@ def test_spell_12_protection_H_countered(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 15)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 0)
-	assert(p2.statuses['PShield'] == 0)
+	assert(p1.affectedByPShield() == 0)
+	assert(p2.affectedByPShield() == 0)
 
 def test_spell_12_protection_I_mirrored(silentRun = 1):
 
@@ -586,8 +695,8 @@ def test_spell_12_protection_I_mirrored(silentRun = 1):
 	m1 = matchData.getMonsterByID(101, 0)
 	assert(p1.HP == 15)
 	assert(p2.HP == 15)
-	assert(p1.statuses['PShield'] == 2)
-	assert(p2.statuses['PShield'] == 0)
+	assert(p1.affectedByPShield() == 2)
+	assert(p2.affectedByPShield() == 0)
 
 # Resist Heat
 
@@ -2043,6 +2152,363 @@ def test_spell_25_antispell_I_mirrored(silentRun = 1):
 	assert(p2gLH == 'W')
 	assert(p2gRH == 'W')
 
+# Blindness
+
+def test_spell_26_blindness_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_26_blindness_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_26_blindness_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_26_blindness_J_pattern(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_26_blindness_J_pattern.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+# Invisibility
+
+def test_spell_27_invisibility_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_27_invisibility_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 12)
+	assert(p2.HP == 15)
+
+def test_spell_27_invisibility_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_27_invisibility_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 12)
+	assert(p2.HP == 15)
+
+def test_spell_27_invisibility_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 12)
+	assert(p2.HP == 15)
+
+def test_spell_27_invisibility_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_27_invisibility_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 12)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_27_invisibility_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 13)
+	assert(p2.HP == 15)
+
+def test_spell_27_invisibility_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_27_invisibility_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 13)
+
+# Permanency
+
+def test_spell_28_permanency_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 9999)
+	assert(p2.affectedByPShield() == 0)
+
+def test_spell_28_permanency_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 1)
+	assert(p2.affectedByPShield() == 0)
+
+def test_spell_28_permanency_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 9999)
+	assert(p2.affectedByPShield() == 0)
+
+def test_spell_28_permanency_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 1)
+	assert(p2.affectedByPShield() == 9999)
+
+def test_spell_28_permanency_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 1)
+	assert(p2.affectedByPShield() == 0)
+
+def test_spell_28_permanency_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 1)
+	assert(p2.affectedByPShield() == 0)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.affectedByPShield() == 0)
+
+def test_spell_28_permanency_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 1)
+	assert(p2.affectedByPShield() == 0)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.affectedByPShield() == 0)
+
+def test_spell_28_permanency_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 1)
+	assert(p2.affectedByPShield() == 0)
+
+def test_spell_28_permanency_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_28_permanency_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.affectedByPShield() == 9999)
+	assert(p2.affectedByPShield() == 0)
+
+# Delay Effect
+
+def test_spell_29_delayeffect_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 13)
+
+def test_spell_29_delayeffect_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_29_delayeffect_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 13)
+
+def test_spell_29_delayeffect_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_29_delayeffect_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_29_delayeffect_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	#m1 = matchData.getMonsterByID(101, 0)
+	#assert(m1.affectedByPShield() == 0)
+
+def test_spell_29_delayeffect_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	#m1 = matchData.getMonsterByID(101, 0)
+	#assert(m1.affectedByPShield() == 0)
+
+def test_spell_29_delayeffect_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_spell_29_delayeffect_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_29_delayeffect_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 13)
+
 # Remove Enchantment
 
 def test_spell_30_removeenchantment_A_deftarget(silentRun = 1):
@@ -2862,6 +3328,408 @@ def test_spell_38_fingerofdeath_I_mirrored(silentRun = 1):
 	assert(p1.isAlive == 0)
 	assert(p2.isAlive == 1)
 
+# Fire Storm
+
+def test_spell_39_firestorm_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_J_resistheat(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_J_resistheat.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_K_fireelem(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_K_fireelem.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_39_firestorm_L_iceelem(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_L_iceelem.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 1)
+
+def test_spell_39_firestorm_M_icestorm(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_39_firestorm_M_icestorm.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 1)
+
+# Ice Storm
+
+def test_spell_40_icestorm_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_J_resistcold(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_J_resistcold.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_K_iceelem(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_K_iceelem.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 10)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+
+def test_spell_40_icestorm_L_fireelem(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_40_icestorm_L_fireelem.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 1)
+
+# Stab
+
+def test_action_01_stab_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 14)
+
+def test_action_01_stab_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_action_01_stab_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 14)
+	assert(p2.HP == 15)
+
+def test_action_01_stab_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 14)
+
+def test_action_01_stab_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_action_01_stab_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+	assert(m1.HP == 0)
+
+def test_action_01_stab_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+	m1 = matchData.getMonsterByID(101, 0)
+	assert(m1.isAlive == 0)
+	assert(m1.HP == 0)
+
+def test_action_01_stab_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+def test_action_01_stab_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 14)
+
+def test_action_01_stab_J_shielded(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_01_stab_J_shielded.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+# Surrender
+
+def test_action_02_surrender(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_02_surrender.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.isAlive == 0)
+	assert(p2.isAlive == 1)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
+
+# Suicide
+
+def test_action_03_suicide(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_action_03_suicide.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.isAlive == 1)
+	assert(p2.isAlive == 0)
+
+
 
 matchID = 123456
 matchPlayersInit = [
@@ -2919,6 +3787,18 @@ test_spell_08_fireelemental_I_mirrored()
 test_spell_08_fireelemental_J_merge()
 test_spell_09_iceelemental_A_deftarget()
 test_spell_09_iceelemental_J_merge()
+
+# Time Stop
+test_spell_11_timestop_A_deftarget()
+test_spell_11_timestop_B_nobody()
+test_spell_11_timestop_C_self()
+test_spell_11_timestop_D_oppo()
+test_spell_11_timestop_E_hand()
+test_spell_11_timestop_F_newsummon()
+test_spell_11_timestop_G_monster()
+test_spell_11_timestop_H_countered()
+test_spell_11_timestop_I_mirrored()
+test_spell_11_timestop_J_pattern()
 
 # Protection
 test_spell_12_protection_A_deftarget()
@@ -3079,18 +3959,64 @@ test_spell_25_antispell_G_monster()
 test_spell_25_antispell_H_countered()
 test_spell_25_antispell_I_mirrored()
 
+# Blindness
+test_spell_26_blindness_A_deftarget()
+test_spell_26_blindness_B_nobody()
+test_spell_26_blindness_C_self()
+test_spell_26_blindness_D_oppo()
+test_spell_26_blindness_E_hand()
+test_spell_26_blindness_F_newsummon()
+test_spell_26_blindness_G_monster()
+test_spell_26_blindness_H_countered()
+test_spell_26_blindness_I_mirrored()
+test_spell_26_blindness_J_pattern()
+
+# Invisibility
+test_spell_27_invisibility_A_deftarget()
+test_spell_27_invisibility_B_nobody()
+test_spell_27_invisibility_C_self()
+test_spell_27_invisibility_D_oppo()
+test_spell_27_invisibility_E_hand()
+test_spell_27_invisibility_F_newsummon()
+test_spell_27_invisibility_G_monster()
+test_spell_27_invisibility_H_countered()
+test_spell_27_invisibility_I_mirrored()
+
+# Permanency
+
+test_spell_28_permanency_A_deftarget()
+test_spell_28_permanency_B_nobody()
+test_spell_28_permanency_C_self()
+test_spell_28_permanency_D_oppo()
+test_spell_28_permanency_E_hand()
+test_spell_28_permanency_F_newsummon()
+test_spell_28_permanency_G_monster()
+test_spell_28_permanency_H_countered()
+test_spell_28_permanency_I_mirrored()
+
+# Delay Effect
+
+test_spell_29_delayeffect_A_deftarget()
+test_spell_29_delayeffect_B_nobody()
+test_spell_29_delayeffect_C_self()
+test_spell_29_delayeffect_D_oppo()
+test_spell_29_delayeffect_E_hand()
+test_spell_29_delayeffect_F_newsummon()
+test_spell_29_delayeffect_G_monster()
+test_spell_29_delayeffect_H_countered()
+test_spell_29_delayeffect_I_mirrored()
+
 # Remove Enchantment
 test_spell_30_removeenchantment_A_deftarget()
 test_spell_30_removeenchantment_B_nobody()
 test_spell_30_removeenchantment_C_self()
 test_spell_30_removeenchantment_D_oppo()
 test_spell_30_removeenchantment_E_hand()
-test_spell_30_removeenchantment_F_newsummon(0)
+test_spell_30_removeenchantment_F_newsummon()
 test_spell_30_removeenchantment_G_monster()
 test_spell_30_removeenchantment_H_countered()
 test_spell_30_removeenchantment_I_mirrored()
 
-'''
 # Shield
 test_spell_31_shield_A_deftarget()
 test_spell_31_shield_B_nobody()
@@ -3180,4 +4106,52 @@ test_spell_38_fingerofdeath_F_newsummon()
 test_spell_38_fingerofdeath_G_monster()
 test_spell_38_fingerofdeath_H_countered()
 test_spell_38_fingerofdeath_I_mirrored()
-'''
+
+# Fire Storm
+test_spell_39_firestorm_A_deftarget()
+test_spell_39_firestorm_B_nobody()
+test_spell_39_firestorm_C_self()
+test_spell_39_firestorm_D_oppo()
+test_spell_39_firestorm_E_hand()
+test_spell_39_firestorm_F_newsummon()
+test_spell_39_firestorm_G_monster()
+test_spell_39_firestorm_H_countered()
+test_spell_39_firestorm_I_mirrored()
+test_spell_39_firestorm_J_resistheat()
+test_spell_39_firestorm_K_fireelem()
+test_spell_39_firestorm_L_iceelem()
+test_spell_39_firestorm_M_icestorm()
+
+# Ice Storm
+test_spell_40_icestorm_A_deftarget()
+test_spell_40_icestorm_B_nobody()
+test_spell_40_icestorm_C_self()
+test_spell_40_icestorm_D_oppo()
+test_spell_40_icestorm_E_hand()
+test_spell_40_icestorm_F_newsummon()
+test_spell_40_icestorm_G_monster()
+test_spell_40_icestorm_H_countered()
+test_spell_40_icestorm_I_mirrored()
+test_spell_40_icestorm_J_resistcold()
+test_spell_40_icestorm_K_iceelem()
+test_spell_40_icestorm_L_fireelem()
+
+# Stab
+test_action_01_stab_A_deftarget()
+test_action_01_stab_B_nobody()
+test_action_01_stab_C_self()
+test_action_01_stab_D_oppo()
+test_action_01_stab_E_hand()
+test_action_01_stab_F_newsummon()
+test_action_01_stab_G_monster()
+test_action_01_stab_H_countered()
+test_action_01_stab_I_mirrored()
+test_action_01_stab_J_shielded()
+
+# Surrender
+
+test_action_02_surrender()
+
+# Suicide
+
+test_action_03_suicide()

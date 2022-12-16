@@ -95,6 +95,7 @@ warlocksStringsEN = {
 'effectShieldFromElemental': "{attackname}'s shield keeps the {name} at bay.",
 'effectShieldFromMonster': "{name} attacks {attackname}, but is deflected by a shield.",
 
+'effectStormProtectedByMShield': '{name} is protected by a magical shield.',
 'effectFireStormIceStormCancel': 'Fire and Ice storms cancel each other out, leaving just a gentle breeze.',
 'effectFireStormIceElementalCancel': 'Ice Elemental melts, calming and cooling the Fire Storm.',
 'effectIceStormFireElementalCancel': 'The Fire Elemental melts the oncoming Ice Storm, and is destroyed by the ensuing water.',

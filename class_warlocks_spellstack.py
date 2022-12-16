@@ -13,7 +13,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		self.spellDictParaFC = {'C': 'C', 'D': 'D', 'F': 'C', 'P': 'P', 'S': 'D', 'W': 'P', 'T': 'T'}
 		self.spellDictFear = {'C': 'W', 'D': 'W', 'F': 'W', 'P': 'P', 'S': 'W', 'W': 'W', 'T': 'T'}
 		self.validGestures = ['C','D','F','P','S','W','>','-']
-		self.validSpellIDs = range(1, 40)
+		self.validSpellIDs = range(1, 41)
 		
 		#gestures = 'CDFPSW>-'
 		#maxSpellLength = 8
@@ -124,14 +124,16 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def logEffectsSOT(self, matchOrders, matchData):
 
-		if matchData.currentTurnType == 3:
+		#if matchData.currentTurnType == 3:
+		if matchData.isCurrentTurnTimestopped():
 			matchData.addLogEntry(0, 7, 'effectTimeStop')
 
-		if matchData.currentTurnType == 2:
+		#if matchData.currentTurnType == 2:
+		if matchData.isCurrentTurnHasted():
 			matchData.addLogEntry(0, 7, 'effectHaste')
 
-		
-		if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+		#if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+		if not matchData.isCurrentTurnTimestopped():
 			for pID in matchData.getListOfParticipantsIDs():
 				p = matchData.getParticipantByID(pID)
 				
@@ -212,7 +214,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 									matchData.currentTurn, participantID)
 			gestureLH = order.gestureLH
 			gestureRH = order.gestureRH
-			if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+			#if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+			if not matchData.isCurrentTurnTimestopped():
 				if p.affectedByParalysis():
 					# If participant is affected by Para, alter gestures in 
 					# paralysed hand using spellbook rules
@@ -346,6 +349,11 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		return targetID
 
 	def makePrecastTargetChecks(self, spell, matchData, checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
+
+		if matchData.isCurrentTurnTimestopped():
+			checkBlindness = 0
+			checkInvisibility = 0
+			checkMMirror = 0
 
 		# TODO 
 		# 1. currently for delayed spell cast there is no option of blindness / invis / mirroed message
@@ -774,8 +782,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		else:
 			matchData.addLogEntry(spell.casterID, 7, 'castCounterSpellResolved', 
 									targetname = target.name)
-			if target.statuses['PShield'] == 0:
-				target.statuses['PShield'] = 1
+			target.statuses['PShield'] = 1
 			target.statuses['MShield'] = 1
 
 	def resolveSpellCounterSpell(self, spell, matchData):
@@ -1016,6 +1023,14 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellTimeStop(self, spell, matchData):
 
+		# TODO consider how timestop should work with permamindspell if a new mindspell is cast during timestop
+		# RB implementation is different - it allows timestopped shields (to do so we must dictinquish between shield and protection effects)
+		# Also it allows to cancel a mindspell resolved before timestopped turn with a mindspell cast on the timestopped turn, which is tricky
+		# Quote from RB rules:
+		## It's possible, therefore, to negate an enchantment by casting another on yourself during a time-stopped turn. 
+		## Essentially, no persistent effects are relevant in a time-stopped turn. 
+		## Also, a counter-spell or shield cast during a time-stopped turn will not last into the next turn.
+		# ! Shield is easy to implement - separate statuses but make method that checks both by default, and only shield when asked
 		target = matchData.getActorByID(spell.targetID)
 
 		if target is None:
@@ -1023,7 +1038,10 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		elif target.affectedByMShield():
 			matchData.addLogEntry(spell.casterID, 10, 'castTimeStopCountered', targetname = target.name)
 		else:
-			target.statusesNext['TimeStop'] = 1
+			if target.type == 1:
+				target.statusesNext['TimeStop'] = 1
+			else:
+				target.statuses['TimeStop'] = 1	
 			matchData.addLogEntry(spell.casterID, 7, 'castTimeStopResolved', 
 								targetname = target.name)
 
@@ -1041,8 +1059,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 10, 'castProtectionCountered', 
 							targetname = target.name)
 		else:
-			if target.statuses['PShield'] < 9999:
-				target.statuses['PShield'] = spell.duration
+			if target.statuses['Protection'] < 9999:
+				target.statuses['Protection'] = spell.duration
 				matchData.addLogEntry(spell.casterID, 7, 'castProtectionResolved', 
 								targetname = target.name)
 
@@ -1348,6 +1366,9 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 10, 'castBlindnessCountered', 
 							targetname = target.name)
 		else:
+			# TODO consider if perm blindness is cast and then regular blindness is cast on the same turn
+			# check statusesNext['Blindness'] < 9999 also?
+			# same for invis perm and delay below
 			if target.type == 1 and target.statuses['Blindness'] < 9999: #participant
 				target.statusesNext['Blindness'] = spell.duration
 				matchData.addLogEntry(spell.casterID, 8, 'castBlindnessResolved', 
@@ -1459,22 +1480,20 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellMagicMissile(self, spell, matchData):
 
+		# ignore protection during timestopped turns, but still check shields
+		checkPShield = 1
+		checkProtection = not matchData.isCurrentTurnTimestopped()
+
 		target = matchData.getActorByID(spell.targetID)
 		if target is None:
 			matchData.addLogEntry(spell.casterID, 5, 'castMagicMissileNobody')
-		#elif target.affectedByPShield():
-		#	matchData.addLogEntry(spell.casterID, 10, 'castMagicMissileCountered', 
-		#					targetname = target.name)
-		else:
-			if target.affectedByPShield():
+		elif target.affectedByPShield(checkPShield, checkProtection):
 				matchData.addLogEntry(spell.casterID, 9, 'castMagicMissileCountered', 
 								targetname = target.name)
-			else:
-				target.decreaseHP(1)
-				matchData.addLogEntry(spell.casterID, 9, 'castMagicMissileResolved', 
+		else:
+			target.decreaseHP(1)
+			matchData.addLogEntry(spell.casterID, 9, 'castMagicMissileResolved', 
 								targetname = target.name)
-
-	#def castSpellCauseWounds(self, spell, matchData):
 
 	def resolveSpellCauseWounds(self, spell, matchData, damageAmount):
 
@@ -1523,13 +1542,13 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			if target.type == 2 and target.monsterType == 6:
 				matchData.setDestroyBeforeAttackByID(spell.targetID)
 				matchData.addLogEntry(spell.casterID, 11, 'castFireballIceElemental')
-			elif target.statuses['ResistHeat'] == 0:
+			elif (not matchData.isCurrentTurnTimestopped()) and target.affectedByResistHeat():
+				matchData.addLogEntry(spell.casterID, 7, 'castFireballResistHeat', 
+								targetname = target.name, pronoun = target.pronounA.capitalize())
+			else:
 				target.decreaseHP(5)
 				matchData.addLogEntry(spell.casterID, 9, 'castFireballResolved', 
 								targetname = target.name, pronoun = target.pronounB)
-			else:
-				matchData.addLogEntry(spell.casterID, 7, 'castFireballResistHeat', 
-								targetname = target.name, pronoun = target.pronounA.capitalize())
 
 	#def castSpellLightningThingie(self, spell, matchData):
 
@@ -1600,22 +1619,20 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellFireStorm(self, spell, matchData):
 
-		#caster=matchData.getParticipantByID(spell.casterID)
-		#if spell.targetID > 0:
 		target = matchData.getActorByID(spell.targetID)
 		if target is not None:
 			targetname = target.name
 		else:
 			targetname = matchData.getTextStingsByCode('nameNobody')
 
-		#matchData.addLogEntry(spell.casterID, 9, 'castGeneral', 
-		#						name = caster.name, spellname = spell.name, 
-		#						targetname = targetname)
 		matchData.addLogEntry(spell.casterID, 9, 'castFireStormResolved')
 		for p in matchData.participantList:
 			if p.isAlive:
-				if p.affectedByResistHeat():
-					matchData.addLogEntry(spell.casterID, 9, 'effectResistFire', 
+				if (not matchData.isCurrentTurnTimestopped()) and p.affectedByResistHeat():
+					matchData.addLogEntry(spell.casterID, 9, 'effectResistHeat', 
+									name = p.name)
+				elif p.affectedByMShield():
+					matchData.addLogEntry(spell.casterID, 9, 'effectStormProtectedByMShield', 
 									name = p.name)
 				else:	
 					p.decreaseHP(5)
@@ -1623,8 +1640,11 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 									targetname = p.name)		
 		for m in matchData.monsterList:
 			if m.isAlive:
-				if m.affectedByResistHeat():
-					matchData.addLogEntry(spell.casterID,9, 'effectResistFire', 
+				if (not matchData.isCurrentTurnTimestopped()) and m.affectedByResistHeat():
+					matchData.addLogEntry(spell.casterID,9, 'effectResistHeat', 
+									name = m.name)
+				elif m.affectedByMShield():
+					matchData.addLogEntry(spell.casterID, 9, 'effectStormProtectedByMShield', 
 									name = m.name)
 				else:	
 					m.decreaseHP(5)
@@ -1639,23 +1659,21 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellIceStorm(self, spell, matchData):
 
-		#caster=matchData.getParticipantByID(spell.casterID)
-		#if spell.targetID > 0:
 		target = matchData.getActorByID(spell.targetID)
 		if target is not None:
 			targetname = target.name
 		else:
 			targetname = matchData.getTextStingsByCode('nameNobody')
 
-		#matchData.addLogEntry(spell.casterID, 9, 'castGeneral', 
-		#						name = caster.name, spellname = spell.name, 
-		#						targetname = targetname)
 		matchData.addLogEntry(spell.casterID, 9, 'castIceStormResolved')
 
 		for p in matchData.participantList:
 			if p.isAlive:
-				if p.affectedByResistCold():
+				if (not matchData.isCurrentTurnTimestopped()) and p.affectedByResistCold():
 					matchData.addLogEntry(spell.casterID, 9, 'effectResistCold', 
+									name = p.name)
+				elif p.affectedByMShield():
+					matchData.addLogEntry(spell.casterID, 9, 'effectStormProtectedByMShield', 
 									name = p.name)
 				else:	
 					p.decreaseHP(5)
@@ -1663,8 +1681,11 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 									targetname = p.name)		
 		for m in matchData.monsterList:
 			if m.isAlive:
-				if m.affectedByResistCold():
+				if (not matchData.isCurrentTurnTimestopped()) and m.affectedByResistCold():
 					matchData.addLogEntry(spell.casterID, 9, 'effectResistCold', 
+									name = m.name)
+				elif m.affectedByMShield():
+					matchData.addLogEntry(spell.casterID, 9, 'effectStormProtectedByMShield', 
 									name = m.name)
 				else:	
 					m.decreaseHP(5)

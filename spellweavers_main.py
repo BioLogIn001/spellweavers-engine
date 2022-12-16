@@ -6,6 +6,9 @@ from functions_output import dprint
 
 def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 
+	if matchData.getMatchStatus():
+		return
+
 	matchSpellBook.clearStack()
 
 	# Phase 1 - cast spells
@@ -70,9 +73,6 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	matchData.checkSicknessStatuses()
 	matchData.checkAntiSpellStatuses()
 
-	# TODO we need to check for 'commitSuicide' order from players that affectedByPermanentMindspell(). 
-	# if the order was valid, they die EOT with log message 'resultActorSuicides'
-
 	# Step 3.3 - remove players killed in combat or by spells	
 	matchData.removeDeadParticipants()
 
@@ -81,8 +81,9 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	if matchData.getMatchStatus():
 		return
 
-	# Step 3.2 - check surrender
+	# Step 3.2 - check surrender and suicide
 	matchData.removeSurrenderedParticipants(matchData.currentTurn)
+	matchData.checkSuicides(matchOrders)
 
 	# Step 3.3 - check for game over again, after surrenders
 	matchData.checkEOTMatchEnd()
@@ -160,6 +161,6 @@ if __name__ == '__main__':
 	{'playerID': 445, 'playerName': 'TestFoe', 'gender': 0, 'teamID': 2},
 	]
 	#matchJsonFname = 'match_orders.json'
-	matchJsonFname = 'test_delayeffect.json'
+	matchJsonFname = 'test_timestop.json'
 
 	matchData = parseJsonGame(matchID, matchPlayersInit, matchJsonFname)

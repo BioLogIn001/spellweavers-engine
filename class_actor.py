@@ -29,6 +29,7 @@ class Actor:
 
 	def actorStatusReport(self):
 
+		#TODO words for this output should be stored in loc file
 		statusStr = 'Name: ' + self.name
 		if self.isAlive == 0:
 			statusStr += ' (DEAD)'

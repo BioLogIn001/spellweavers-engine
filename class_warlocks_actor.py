@@ -15,6 +15,7 @@ class WarlocksActor(Actor):
 
 		self.statuses = {
 		'PShield': 0, 
+		'Protection': 0,
 		'MShield': 0,
 		'MagicMirror': 0,
 		'Haste': 0,
@@ -78,6 +79,7 @@ class WarlocksActor(Actor):
 
 		self.statuses['Haste'] = 0
 		self.statuses['TimeStop'] = 0
+		self.statuses['Protection'] = 0		
 		self.statuses['ResistHeat'] = 0
 		self.statuses['ResistCold'] = 0
 
@@ -220,10 +222,13 @@ class WarlocksActor(Actor):
 		else:
 			return 0
 
-	def affectedByPShield(self):
+	# TODO we are inconsistent and use both checkPShield and ignoreShields - this really should be unified
+	def affectedByPShield(self, checkPShield = 1, checkProtection = 1):
 
-		if self.statuses['PShield'] in [1, 2, 3, 9999]:
+		if checkPShield == 1 and self.statuses['PShield'] in [1]:
 			return 1
+		elif checkProtection == 1 and self.statuses['Protection'] in [1, 2, 3, 9999]:
+			return self.statuses['Protection']
 		else:
 			return 0
 
@@ -678,9 +683,11 @@ class WarlocksMatchData:
 
 	def getListOfParticipantsIDsActiveThisTurn(self):
 		
-		if self.currentTurnType == 3:
+		#if self.currentTurnType == 3:
+		if self.isCurrentTurnTimestopped():
 			return self.getListOfParticipantsIDsTimestopped()
-		if self.currentTurnType == 2:
+		#if self.currentTurnType == 2:
+		if self.isCurrentTurnHasted():
 			return self.getListOfParticipantsIDsHasted()
 		return self.getListOfParticipantsIDs()
 
@@ -760,6 +767,20 @@ class WarlocksMatchData:
 			monsterName = self.matchMonsterNames[monsterType][0]
 
 		return monsterName
+
+	def isCurrentTurnHasted(self):
+
+		if self.currentTurnType == 2:
+			return 1
+		else:
+			return 0
+
+	def isCurrentTurnTimestopped(self):
+
+		if self.currentTurnType == 3:
+			return 1
+		else:
+			return 0
 
 	# SET functions
 	
@@ -851,6 +872,7 @@ class WarlocksMatchData:
 
 	def checkSicknessStatuses(self):
 
+		# TODO here and near replace with for pID in self.getListOfParticipantsIDs():
 		for p in self.participantList:
 			if p.isAlive:
 				if p.statuses['Disease'] == 1:
@@ -869,12 +891,22 @@ class WarlocksMatchData:
 					self.setGestures(p.ID, self.currentTurn, '-', '-')
 					#self.setLastGesturesByID(p.ID, '-', '-')
 
+	def checkSuicides(self, matchOrders):
+
+		for pID in self.getListOfParticipantsIDs():
+			order = matchOrders.searchOrders(self.matchID, self.currentTurn, pID)
+			p = self.getParticipantByID(pID)
+			if (p.affectedByPermanentMindspell()) and (order.commitSuicide == 1):
+				p.isAlive = 0
+				self.addLogEntry(p.ID, 11, 'resultActorSuicides', name = p.name)
+
 	def updateStatusesOnMonsters(self):
 
 		for m in self.monsterList:
 			if m.isAlive:
 				for s in m.statuses:
-					if self.currentTurnType in [1, 2]:
+					#if self.currentTurnType in [1, 2]:
+					if not self.isCurrentTurnTimestopped():
 						m.decreaseStatus(s)
 				m.stateMindSpellsThisTurn = 0
 
@@ -1052,7 +1084,7 @@ class WarlocksMatchData:
 								name = a.name, 
 								attackname = d.name)
 			return
-		if ignoreVisibility == 0 and a.affectedByInvisibility():
+		if ignoreVisibility == 0 and d.affectedByInvisibility():
 			self.addLogEntry(a.ID, 10, 'attackMissesInvisibility', 
 								name = a.name, 
 								attackname = d.name)
@@ -1079,6 +1111,10 @@ class WarlocksMatchData:
 				self.addLogEntry(a.ID, 9, 'damagedByIceElem', 
 									attackname = d.name, damage = a.attackDamage)
 		elif a.attackType == 'Physical': 
+			# TODO
+			# if a is a timestopped monster, then it deals damage anyways
+			# if a is a timestopped participant, then we should check d.affectedByPShield(0, 1) - shield but not protection
+			# if a is a regular participant, then we should check d.affectedByPShield(1, 1) or simply d.affectedByPShield()
 			if ignoreShields == 0 and d.affectedByPShield():
 				self.addLogEntry(a.ID, 10, 'effectShieldFromMonster', 
 									name = a.name, attackname = d.name)
@@ -1122,7 +1158,7 @@ class WarlocksMatchData:
 						attackID = 0					
 
 				if stabHandName:
-					if p.affectedByTimeStop():
+					if self.isCurrentTurnTimestopped():
 						ignoreVisibility = 1
 						ignoreShields = 1
 					else:
@@ -1137,9 +1173,9 @@ class WarlocksMatchData:
 
 	def attackPhase(self, phaseType):
 
-		# Skip attack phase entirely if turn is for tamistopped or hasted participants
+		# Skip attack phase entirely if turn is for timestopped or hasted participants
 		# Note that a monster summoned during timestopped turn would not attack as well. This is also how it works in RB
-		if self.setCurrentTurnType in [2, 3]:
+		if self.isCurrentTurnHasted() or self.isCurrentTurnTimestopped():
 			return
 
 		for m in self.monsterList:
@@ -1186,7 +1222,6 @@ class WarlocksMatchData:
 							m.attackID = 0
 					
 					if phaseType == 1:
-						#self.addLogEntry(m.ID, 9, '')
 						ignoreVisibility = 0
 						ignoreShields = 0
 					elif phaseType == 2:
@@ -1247,7 +1282,8 @@ class WarlocksMatchData:
 			#TODO style with logEntry[strType]
 			print(strf)
 		else:
-			dprint(logEntry)
+			#dprint(logEntry)
+			pass
 
 	def printLogEntriesByTurn(self, turnNum):
 		
