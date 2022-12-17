@@ -416,6 +416,7 @@ class WarlocksMatchData:
 		self.matchStatus = 0  # 0 - ongoing, 1 - ended
 		self.currentTurn = 0
 		self.currentTurnType = 1 # 1 - normal, 2 - hasted, 3 - timestopped
+		self.prevTurnType = 1
 		self.participantList = []
 		self.monsterList = []
 		#TODO consider moving monsterIDOffset to Warlocks settings?
@@ -683,10 +684,8 @@ class WarlocksMatchData:
 
 	def getListOfParticipantsIDsActiveThisTurn(self):
 		
-		#if self.currentTurnType == 3:
 		if self.isCurrentTurnTimestopped():
 			return self.getListOfParticipantsIDsTimestopped()
-		#if self.currentTurnType == 2:
 		if self.isCurrentTurnHasted():
 			return self.getListOfParticipantsIDsHasted()
 		return self.getListOfParticipantsIDs()
@@ -797,7 +796,10 @@ class WarlocksMatchData:
 		if self.getListOfParticipantsIDsTimestopped():
 			self.currentTurnType = 3 # timestopped
 		elif self.getListOfParticipantsIDsHasted():
-			self.currentTurnType = 2 # hasted
+			if self.prevTurnType == 2:
+				self.currentTurnType = 1 # normal
+			else:	
+				self.currentTurnType = 2 # hasted
 		else:
 			self.currentTurnType = 1 # normal
 
@@ -905,12 +907,30 @@ class WarlocksMatchData:
 		for m in self.monsterList:
 			if m.isAlive:
 				for s in m.statuses:
-					#if self.currentTurnType in [1, 2]:
 					if not self.isCurrentTurnTimestopped():
 						m.decreaseStatus(s)
 				m.stateMindSpellsThisTurn = 0
 
 	def updateStatusesOnParticipantsEOT(self):
+
+		# Tmp determine next turn type
+		nextTurnType = 1
+		nextTurnHasteCounter = 0
+		nextTurnTimeStopCounter = 0
+		for p in self.participantList:
+			if p.isAlive:
+				if (p.statuses['TimeStop'] > 1 
+						or (p.statuses['TimeStop'] == 1 and self.currentTurnType == 1) 
+						or p.statusesNext['TimeStop']):
+					nextTurnTimeStopCounter += 1
+				if (p.statuses['Haste'] > 1 
+						or (p.statuses['Haste'] == 1 and self.currentTurnType == 1) 
+						or p.statusesNext['Haste']):
+					nextTurnHasteCounter += 1
+		if nextTurnTimeStopCounter:
+			nextTurnType = 3
+		elif nextTurnHasteCounter:
+			nextTurnType = 2
 
 		for p in self.participantList:
 			if p.isAlive:
@@ -921,18 +941,19 @@ class WarlocksMatchData:
 					if s == 'Invisibility' and p.statuses[s] == 1:
 						self.addLogEntry(p.ID, 8, 'effectInvisibility2', name = p.name)
 
-					if self.currentTurnType in [1, 2] or s == 'TimeStop':
+					#if self.currentTurnType in [1, 2] or s == 'TimeStop':
+					if (((self.currentTurnType in [1]) and nextTurnType == 1)
+						or (self.currentTurnType in [2, 3])):
 						p.decreaseStatus(s)
 
-				for s in p.statusesNext:
-					if p.statusesNext[s]:
+					if s in p.statusesNext and (p.statusesNext[s] > p.statuses[s]):
 						p.statuses[s] = p.statusesNext[s]
 						p.statusesNext[s] = 0
 						
-						if s == 'Blindness' and p.statuses[s] == 3:
-							self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
-						if s == 'Invisibility' and p.statuses[s] == 3:
-							self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
+					if s == 'Blindness' and p.statuses[s] == 3:
+						self.addLogEntry(p.ID, 8, 'effectBlindness1', name = p.name)
+					if s == 'Invisibility' and p.statuses[s] == 3:
+						self.addLogEntry(p.ID, 8, 'effectInvisibility1', name = p.name)
 
 				p.paralyzedByIDPrev = p.paralyzedByID
 				p.paralyzedByID = p.paralyzedByIDNext
@@ -1111,17 +1132,18 @@ class WarlocksMatchData:
 				self.addLogEntry(a.ID, 9, 'damagedByIceElem', 
 									attackname = d.name, damage = a.attackDamage)
 		elif a.attackType == 'Physical': 
-			# TODO
 			# if a is a timestopped monster, then it deals damage anyways
-			# if a is a timestopped participant, then we should check d.affectedByPShield(0, 1) - shield but not protection
+			# if a is a timestopped participant, then we should check d.affectedByPShield(1, 0) - shield but not protection
 			# if a is a regular participant, then we should check d.affectedByPShield(1, 1) or simply d.affectedByPShield()
-			if ignoreShields == 0 and d.affectedByPShield():
-				self.addLogEntry(a.ID, 10, 'effectShieldFromMonster', 
-									name = a.name, attackname = d.name)
-			else:	
+			if (ignoreShields == 1 and a.type == 2
+				or ignoreShields == 1 and a.type == 1 and d.affectedByPShield(1, 0) == 0
+				or d.affectedByPShield() == 0):
 				d.decreaseHP(a.attackDamage)
 				self.addLogEntry(a.ID, 9, 'damagedByMonster', name = a.name,
 									attackname = d.name, damage = a.attackDamage)
+			else:	
+				self.addLogEntry(a.ID, 10, 'effectShieldFromMonster', 
+									name = a.name, attackname = d.name)
 
 	def checkStabs(self, matchOrders):
 

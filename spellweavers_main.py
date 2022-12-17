@@ -149,6 +149,7 @@ def parseJsonGame(matchID, matchPlayersInit, matchJsonFname):
 
 		print(' ')
 
+		matchData.prevTurnType = matchData.currentTurnType
 		matchData.setCurrentTurn(matchData.currentTurn + 1)
 
 	return matchData

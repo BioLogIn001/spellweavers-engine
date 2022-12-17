@@ -477,6 +477,95 @@ def test_spell_09_iceelemental_J_merge(silentRun = 1):
 	assert(m2.isAlive == 1)
 	assert(m2.monsterType == 6)
 
+# Haste
+
+def test_spell_10_haste_A_deftarget(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_A_deftarget.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 12)
+	assert(p2.HP == 9)
+
+def test_spell_10_haste_B_nobody(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_B_nobody.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 9)
+	assert(p2.HP == 9)
+
+def test_spell_10_haste_C_self(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_C_self.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 12)
+	assert(p2.HP == 9)
+
+def test_spell_10_haste_D_oppo(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_D_oppo.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 9)
+	assert(p2.HP == 12)
+
+def test_spell_10_haste_E_hand(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_E_hand.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 9)
+	assert(p2.HP == 9)
+
+def test_spell_10_haste_F_newsummon(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_F_newsummon.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == -1)
+	assert(p2.HP == 9)
+	assert(p1.isAlive == 0)
+	m1 = matchData.getMonsterByID(101)
+	assert(m1.isAlive == 1)
+
+def test_spell_10_haste_G_monster(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_G_monster.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1, 0)
+	p2 = matchData.getParticipantByID(2, 0)
+	assert(p1.HP == 10)
+	assert(p2.HP == 0)
+	assert(p2.isAlive == 0)
+	m1 = matchData.getMonsterByID(101)
+	assert(m1.isAlive == 1)
+
+def test_spell_10_haste_H_countered(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_H_countered.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 9)
+	assert(p2.HP == 9)
+
+def test_spell_10_haste_I_mirrored(silentRun = 1):
+
+	matchJsonFname = 'tests\\test_spell_10_haste_I_mirrored.json'
+	matchData = run_test(matchJsonFname, silentRun)
+	p1 = matchData.getParticipantByID(1)
+	p2 = matchData.getParticipantByID(2)
+	assert(p1.HP == 12)
+	assert(p2.HP == 9)
+
 # Time Stop
 
 def test_spell_11_timestop_A_deftarget(silentRun = 1):
@@ -556,12 +645,12 @@ def test_spell_11_timestop_G_monster(silentRun = 1):
 
 def test_spell_11_timestop_H_countered(silentRun = 1):
 
-	matchJsonFname = 'tests\\test_spell_11_timestop_A_deftarget.json'
+	matchJsonFname = 'tests\\test_spell_11_timestop_H_countered.json'
 	matchData = run_test(matchJsonFname, silentRun)
 	p1 = matchData.getParticipantByID(1)
 	p2 = matchData.getParticipantByID(2)
-	assert(p1.HP == 10)
-	assert(p2.HP == 10)
+	assert(p1.HP == 15)
+	assert(p2.HP == 15)
 	assert(p1.statuses['ResistHeat'] == 9999)
 	assert(p2.statuses['ResistHeat'] == 9999)
 
@@ -3787,6 +3876,17 @@ test_spell_08_fireelemental_I_mirrored()
 test_spell_08_fireelemental_J_merge()
 test_spell_09_iceelemental_A_deftarget()
 test_spell_09_iceelemental_J_merge()
+
+# Haste
+test_spell_10_haste_A_deftarget()
+test_spell_10_haste_B_nobody()
+test_spell_10_haste_C_self()
+test_spell_10_haste_D_oppo()
+test_spell_10_haste_E_hand()
+test_spell_10_haste_F_newsummon()
+test_spell_10_haste_G_monster()
+test_spell_10_haste_H_countered()
+test_spell_10_haste_I_mirrored()
 
 # Time Stop
 test_spell_11_timestop_A_deftarget()

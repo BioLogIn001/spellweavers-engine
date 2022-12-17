@@ -1012,6 +1012,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			matchData.addLogEntry(spell.casterID, 5, 'castHasteNobody')
 		elif target.affectedByMShield():
 			matchData.addLogEntry(spell.casterID, 10, 'castHasteCountered', targetname = target.name)
+		elif target.type == 2:
+			target.statuses['Haste'] = spell.duration
 		else:
 			if target.statuses['Haste'] < 9999:
 				target.statusesNext['Haste'] = spell.duration
