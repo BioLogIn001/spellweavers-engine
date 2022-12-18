@@ -1,13 +1,15 @@
-from class_warlocks_actor import WarlocksMatchData
-from class_warlocks_spellstack import WarlocksSpellBook
+from class_warlocks_matchdata import WarlocksMatchData
+from class_warlocks_spellbook import WarlocksSpellBook
+from class_warlocks_orders import WarlocksOrders
 from loc_warlocks_en import warlocksStringsEN, warlocksMonsterNamesEN, warlocksMonsterClassesEN
-from functions_json import Orders
 from functions_output import dprint
 
 def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 
 	if matchData.getMatchStatus():
 		return
+
+	matchData.addLogEntry(0, 1, 'turnNum', name = matchData.currentTurn)
 
 	matchSpellBook.clearStack()
 
@@ -102,43 +104,38 @@ def parseJsonGame(matchID, matchPlayersInit, matchJsonFname):
 
 	matchData.initTextStrings(warlocksStringsEN)
 
-	currentTurn = 1
-	matchData.setCurrentTurn(currentTurn)
-
 	matchData.initMonsterNames(warlocksMonsterNamesEN, warlocksMonsterClassesEN)
 
 	matchData.initActorsTmp(matchPlayersInit)
 
 	matchSpellBook = WarlocksSpellBook()
 
+	currentTurn = 0
+	matchData.setCurrentTurn(currentTurn)
+	validParticipantIDs = matchData.getListOfParticipantsIDsActiveThisTurn()
+
+	matchData.addLogEntry(0, 1, 'turnNum', name = matchData.currentTurn)
+	for pID in validParticipantIDs:
+		p = matchData.getParticipantByID(pID)
+		matchData.addLogEntry(0, 1, 'actorBows', name = p.name)
+	matchData.printLogEntriesByTurn(matchData.currentTurn)
+
 	while 1:
 
+		matchData.setCurrentTurn(matchData.currentTurn + 1)
 		matchData.setCurrentTurnType()
+
 		validParticipantIDs = matchData.getListOfParticipantsIDsActiveThisTurn()
 
-		print('Turn '+ str(matchData.currentTurn) + '.')
-		#print('Expecting orders from participants: ' + ', '.join(map(str, validParticipantIDs)) + '.')
-
-		matchOrders = Orders(matchJsonFname)
-		data = matchOrders.loadRawOrdersFromJSON()
-		matchOrders.validateOrders(data, matchData.matchID, matchData.currentTurn, validParticipantIDs, 
+		matchOrders = WarlocksOrders()
+		data = matchOrders.loadOrdersFromFile(matchJsonFname)		
+		matchOrders.validateOrders(data, matchData.matchID, matchData.currentTurn, 
+									matchData.handIDOffset, validParticipantIDs, 
 									matchSpellBook.validGestures, matchSpellBook.validSpellIDs)
 
-		missingOrders = []
-		for p in validParticipantIDs:
-			order = matchOrders.searchOrders(matchData.matchID, matchData.currentTurn, p)
-			if order is not None:
-				pass
-			else:
-				missingOrders.append(p)
-
-		#print('Found orders from participants: ' + ', '.join(map(str,receivedOrders)) + '.')
-
-		if len(missingOrders) == 0:
-			#print('All orders received, processing with casting spells for the turn.')
-			pass
-		else:
-			print('Missing orders from participants: ' + ', '.join(map(str,missingOrders)) + '.')
+		missingOrders = matchOrders.checkMissingOrders(matchData.matchID, 
+										matchData.currentTurn, validParticipantIDs)
+		if missingOrders:
 			break
 
 		tmpMakeTurn(matchOrders, matchSpellBook, matchData)
@@ -146,11 +143,6 @@ def parseJsonGame(matchID, matchPlayersInit, matchJsonFname):
 		matchData.printLogEntriesByTurn(matchData.currentTurn)
 
 		matchData.printMatchActorsStatus()
-
-		print(' ')
-
-		matchData.prevTurnType = matchData.currentTurnType
-		matchData.setCurrentTurn(matchData.currentTurn + 1)
 
 	return matchData
 

@@ -1,7 +1,7 @@
 import json
 
 
-class Order:
+class WarlocksOrder:
 
 	def __init__(self):
 
@@ -28,18 +28,30 @@ class Order:
 		self.charmOrders = {}
 		self.attackOrders = {}
 
-class Orders:
 
-	def __init__(self, filename):
+class WarlocksOrders:
+
+	def __init__(self):
 
 		self.orders = []
-		self.filename = filename
 
-	def loadRawOrdersFromJSON(self):
+	def loadOrdersFromFile(self, filename):
 
-		with open(self.filename, 'r') as f:
+		data = None
+		with open(filename, 'r') as f:
 			data = json.load(f)
 		return data
+
+	def checkMissingOrders(self, matchID, currentTurn, validParticipantIDs):
+
+		missingOrders = []
+		for p in validParticipantIDs:
+			order = self.searchOrders(matchID, currentTurn, p)
+			if order is not None:
+				pass
+			else:
+				missingOrders.append(p)	
+		return missingOrders
 
 	def searchOrders(self, matchID, turnNum, participantID):
 
@@ -50,7 +62,7 @@ class Orders:
 				return order
 		return None
 
-	def validateOrders(self, data, matchID, turnNum, validParticipantIDs, validGestures, validSpellIDs):
+	def validateOrders(self, data, matchID, turnNum, handOffset, validParticipantIDs, validGestures, validSpellIDs):
 
 		for o in data:
 
@@ -70,7 +82,7 @@ class Orders:
 			if (matchIDt != matchID) or (turnNumt != turnNum) or (participantIDt not in validParticipantIDs):
 				continue
 
-			newOrder = Order()
+			newOrder = WarlocksOrder()
 			newOrder.matchID = matchIDt
 			newOrder.turnNum = turnNumt
 			newOrder.participantID = participantIDt
@@ -142,14 +154,14 @@ class Orders:
 			#else:
 				for i in data[o]['paralyzeOrders']:
 					if data[o]['paralyzeOrders'][i] is not None:
-						newOrder.paralyzeOrders[int(i)//10] = int(i) #int(data[o]['paralyzeOrders'][i])
+						newOrder.paralyzeOrders[int(i) // handOffset] = int(i) #int(data[o]['paralyzeOrders'][i])
 
 			if ('charmOrders' in data[o]):
 				#newOrder.charmOrders = {}
 			#else:
 				for i in data[o]['charmOrders']:
 					if data[o]['charmOrders'][i] is not None:
-						newOrder.charmOrders[int(i)//10] = (int(i), data[o]['charmOrders'][i])
+						newOrder.charmOrders[int(i) // handOffset] = (int(i), data[o]['charmOrders'][i])
 
 			if ('attackOrders' in data[o]):
 				#newOrder.attackOrders = {}

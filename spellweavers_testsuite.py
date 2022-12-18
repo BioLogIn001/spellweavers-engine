@@ -1,6 +1,5 @@
-import unittest
 import sys, os
-from spellweavers_main import parseJsonGame, tmpMakeTurn
+from spellweavers_main import parseJsonGame
 
 def run_test(matchJsonFname, silentRun):
 

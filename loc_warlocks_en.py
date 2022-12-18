@@ -56,6 +56,9 @@ warlocksStringsEN = {
 'nameNobody': 'nobody',
 'nameMonsterExtra': 'Very ',
 
+'turnNum': 'Turn {name}.',
+'actorBows': '{name} bows.',
+
 'gestureN': '{name} makes no gesture with {pronoun} {handname}.',
 'gestureC': '{name} claps.',
 'gestureC2': '{name} flailingly half-claps with {pronoun} {handname}.',

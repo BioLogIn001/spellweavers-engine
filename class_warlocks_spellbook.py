@@ -1,9 +1,6 @@
-from class_warlocks_actor import WarlocksMatchData, WarlocksMonster
-from class_spell import SpellBook, SpellStack
-import random
-from functions_output import *
+from class_spellbook import SpellBook
 
-class WarlocksSpellBook(SpellBook,SpellStack):
+class WarlocksSpellBook(SpellBook):
 	def __init__(self):
 
 		title = "Ravenblack's Warlocks (ParaFC Maladroit)"
@@ -15,8 +12,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		self.validGestures = ['C','D','F','P','S','W','>','-']
 		self.validSpellIDs = range(1, 41)
 		
-		#gestures = 'CDFPSW>-'
-		#maxSpellLength = 8
+		self.maxSpellLength = 8
 
 		self.spellDefinitions = [
 {'ID': 1,'name':"Dispel Magic",'patterns':["cDPW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellDispelMagic'},
@@ -64,7 +60,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 		for spellDefinition in self.spellDefinitions:
 			self.addSpell(spellDefinition)
 
-		SpellStack.__init__(self)
+		#SpellStack.__init__(self)
 
 	def getListOfIDsOfPermanentableSpells(self):
 
@@ -279,75 +275,6 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			# Save updated gestures
 			matchData.addGestures(participantID, matchData.currentTurn, gestureLH, gestureRH)
 
-	def castSpells(self, matchData):
-		''' Cast spells waiting in the queue, calling spell-specific function
-		For example, for Dispel Magic spell we use SpellDispelMagic parameter
-		from Definitions to call self.castSpellDispelMagic()
-
-		Arguments:
-		matchData -- WarlocksMatchData object, match data
-		'''
-
-		for spell in self.stack:
-			for d in self.spellDefinitions:
-				if spell.ID == d['ID']:
-					funcName = getattr(self, 'cast' + d['funcName'])
-					funcName(spell, matchData)
-					break
-
-	def resolveSpells(self, matchData):
-		''' Resolve spells waiting in the queue, calling spell-specific function
-		For example, for Dispel Magic spell we use SpellDispelMagic parameter
-		from Definitions to call self.resolveSpellDispelMagic()
-		We resolve onle spells with spell.resolve == 1, which allows to omit 
-		some of the previously cast spells that were countered, clashed, etc.
-
-		Arguments:
-		matchData -- WarlocksMatchData object, match data
-		'''
-
-		for spell in self.stack:
-			if spell.resolve == 1:
-				for d in self.spellDefinitions:
-					if spell.ID == d['ID']:
-						funcName = getattr(self, 'resolve' + d['funcName'])
-						funcName(spell, matchData)
-						break
-
-	def selectSpellTarget(self, orderTargetID, spellDefaultTarget, 
-							participantID, matchData):
-		''' Select target for the spell based on participant's orders and the 
-		default target for this particular spell. 
-
-		Arguments:
-		orderTargetID -- int, targetID submitted by the participant
-		spellDefaultTarget -- str, default target type of the spell (self, opponent, nobody)
-		participantID -- int, ID of caster
-		matchData -- WarlocksMatchData object, match data
-
-		Returns:
-		targetID -- int, selected spell target
-		'''
-
-		targetID = -1
-		if orderTargetID == 0:
-			# Target nobody
-			targetID = 0
-		elif (orderTargetID > 0) and (orderTargetID in matchData.getListOfTargetsIDs()):
-			# target existing actor or hand
-			targetID = orderTargetID
-		elif spellDefaultTarget == 'self':
-			# target caster
-			targetID = participantID
-		elif spellDefaultTarget == 'opponent':
-			# target random opponent
-			targetOptions = matchData.getListOfOpponentsIDs(participantID)
-			targetID = random.choice(targetOptions)
-		else: # castSpellLH.defaulTarget == 'nobody':
-			# Target nobody
-			targetID = 0
-		return targetID
-
 	def makePrecastTargetChecks(self, spell, matchData, checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
 
 		if matchData.isCurrentTurnTimestopped():
@@ -367,7 +294,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 				handname = matchData.getTextStingsByCode('nameLeftHand')
 			else:
 				handname = matchData.getTextStingsByCode('nameRightHand')
-			handowner = matchData.getParticipantByID(spell.targetID // 10)
+			handowner = matchData.getParticipantByID(spell.targetID // matchData.handIDOffset)
 			spell.resolve = 1
 			matchData.addLogEntry(caster.ID, 2, 'castGeneralHand', 
 								name = caster.name, 
@@ -927,9 +854,9 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellSummonMonster(self, spell, monsterType, matchData):
 		
 		pronouns = matchData.getPronouns()
-		newMonster = WarlocksMonster(spell.casterID, monsterType, 
+		newMonster = matchData.createMonster(spell.casterID, monsterType, 
 										spell.casterID, 
-										spell.casterID * 10 + spell.usedHand, 
+										spell.casterID * matchData.handIDOffset + spell.usedHand, 
 										spell.castTurn,
 										pronouns[0], pronouns[1], pronouns[2])
 		#p = matchData.getParticipantByID(spell.casterID)
@@ -945,7 +872,8 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 			newMonster.setIDs(monsterID)
 			orderedtargetID = -1
 			#if orderedtargetID == -1:
-			orderedtargetID = random.choice(matchData.getListOfOpponentsIDs(controller.ID))
+			orderedtargetID = matchData.getRandomOpponentID(controller.ID)
+			#orderedtargetID = random.choice(matchData.getListOfOpponentsIDs(controller.ID))
 			newMonster.attackID = orderedtargetID
 			name = matchData.getNewMonsterName(monsterType)
 			newMonster.setName(name)
@@ -1006,6 +934,7 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 
 	def resolveSpellHaste(self, spell, matchData):
 
+		# TODO test mindspells with Haste - probably they do not work right now
 		target = matchData.getActorByID(spell.targetID)
 
 		if target is None:
@@ -1026,13 +955,11 @@ class WarlocksSpellBook(SpellBook,SpellStack):
 	def resolveSpellTimeStop(self, spell, matchData):
 
 		# TODO consider how timestop should work with permamindspell if a new mindspell is cast during timestop
-		# RB implementation is different - it allows timestopped shields (to do so we must dictinquish between shield and protection effects)
-		# Also it allows to cancel a mindspell resolved before timestopped turn with a mindspell cast on the timestopped turn, which is tricky
+		# RB implementation allows to cancel a mindspell resolved before timestopped turn with a mindspell cast on the timestopped turn, which is tricky
 		# Quote from RB rules:
 		## It's possible, therefore, to negate an enchantment by casting another on yourself during a time-stopped turn. 
 		## Essentially, no persistent effects are relevant in a time-stopped turn. 
 		## Also, a counter-spell or shield cast during a time-stopped turn will not last into the next turn.
-		# ! Shield is easy to implement - separate statuses but make method that checks both by default, and only shield when asked
 		target = matchData.getActorByID(spell.targetID)
 
 		if target is None:

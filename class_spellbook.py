@@ -1,24 +1,5 @@
 import re
-
-
-class SpellBook:
-
-	def __init__(self, spellbookTitle, spellbookDictionary):
-		
-		self.title = spellbookTitle
-		self.dictionary = spellbookDictionary
-		self.spells = []
-
-	def addSpell(self, spellDefinition):
-		
-		spell = Spell(spellDefinition['ID'], 
-					  	spellDefinition['name'], 
-						spellDefinition['patterns'], 
-						spellDefinition['defaultTarget'], 
-						spellDefinition['duration'],
-						#spellDefinition['startEffectNextTurn']
-						self.dictionary)
-		self.spells.append(spell)
+import random
 
 
 class Spell:
@@ -74,13 +55,65 @@ class Spell:
 			+ ' Resolve: ' + str(self.resolve))
 
 
-class SpellStack:
+class SpellBook:
 
-	def __init__(self):
+	def __init__(self, spellbookTitle, spellbookDictionary):
+		
+		self.title = spellbookTitle
+		self.dictionary = spellbookDictionary
+		self.spells = []
 
 		self.stack = []
 		self.possibleSpellsLH = []
 		self.possibleSpellsRH = []
+
+		# default value to be overridden by custom spellbooks
+		self.maxSpellLength = 10
+
+	def addSpell(self, spellDefinition):
+		
+		spell = Spell(spellDefinition['ID'], 
+					  	spellDefinition['name'], 
+						spellDefinition['patterns'], 
+						spellDefinition['defaultTarget'], 
+						spellDefinition['duration'],
+						#spellDefinition['startEffectNextTurn']
+						self.dictionary)
+		self.spells.append(spell)
+
+	def selectSpellTarget(self, orderTargetID, spellDefaultTarget, 
+							participantID, matchData):
+		''' Select target for the spell based on participant's orders and the 
+		default target for this particular spell. 
+
+		Arguments:
+		orderTargetID -- int, targetID submitted by the participant
+		spellDefaultTarget -- str, default target type of the spell (self, opponent, nobody)
+		participantID -- int, ID of caster
+		matchData -- WarlocksMatchData object, match data
+
+		Returns:
+		targetID -- int, selected spell target
+		'''
+
+		targetID = -1
+		if orderTargetID == 0:
+			# Target nobody
+			targetID = 0
+		elif (orderTargetID > 0) and (orderTargetID in matchData.getListOfTargetsIDs()):
+			# target existing actor or hand
+			targetID = orderTargetID
+		elif spellDefaultTarget == 'self':
+			# target caster
+			targetID = participantID
+		elif spellDefaultTarget == 'opponent':
+			# target random opponent
+			targetOptions = matchData.getListOfOpponentsIDs(participantID)
+			targetID = random.choice(targetOptions)
+		else: # castSpellLH.defaulTarget == 'nobody':
+			# Target nobody
+			targetID = 0
+		return targetID
 
 	def clearStack(self):
 
@@ -101,6 +134,41 @@ class SpellStack:
 
 		self.stack.sort(key = lambda spell: spell.ID)
 
+	def castSpells(self, matchData):
+		''' Cast spells waiting in the queue, calling spell-specific function
+		For example, for Dispel Magic spell we use SpellDispelMagic parameter
+		from Definitions to call self.castSpellDispelMagic()
+
+		Arguments:
+		matchData -- WarlocksMatchData object, match data
+		'''
+
+		for spell in self.stack:
+			for d in self.spellDefinitions:
+				if spell.ID == d['ID']:
+					funcName = getattr(self, 'cast' + d['funcName'])
+					funcName(spell, matchData)
+					break
+
+	def resolveSpells(self, matchData):
+		''' Resolve spells waiting in the queue, calling spell-specific function
+		For example, for Dispel Magic spell we use SpellDispelMagic parameter
+		from Definitions to call self.resolveSpellDispelMagic()
+		We resolve onle spells with spell.resolve == 1, which allows to omit 
+		some of the previously cast spells that were countered, clashed, etc.
+
+		Arguments:
+		matchData -- WarlocksMatchData object, match data
+		'''
+
+		for spell in self.stack:
+			if spell.resolve == 1:
+				for d in self.spellDefinitions:
+					if spell.ID == d['ID']:
+						funcName = getattr(self, 'resolve' + d['funcName'])
+						funcName(spell, matchData)
+						break
+
 	def matchSpellPattern(self, matchData):
 		'''Check participant's gestures to form two lists (possibleSpellsLH 
 		and possibleSpellsRH) of matched spells, that could potentially be cast 
@@ -119,10 +187,9 @@ class SpellStack:
 			# possible spells for the respective hand.
 			gesturesLH = matchData.getGestureHistory(participantID, 1)
 			gesturesRH = matchData.getGestureHistory(participantID, 2)
-			patternLHReversed = gesturesLH[::-1]
-			patternRHReversed = gesturesRH[::-1]
-			#patternLHReversed = matchGestures[participantID]['gesturesLH'][::-1]
-			#patternRHReversed = matchGestures[participantID]['gesturesRH'][::-1]
+			# We cut all patterns to maxSpellLength cause we do not need more for matching
+			patternLHReversed = gesturesLH[:-self.maxSpellLength-1:-1]
+			patternRHReversed = gesturesRH[:-self.maxSpellLength-1:-1]
 			for spell in self.spells:
 				for pattern in spell.patterns:
 					# check spell pattern for LH as mainhand
