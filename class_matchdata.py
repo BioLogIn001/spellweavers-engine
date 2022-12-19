@@ -2,10 +2,20 @@ import random
 
 
 class MatchData:
+	'''Base class for various match data.
+	Contains: 
+	- match ID, match status & current turn number,
+	- lists of actors (participants and monsters),
+	- log of match gestures for all players
+	- log of match actions for output
+	- localized text strings for output
+	- additional information - monster names and classes
+
+	'''
 
 	def __init__(self, matchID):
 		self.matchID = matchID
-		self.matchStatus = 0  # 0 - ongoing, 1 - ended
+		self.matchStatus = 0  # {0: ongoing, 1: finished}
 		self.currentTurn = 0
 
 		self.participantList = []
@@ -17,6 +27,16 @@ class MatchData:
 		self.matchMonsterClasses = {}
 
 	def addGestures(self, participantID, turnNum, gestureLH, gestureRH):
+		'''Add gestures to the match history, i.e. to self.matchGestures.
+		These gestures were taken from playerOrders, validated in matchOrders.validateOrders(), 
+		and possibly changed by spell effects in SpellBook.determineGestures().
+
+		Arguments: 
+		participant ID - integer [1..8], ID of the participant who made gestures
+		turnNum - integer, number of turn on which the gestures were made
+		gestureLH - str(1), a Left Hand gesture from SpellBook.validGestures set
+		gestureRH - str(1), a Right Hand gesture from SpellBook.validGestures set
+		'''
 
 		g = {
 				'gLH': gestureLH,
@@ -28,19 +48,34 @@ class MatchData:
 		self.matchGestures[participantID].update({turnNum: g})
 
 	def initTextStrings(self, currentTextStrings):
+		'''This function imports localized text string patterns (for user's language), 
+		which would later be formatted and used to display in-game messages.
+		'''
 
 		self.textStrings = currentTextStrings
 
 	# GET functions
 
 	def getMatchStatus(self):
+		''' Return current match status: {0: ongoing, 1: finished}
+		'''
 
 		return self.matchStatus
 
 	def getPronouns(self, gender = -1):
+		''' Return a tuple with localized pronouns according to gender vaiable.
+		If gender is not set, assign random pronouns. These pronouns would later be used
+		to format in-game messages where the participant would be mentioned.
+
+		Arguments:
+		gender - integer, {-1: not set, 0: they, 1: she, 2: he}
+
+		Return:
+		A tuple with three forms of the selected pronoun
+		'''
 
 		if gender == -1:
-			gender = random.choice([0,1,2])
+			gender = random.choice([0, 1, 2])
 		if gender == 0:
 			pronounA = self.getTextStingsByCode('pronounThey')
 			pronounB = self.getTextStingsByCode('pronounThem')
@@ -57,6 +92,14 @@ class MatchData:
 		return (pronounA, pronounB, pronounC)
 	
 	def getTextStingsByCode(self, code):
+		''' Return a string template for later formatting and output.
+
+		Arguments:
+		code - string, test code name of a localized unformatted string
+
+		Return:
+		A localized unformatted string if the code is found, empty string otherwise
+		'''
 
 		if code in self.textStrings:
 			return self.textStrings[code]
@@ -66,6 +109,17 @@ class MatchData:
 			return ''
 	
 	def getGestureLast(self, participantID, hand):
+		''' Return the last gesture for this participand and hand.
+		Note that on some turns a participant might not have made any gestures,
+		so we have to go through all gestures and check turnNum each time.
+
+		Arguments:
+		participant ID - integer [1..8], ID of the participant who made the gesture
+		hand - integer [1, 2], flag for left or right hand
+
+		Return:
+		A gesture str(1) that was shown by this participant with this hand if any, '' otherwise
+		'''
 
 		g = ''
 		turnPrev = 0
@@ -77,10 +131,19 @@ class MatchData:
 					g = self.matchGestures[participantID][turnNum]['gRH']
 				turnPrev = turnNum
 
-		#g = self.getGesture(participantID, self.currentTurn, hand) 
 		return g
 
 	def getGesture(self, participantID, turnNum, hand):
+		''' Return the gesture for this participand and this turn and hand.
+
+		Arguments:
+		participantID - integer [1..8], ID of the participant who made the gesture
+		turnNum - integer, the number of the turn
+		hand - integer [1, 2], flag for left or right hand
+
+		Return:
+		A gesture str(1) that was shown by this participant on this turn with this hand if any, '' otherwise
+		'''
 
 		g = ''
 		if ((participantID in self.matchGestures) 
@@ -92,10 +155,22 @@ class MatchData:
 		return g
 
 	def getGestureHistory(self, participantID, hand, spaced = 0):
+		''' Return all gestures shown by this participand with this hand during this match.
+		Note that on some turns a participant might not have made any gestures,
+		and depending on 'spaced' flag we either ignore these turns (if this string is used to match spells)
+		or add space (if this string is used for user output / turn log).
+
+		Arguments:
+		participantID - integer [1..8], ID of the participant who made the gesture
+		hand - integer [1, 2], flag for left or right hand
+		spaced - integer [0, 1], flag for using spaces instead of missing gestures
+
+		Return:
+		A gesture history string that was shown by this participant with this hand if any, '' otherwise
+		'''
 
 		g = ''
 		if participantID in self.matchGestures:
-			#for turnNum in self.matchGestures[participantID]:
 			for turnNum in range(1,self.currentTurn + 1):
 				if turnNum in self.matchGestures[participantID]:
 					if hand == 1:
@@ -107,14 +182,28 @@ class MatchData:
 		return g
 
 	def getNextParticipantID(self):
+		''' Return next free ID for a participant (normally in [1..8] range)
+		'''
 
 		return len(self.participantList) + 1
 
 	def getNextMonsterID(self):
+		''' Return next free ID for a monster (normally in [101..] range)
+		'''
 
 		return self.monsterIDOffset + len(self.monsterList) + 1
 
 	def getActorByID(self, ID, searchAliveOnly=1):
+		''' Return a SpellBook-specific inheritant of an Actor object.
+
+		Arguments:
+		ID - integer, which can be participantID, handID or monsterID.
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		An object of Participant or Monster classes - or their SpellBook-specific 
+		inheritants like WarlocksParticipant and WarlocksMonster.
+		'''
 
 		target = None
 		if ID in self.getListOfParticipantsIDs(searchAliveOnly):
@@ -126,21 +215,28 @@ class MatchData:
 		return target
 
 	def getListOfTargetsIDs(self, searchAliveOnly = 1):
+		''' Return a list of all viable target IDs (participants, hands, monsters).
+
+		Arguments:
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		A list of integer IDs.
+		'''
 
 		return (self.getListOfParticipantsIDs(searchAliveOnly) 
 				+ self.getListOfParticipantsHandsIDs(searchAliveOnly) 
 				+ self.getListOfMonstersIDs(searchAliveOnly))
 
-	def getParticipantByID(self, ID, searchAliveOnly = 1):
-		
-		for p in self.participantList:
-			if p.ID == ID:
-				if (not searchAliveOnly) or (searchAliveOnly and p.isAlive):
-					return p
-				else:
-					break
-	
 	def getListOfParticipantsIDs(self, searchAliveOnly = 1):
+		''' Return a list of all viable IDs of participants.
+
+		Arguments:
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		A list of integer IDs.
+		'''
 		
 		l = []
 		for p in self.participantList:
@@ -149,6 +245,16 @@ class MatchData:
 		return l
 
 	def getListOfOpponentsIDs(self, participantID, searchAliveOnly = 1):
+		''' Return a list of all viable IDs of opponents (i.e. participants with a different team number)
+		of a specific participant.
+
+		Arguments:
+		participantID - integer [1..8], a participant that wants to know IDs of their opponents
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		A list of integer IDs.
+		'''
 		
 		p = self.getParticipantByID(participantID)
 		teamID = p.teamID
@@ -159,7 +265,27 @@ class MatchData:
 					l.append(p.ID)
 		return l
 
+	def getRandomOpponentID(self, participantID):
+		''' Return an ID of a randomly-selected opponent.
+
+		Arguments:
+		participantID - integer [1..8], a participant that wants to know IDs of their opponents
+
+		Return:
+		Integer ID.
+		'''
+
+		return random.choice(self.getListOfOpponentsIDs(participantID))
+
 	def getListOfParticipantsHandsIDs(self, searchAliveOnly = 1):
+		''' Return a list of all viable IDs of participants' hands.
+
+		Arguments:
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		A list of integer IDs.
+		'''
 
 		l = []
 		for p in self.participantList:
@@ -168,16 +294,17 @@ class MatchData:
 				l.append(p.RHID)
 		return l
 
-	def getMonsterByID(self, ID, searchAliveOnly = 1):
-
-		for m in self.monsterList:
-			if m.ID == ID:
-				if (not searchAliveOnly) or (searchAliveOnly and m.isAlive):
-					return m
-				else:
-					break
-
 	def getListOfMonstersByType(self, type, searchAliveOnly = 1):
+		''' Return a list of all viable IDs of monsters of specified type.
+		This is mostly used to control the population of elementals (types 5 and 6).
+
+		Arguments:
+		type - integer, requested monster type. For Warlocks it would be in range [1..6]
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		A list of integer IDs.
+		'''
 
 		l = []
 		for m in self.monsterList:
@@ -186,16 +313,15 @@ class MatchData:
 					l.append(m.ID)
 		return l
 
-	def getMonsterByTurnAndHand(self, turn, handID, searchAliveOnly = 1):
-
-		for m in self.monsterList:
-			if (m.summonerHandID == handID) and (m.summonTurn == turn):
-				if (not searchAliveOnly) or (searchAliveOnly and m.isAlive):
-					return m
-				else:
-					break
-
 	def getListOfMonstersIDs(self, searchAliveOnly = 1):
+		''' Return a list of all viable IDs of monsters.
+
+		Arguments:
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		A list of integer IDs.
+		'''
 
 		l=[]
 		for m in self.monsterList:
@@ -203,50 +329,102 @@ class MatchData:
 				l.append(m.ID)
 		return l
 
-	def getCountNamedMonsters(self, monsterType):
+	def getParticipantByID(self, ID, searchAliveOnly = 1):
+		''' Return a SpellBook-specific inheritant of Participant object.
 
-		c = 0
+		Arguments:
+		ID - integer, which is participantID.
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		An instance of a SpellBook-specific inheritant of Participant object.
+		'''
+		
+		for p in self.participantList:
+			if p.ID == ID:
+				if (not searchAliveOnly) or (searchAliveOnly and p.isAlive):
+					return p
+				else:
+					break
+	
+	def getMonsterByID(self, ID, searchAliveOnly = 1):
+		''' Return a SpellBook-specific inheritant of Monster object.
+
+		Arguments:
+		ID - integer, which is monsterID.
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
+
+		Return:
+		An instance of a SpellBook-specific inheritant of Monster object.
+		'''
+
 		for m in self.monsterList:
-			if m.monsterType == monsterType and m.name > '':
-				c += 1
-		return c
+			if m.ID == ID:
+				if (not searchAliveOnly) or (searchAliveOnly and m.isAlive):
+					return m
+				else:
+					break
 
-	def getNewMonsterName(self, monsterType):
+	def getMonsterByTurnAndHand(self, turnNum, handID, searchAliveOnly = 1):
+		''' Return a SpellBook-specific inheritant of Monster object.
+		This is used if the monster is summoned this turn, and it was originally targeted by hand ID.
+		# TODO - check delay monster cast fired on the same turn where another monster is cast with the same hand.
 
-		monsterName = ''
-		if monsterType in [1,2,3,4]:
-			count = self.getCountNamedMonsters(monsterType)
-			size = len(self.matchMonsterNames[monsterType])
-			monsterName = (self.getTextStingsByCode('nameMonsterExtra') * (count//size) 
-							+ self.matchMonsterNames[monsterType][count%size] 
-							+ ' ' + self.matchMonsterClasses[monsterType])
-		elif monsterType in [5,6]:
-			monsterName = self.matchMonsterNames[monsterType][0]
+		Arguments:
+		turnNum - integer, turn number.
+		handID - integer, ID of a hand that was used to summon a monster.
+		searchAliveOnly - boolean flag to search only for alive actors or for all actors.
 
-		return monsterName
+		Return:
+		An instance of a SpellBook-specific inheritant of Monster object.
+		'''
 
-	def getRandomOpponentID(self, pID):
-
-		return random.choice(self.getListOfOpponentsIDs(pID))
+		for m in self.monsterList:
+			if (m.summonerHandID == handID) and (m.summonTurn == turnNum):
+				if (not searchAliveOnly) or (searchAliveOnly and m.isAlive):
+					return m
+				else:
+					break
 
 	# SET functions
 
 	def setMatchStatus(self, status):
+		''' Update current match status.
+
+		Arguments:
+		status - boolean, {0: ongoing, 1: finished}
+		'''
 
 		self.matchStatus = status
 
-	def setCurrentTurn(self, turn):
+	def setCurrentTurn(self, turnNum):
+		''' Update current turn number.
 
-		self.currentTurn = turn
+		Arguments:
+		turnNum - integer, turn number.
+		'''
 
-	def setDestroyNowByID(self, ID):
+		self.currentTurn = turnNum
+
+	def setDestroyMonsterNowByID(self, ID):
+		''' Mark monster as dead.
+
+		Arguments:
+		ID - integer, monster ID
+		'''
 
 		for m in self.monsterList:
 			if m.isAlive and (m.ID == ID):
 				m.isAlive = 0
 				break
 
-	def setDestroyBeforeAttackByID(self, ID):
+	def setDestroyMonsterBeforeAttackByID(self, ID):
+		''' Flag monster to die this turn before attacks.
+		We do not kill them right away as they still might be a target of another spell or interact somehow.
+
+		Arguments:
+		ID - integer, monster ID
+		'''
 
 		if ID in self.getListOfMonstersIDs():
 			m = self.getMonsterByID(ID)
@@ -255,7 +433,13 @@ class MatchData:
 			m = self.getMonsterByTurnAndHand(self.currentTurn, ID)
 			m.setDestroyBeforeAttack()
 
-	def setDestroyEOTByID(self, ID):
+	def setDestroyActorEOTByID(self, ID):
+		''' Flag actor to die in the end of the turn.
+		They still get to attack or do something else.
+
+		Arguments:
+		ID - integer, actor ID
+		'''
 
 		for pID in self.getListOfParticipantsIDs():
 			if pID == ID:
@@ -276,6 +460,14 @@ class MatchData:
 				break
 
 	def setGestures(self, participantID, turnNum, gLH, gRH):
+		''' Save gestures made by participantID on turnNum
+
+		Arguments:
+		participantID - integer [1..8], a participant that wants to know IDs of their opponents
+		turnNum - integer, turn number.
+		gLH - str(1), left hand gesture
+		gRH - str(1), right hand gesture
+		'''
 
 		g = {
 				'gLH': gLH,
@@ -284,27 +476,60 @@ class MatchData:
 
 		self.matchGestures[participantID].update({turnNum: g})
 
+	def killMonstersBeforeAttack(self):
+		''' Set isAlive to 0 for monsters marked to be destroyed before attack phase.
+		'''
+
+		for m in self.monsterList:
+			if m.isAlive and (m.destroyBeforeAttack == 1):
+				m.isAlive = 0
+				self.addLogEntry(m.ID, 11, 'resultActorDies', name=m.name)
+
+	def killMonstersEOT(self):
+		''' Set isAlive to 0 for monsters marked to be destroyed in the end of turn.
+		'''
+
+		for m in self.monsterList:
+			if m.isAlive and (m.HP <= 0 or m.destroyEOT == 1):
+				m.isAlive = 0 
+				self.addLogEntry(m.ID, 11, 'resultActorDies', name = m.name)
+
+	def killParticipantsEOT(self):
+		''' Set isAlive to 0 for participants marked to be destroyed in the end of turn.
+		'''
+
+		for p in self.participantList:
+			if p.isAlive and (p.HP <= 0 or p.destroyEOT == 1):
+				p.isAlive = 0
+				self.addLogEntry(p.ID, 11, 'resultActorDies', name = p.name)	
+
 	def checkEOTMatchEnd(self):
+		''' End of Turn check for match end. Match end is triggered 
+		and match status is updated if all alive players belong to the same team.
+		'''
 		
-		l = [0] * 9 # max 8 teams, l[0] is for padding
+		# Make a list to flag teams still present in the match
+		# max 8 teams, l[0] and l[9] not used
+		l = [0] * self.handIDOffset
 		for p in self.participantList:
 			if p.isAlive:
 				l[p.teamID] = 1
 		
-		if sum(l) == 1:
+		# If more than one team left, do nothing.
 
+		# If only one team left, get tead ID, then get participant names, 
+		# and print names of all participants (even dead) of the team.
+		if sum(l) == 1:
 			teamWon = 0
 			for i in range(len(l)):
 				if l[i] == 1:
 					teamWon = i
 					break
-
 			names = []
 			if teamWon:
 				for p in self.participantList:
 					if p.teamID == teamWon:
-						names.append(p.name)
-			
+						names.append(p.name)			
 			if len(names) == 1:
 				namestr = names[0]
 				self.addLogEntry(p.ID, 12, 'resultActorVictorious', name = namestr)
@@ -313,12 +538,18 @@ class MatchData:
 				self.addLogEntry(p.ID, 12, 'resultTeamVictorious', name = namestr)
 			self.setMatchStatus(1)
 
+		# If no teams left, declare a draw.
 		elif sum(l) == 0:
-
 			self.addLogEntry(p.ID, 12, 'resultDraw')
 			self.setMatchStatus(1)
 
 	def giveSingleAttackOrder(self, m, attackID):
+		''' Process single attack order for a single monster.
+
+		Arguments:
+		m - an instance of SpellBook-specific Monster-inherited object
+		attackID - ID of attack target from player Orders.
+		'''
 
 		target = None
 		searchAliveOnly = 1
@@ -329,7 +560,6 @@ class MatchData:
 			# if there are no orders from previous turn as well
 			# choose random opponent as a target.
 			if attackIDprev == -1:
-				#attackID = random.choice(self.getListOfOpponentsIDs(m.controllerID))
 				attackID = self.getRandomOpponentID(m.controllerID)
 				target = self.getParticipantByID(attackID)
 			# else take orders from previous turn.
@@ -370,10 +600,14 @@ class MatchData:
 								attackname = targetname)
 
 	def giveAttackOrders(self, matchOrders):
+		''' Process portion of turn Orders related to attacks.
+
+		Arguments:
+		matchOrders - a list of Order-objects
+		'''
 
 		searchAliveOnly = 1
-		# checking all attack orders
-		#for participantID in playerOrders:
+		# checking all attack orders for participants acting this turn
 		for participantID in self.getListOfParticipantsIDsActiveThisTurn():
 			playerOrders = matchOrders.searchOrders(self.matchID, 
 									self.currentTurn, participantID)
@@ -386,15 +620,24 @@ class MatchData:
 					elif ID in self.getListOfParticipantsHandsIDs(searchAliveOnly):
 						m = self.getMonsterByTurnAndHand(self.currentTurn, ID)
 					# if object found, check check if order source is correct
-					# monsters won't listen anyone other than their controller
+					# ignore orders that do not come from anyone other than monster controller
 					if m and (m.controllerID == participantID):
 						attackID = playerOrders.attackOrders[ID]
 						self.giveSingleAttackOrder(m, attackID)
 
 	#TODO check code for addLogEntry(0 and consider implications for visibility
-	def addLogEntry(self, actorID, strType, strCode, name='', pronoun = '', 
-						targetname='', spellname='', attackname='', 
-						damage='', handname=''):
+	def addLogEntry(self, actorID, strType, strCode, name = '', pronoun = '', 
+						targetname = '', spellname = '', attackname = '', 
+						damage = '', handname = ''):
+		''' Log a game action.
+
+		Arguments:
+		actorID - integer, ID of actor related to the action (i.e. caster of a spell)
+		strType - integer, type of action, at the moment not well researched / follows RB colours
+		strCode - string, code to fetch unformatted string from localization files
+		name, pronoun, targetname, spellname, attackname, damage, handname - strings that 
+			are used to format string (fetched using strCode) later.
+		'''
 		
 		newLogID = len(self.matchLog)
 		logEntry = {'logID': newLogID, 'matchID': self.matchID, 
@@ -409,6 +652,11 @@ class MatchData:
 	# OUTPUT functions
 
 	def printMatchActorsStatus(self):
+		''' Output actor status, including name, HP, statuses, gestures (for participants), 
+		controller and attack target (for monsters), etc.
+
+		This is a placeholder that should be reworked for future front-end implementation.
+		'''
 
 		# TODO this should be modified to account for gestures visibility
 		for p in self.participantList:
@@ -420,8 +668,6 @@ class MatchData:
 				print('TURN:' + tstr)
 				print('  LH:B' + self.getGestureHistory(p.ID, 1, 1))
 				print('  RH:B' + self.getGestureHistory(p.ID, 2, 1))
-				#print('  LH:B' + self.matchGestures[p.ID]['gesturesLH'])
-				#print('  RH:B' + self.matchGestures[p.ID]['gesturesRH'])
 		for m in self.monsterList:
 			if m.isAlive:
 				controller = self.getParticipantByID(m.controllerID, 0)
@@ -434,6 +680,13 @@ class MatchData:
 				m.printMonsterStatus(controllerName, attackTargetName)
 
 	def printLogEntry(self, logID):
+		''' Format and output a log entry.
+
+		This is a placeholder that should be reworked for future front-end implementation.
+
+		Arguments:
+		logID - integer, ID of log entry
+		'''
 		
 		logEntry = self.matchLog[logID]
 
@@ -452,6 +705,13 @@ class MatchData:
 			pass
 
 	def printLogEntriesByTurn(self, turnNum):
+		''' Select log entried related to a specific turn and print them.
+
+		This is a placeholder that should be reworked for future front-end implementation.
+
+		Arguments:
+		turnNum - integer, turn number.
+		'''
 		
 		# TODO this should be modified to account for player visibility
 		for l in self.matchLog:

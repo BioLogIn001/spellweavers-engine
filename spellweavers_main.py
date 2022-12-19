@@ -49,7 +49,7 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Phase 2 - Combat
 
 	# Step 2.1 - remove monsters killed by fast spells
-	matchData.removeDeadMonstersBeforeAttack()
+	matchData.killMonstersBeforeAttack()
 
 	# Step 2.2 - determine attack targets
 	matchData.giveAttackOrders(matchOrders)
@@ -69,14 +69,14 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 	# Phase 3 - Clean-up
 
 	# Step 3.1 - remove monsters killed in combat or by slow spells
-	matchData.removeDeadMonstersEOT()
+	matchData.killMonstersEOT()
 
 	# Step 3.2 - check spell effects that occur EOT 
 	matchData.checkSicknessStatuses()
 	matchData.checkAntiSpellStatuses()
 
 	# Step 3.3 - remove players killed in combat or by spells	
-	matchData.removeDeadParticipants()
+	matchData.killParticipantsEOT()
 
 	# Step 3.4 - check for game over
 	matchData.checkEOTMatchEnd()
@@ -84,8 +84,8 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 		return
 
 	# Step 3.2 - check surrender and suicide
-	matchData.removeSurrenderedParticipants(matchData.currentTurn)
-	matchData.checkSuicides(matchOrders)
+	matchData.killSurrenderedParticipants(matchData.currentTurn)
+	matchData.killSuicidedParticipants(matchOrders)
 
 	# Step 3.3 - check for game over again, after surrenders
 	matchData.checkEOTMatchEnd()
@@ -93,7 +93,7 @@ def tmpMakeTurn(matchOrders, matchSpellBook, matchData):
 		return
 
 	# Step 3.4 - update effects on monsters
-	matchData.updateStatusesOnMonsters()
+	matchData.updateStatusesOnMonstersEOT()
 
 	# Step 3.5 - update effects on participants
 	matchData.updateStatusesOnParticipantsEOT()

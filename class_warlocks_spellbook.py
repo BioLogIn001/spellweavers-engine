@@ -1,5 +1,6 @@
 from class_spellbook import SpellBook
 
+
 class WarlocksSpellBook(SpellBook):
 	def __init__(self):
 
@@ -15,81 +16,92 @@ class WarlocksSpellBook(SpellBook):
 		self.maxSpellLength = 8
 
 		self.spellDefinitions = [
-{'ID': 1,'name':"Dispel Magic",'patterns':["cDPW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellDispelMagic'},
-{'ID': 2,'name':"Counter Spell",'patterns':["WPP","WWS"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellCounterSpell'},
-{'ID': 3,'name':"Magic Mirror",'patterns':["cw"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellMagicMirror'},
-{'ID': 4,'name':"Summon Goblin",'patterns':["SFW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellSummonGoblin'},
-{'ID': 5,'name':"Summon Ogre",'patterns':["PSFW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellSummonOgre'},
-{'ID': 6,'name':"Summon Troll",'patterns':["FPSFW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellSummonTroll'},
-{'ID': 7,'name':"Summon Giant",'patterns':["WFPSFW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellSummonGiant'},
-{'ID': 8,'name':"Summon Fire Elemental",'patterns':["cWSSW"],'defaultTarget':'nobody','duration':1,'startEffectNextTurn':0,'funcName':'SpellSummonFireElemental'},
-{'ID': 9,'name':"Summon Ice Elemental",'patterns':["cSWWS"],'defaultTarget':'nobody','duration':1,'startEffectNextTurn':0,'funcName':'SpellSummonIceElemental'},
-{'ID':10,'name':"Haste",'patterns':["PWPWWc"],'defaultTarget':'self','duration':3,'startEffectNextTurn':1,'funcName':'SpellHaste'},
-{'ID':11,'name':"Time Stop",'patterns':["SPPc","SPPFD"],'defaultTarget':'self','duration':1,'startEffectNextTurn':1,'funcName':'SpellTimeStop'},
-{'ID':12,'name':"Protection",'patterns':["WWP"],'defaultTarget':'self','duration':3,'startEffectNextTurn':0,'funcName':'SpellProtection'},
-{'ID':13,'name':"Resist Heat",'patterns':["WWFP"],'defaultTarget':'self','duration':9999,'startEffectNextTurn':0,'funcName':'SpellResistHeat'},
-{'ID':14,'name':"Resist Cold",'patterns':["SSFP"],'defaultTarget':'self','duration':9999,'startEffectNextTurn':0,'funcName':'SpellResistCold'},
-{'ID':15,'name':"Paralysis",'patterns':["FFF"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':1,'funcName':'SpellParalysis'},
-{'ID':16,'name':"Amnesia",'patterns':["DPP"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':1,'funcName':'SpellAmnesia'},
-{'ID':17,'name':"Fear",'patterns':["SWD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':1,'funcName':'SpellFear'},
-{'ID':18,'name':"Maladroitness",'patterns':["DSF"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':1,'funcName':'SpellMaladroitness'},
-{'ID':19,'name':"Charm Monster",'patterns':["PSDD"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellCharmMonster'},
-{'ID':20,'name':"Charm Person",'patterns':["PSDF"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':1,'funcName':'SpellCharmPerson'},
-{'ID':21,'name':"Disease",'patterns':["DSFFFc"],'defaultTarget':'opponent','duration':6,'startEffectNextTurn':1,'funcName':'SpellDisease'},
-{'ID':22,'name':"Poison",'patterns':["DWWFWD"],'defaultTarget':'opponent','duration':6,'startEffectNextTurn':1,'funcName':'SpellPoison'},
-{'ID':23,'name':"Cure Light Wounds",'patterns':["DFW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellCureLightWounds'},
-{'ID':24,'name':"Cure Heavy Wounds",'patterns':["DFPW"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellCureHeavyWounds'},
-{'ID':25,'name':"Anti-Spell",'patterns':["SPFP"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellAntiSpell'},
-{'ID':26,'name':"Blindness",'patterns':["DFWFd","DWFFd"],'defaultTarget':'opponent','duration':3,'startEffectNextTurn':1,'funcName':'SpellBlindness'},
-{'ID':27,'name':"Invisibility",'patterns':["PPws"],'defaultTarget':'self','duration':3,'startEffectNextTurn':1,'funcName':'SpellInvisibility'},
-{'ID':28,'name':"Permanency",'patterns':["SPFPSDW"],'defaultTarget':'self','duration':3,'startEffectNextTurn':1,'funcName':'SpellPermanency'},
-{'ID':29,'name':"Delay Effect",'patterns':["DWSSSP"],'defaultTarget':'self','duration':3,'startEffectNextTurn':1,'funcName':'SpellDelayEffect'},
-{'ID':30,'name':"Remove Enchantment",'patterns':["PDWP"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellRemoveEnchantment'},
-{'ID':31,'name':"Shield",'patterns':["P"],'defaultTarget':'self','duration':1,'startEffectNextTurn':0,'funcName':'SpellShield'},
-{'ID':32,'name':"Magic Missile",'patterns':["SD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellMagicMissile'},
-{'ID':33,'name':"Cause Light Wounds",'patterns':["WFP"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellCauseLightWounds'},
-{'ID':34,'name':"Cause Heavy Wounds",'patterns':["WPFD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellCauseHeavyWounds'},
-{'ID':35,'name':"Fireball",'patterns':["FSSDD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellFireball'},
-{'ID':36,'name':"Lightning Bolt",'patterns':["DFFDD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellLightningBolt'},
-{'ID':37,'name':"Clap of Lightning",'patterns':["WDDc"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellClapOfLightning'},
-{'ID':38,'name':"Finger of Death",'patterns':["PWPFSSSD"],'defaultTarget':'opponent','duration':1,'startEffectNextTurn':0,'funcName':'SpellFingerOfDeath'},
-{'ID':39,'name':"Fire Storm",'patterns':["SWWc"],'defaultTarget':'nobody','duration':1,'startEffectNextTurn':0,'funcName':'SpellFireStorm'},
-{'ID':40,'name':"Ice Storm",'patterns':["WSSc"],'defaultTarget':'nobody','duration':1,'startEffectNextTurn':0,'funcName':'SpellIceStorm'}
+{'ID': 1,'name':"Dispel Magic",'patterns':["cDPW"],'defaultTarget':'self','duration':1,'funcName':'SpellDispelMagic'},
+{'ID': 2,'name':"Counter Spell",'patterns':["WPP","WWS"],'defaultTarget':'self','duration':1,'funcName':'SpellCounterSpell'},
+{'ID': 3,'name':"Magic Mirror",'patterns':["cw"],'defaultTarget':'self','duration':1,'funcName':'SpellMagicMirror'},
+{'ID': 4,'name':"Summon Goblin",'patterns':["SFW"],'defaultTarget':'self','duration':1,'funcName':'SpellSummonGoblin'},
+{'ID': 5,'name':"Summon Ogre",'patterns':["PSFW"],'defaultTarget':'self','duration':1,'funcName':'SpellSummonOgre'},
+{'ID': 6,'name':"Summon Troll",'patterns':["FPSFW"],'defaultTarget':'self','duration':1,'funcName':'SpellSummonTroll'},
+{'ID': 7,'name':"Summon Giant",'patterns':["WFPSFW"],'defaultTarget':'self','duration':1,'funcName':'SpellSummonGiant'},
+{'ID': 8,'name':"Summon Fire Elemental",'patterns':["cWSSW"],'defaultTarget':'nobody','duration':1,'funcName':'SpellSummonFireElemental'},
+{'ID': 9,'name':"Summon Ice Elemental",'patterns':["cSWWS"],'defaultTarget':'nobody','duration':1,'funcName':'SpellSummonIceElemental'},
+{'ID':10,'name':"Haste",'patterns':["PWPWWc"],'defaultTarget':'self','duration':3,'funcName':'SpellHaste'},
+{'ID':11,'name':"Time Stop",'patterns':["SPPc","SPPFD"],'defaultTarget':'self','duration':1,'funcName':'SpellTimeStop'},
+{'ID':12,'name':"Protection",'patterns':["WWP"],'defaultTarget':'self','duration':3,'funcName':'SpellProtection'},
+{'ID':13,'name':"Resist Heat",'patterns':["WWFP"],'defaultTarget':'self','duration':9999,'funcName':'SpellResistHeat'},
+{'ID':14,'name':"Resist Cold",'patterns':["SSFP"],'defaultTarget':'self','duration':9999,'funcName':'SpellResistCold'},
+{'ID':15,'name':"Paralysis",'patterns':["FFF"],'defaultTarget':'opponent','duration':1,'funcName':'SpellParalysis'},
+{'ID':16,'name':"Amnesia",'patterns':["DPP"],'defaultTarget':'opponent','duration':1,'funcName':'SpellAmnesia'},
+{'ID':17,'name':"Fear",'patterns':["SWD"],'defaultTarget':'opponent','duration':1,'funcName':'SpellFear'},
+{'ID':18,'name':"Maladroitness",'patterns':["DSF"],'defaultTarget':'opponent','duration':1,'funcName':'SpellMaladroitness'},
+{'ID':19,'name':"Charm Monster",'patterns':["PSDD"],'defaultTarget':'self','duration':1,'funcName':'SpellCharmMonster'},
+{'ID':20,'name':"Charm Person",'patterns':["PSDF"],'defaultTarget':'opponent','duration':1,'funcName':'SpellCharmPerson'},
+{'ID':21,'name':"Disease",'patterns':["DSFFFc"],'defaultTarget':'opponent','duration':6,'funcName':'SpellDisease'},
+{'ID':22,'name':"Poison",'patterns':["DWWFWD"],'defaultTarget':'opponent','duration':6,'funcName':'SpellPoison'},
+{'ID':23,'name':"Cure Light Wounds",'patterns':["DFW"],'defaultTarget':'self','duration':1,'funcName':'SpellCureLightWounds'},
+{'ID':24,'name':"Cure Heavy Wounds",'patterns':["DFPW"],'defaultTarget':'self','duration':1,'funcName':'SpellCureHeavyWounds'},
+{'ID':25,'name':"Anti-Spell",'patterns':["SPFP"],'defaultTarget':'opponent','duration':1,'funcName':'SpellAntiSpell'},
+{'ID':26,'name':"Blindness",'patterns':["DFWFd","DWFFd"],'defaultTarget':'opponent','duration':3,'funcName':'SpellBlindness'},
+{'ID':27,'name':"Invisibility",'patterns':["PPws"],'defaultTarget':'self','duration':3,'funcName':'SpellInvisibility'},
+{'ID':28,'name':"Permanency",'patterns':["SPFPSDW"],'defaultTarget':'self','duration':3,'funcName':'SpellPermanency'},
+{'ID':29,'name':"Delay Effect",'patterns':["DWSSSP"],'defaultTarget':'self','duration':3,'funcName':'SpellDelayEffect'},
+{'ID':30,'name':"Remove Enchantment",'patterns':["PDWP"],'defaultTarget':'opponent','duration':1,'funcName':'SpellRemoveEnchantment'},
+{'ID':31,'name':"Shield",'patterns':["P"],'defaultTarget':'self','duration':1,'funcName':'SpellShield'},
+{'ID':32,'name':"Magic Missile",'patterns':["SD"],'defaultTarget':'opponent','duration':1,'funcName':'SpellMagicMissile'},
+{'ID':33,'name':"Cause Light Wounds",'patterns':["WFP"],'defaultTarget':'opponent','duration':1,'funcName':'SpellCauseLightWounds'},
+{'ID':34,'name':"Cause Heavy Wounds",'patterns':["WPFD"],'defaultTarget':'opponent','duration':1,'funcName':'SpellCauseHeavyWounds'},
+{'ID':35,'name':"Fireball",'patterns':["FSSDD"],'defaultTarget':'opponent','duration':1,'funcName':'SpellFireball'},
+{'ID':36,'name':"Lightning Bolt",'patterns':["DFFDD"],'defaultTarget':'opponent','duration':1,'funcName':'SpellLightningBolt'},
+{'ID':37,'name':"Clap of Lightning",'patterns':["WDDc"],'defaultTarget':'opponent','duration':1,'funcName':'SpellClapOfLightning'},
+{'ID':38,'name':"Finger of Death",'patterns':["PWPFSSSD"],'defaultTarget':'opponent','duration':1,'funcName':'SpellFingerOfDeath'},
+{'ID':39,'name':"Fire Storm",'patterns':["SWWc"],'defaultTarget':'nobody','duration':1,'funcName':'SpellFireStorm'},
+{'ID':40,'name':"Ice Storm",'patterns':["WSSc"],'defaultTarget':'nobody','duration':1,'funcName':'SpellIceStorm'}
 ]
 
 		for spellDefinition in self.spellDefinitions:
 			self.addSpell(spellDefinition)
 
-		#SpellStack.__init__(self)
-
 	def getListOfIDsOfPermanentableSpells(self):
+		''' Return a list of spell IDs that can be made permanent:
+		Haste, Protection, Paralysis, Amnesia, Maladroitness, Fear, Charm Person, 
+		Blindness, Invisibility, Permanency, Delay Effect
+		'''
 
-		# Haste, Protection, Paralysis, Amnesia, Maladroitness, Fear, Charm Person, Blindness, Invisibility, Permanency, Delay Effect
-		return [10,12,15,16,17,18,20,26,27,28,29]
+		return [10, 12, 15, 16, 17, 18, 20, 26, 27, 28, 29]
 
 	def getListOfIDsOfMindSpells(self):
+		''' Return a list of spell IDs that are considered mind spells:
+		Paralysis, Amnesia, Fear, Maladroitness, Charm Monster, Charm Person
+		'''
 
-		# Paralysis, Amnesia, Fear, Maladroitness, Charm Monster, Charm Person
 		return [15,16,17,18,19,20]
 
 	def getListOfIDsOfStormSpells(self):
+		''' Return a list of spell IDs that are considered storms:
+		Fire Storm, Ice Storm
+		'''
 
-		# Fire Storm, Ice Storm
 		return [39, 40]
 
 	def getListOfIDsOfDispelMagicSpells(self):
+		''' Return a list of spell IDs that are considered Dispel Magic:
+		Dispel Magic
+		'''
 
-		# Dispel Magic
 		return [1]
 
 	def getListOfIDsOfFireStormSpells(self):
+		''' Return a list of spell IDs that are considered Fire Storm:
+		Fire Storm
+		'''
 
-		# Fire Storm
 		return [39]
 
 	def getListOfIDsOfIceStormSpells(self):
+		''' Return a list of spell IDs that are considered Ice Storm:
+		Ice Storm
+		'''
 
-		# Ice Storm
 		return [40]
 
 	def effectParalysis(self, gesture):
@@ -119,57 +131,59 @@ class WarlocksSpellBook(SpellBook):
 		return newGesture
 
 	def logEffectsSOT(self, matchOrders, matchData):
+		''' Log messages related to effects that are checked at the Start of the Turn
 
-		#if matchData.currentTurnType == 3:
+		Arguments:
+		matchOrders -- object, Orders-inherited
+		matchData -- object, MatchData-inherited
+		'''
+
+		# Log entries for timestopped and hasted turns
 		if matchData.isCurrentTurnTimestopped():
 			matchData.addLogEntry(0, 7, 'effectTimeStop')
-
-		#if matchData.currentTurnType == 2:
 		if matchData.isCurrentTurnHasted():
 			matchData.addLogEntry(0, 7, 'effectHaste')
 
-		#if matchData.currentTurnType in [1, 2]: # ignore effects on timestop turn
+		# Check other turn effects
+		# Ignore all effects on timestopped turn
 		if not matchData.isCurrentTurnTimestopped():
 			for pID in matchData.getListOfParticipantsIDs():
 				p = matchData.getParticipantByID(pID)
 				
+				# Check participant for Disease and Poison
 				if p.affectedByDisease():
 					if p.statuses['Disease'] in [1, 2, 3, 4, 5, 6]:
 						strtmp='effectSickness'+str(p.statuses['Disease'])
 						matchData.addLogEntry(p.ID, 9, strtmp, 
-									name = p.name)
-				
+									name = p.name)				
 				if p.affectedByPoison():
 					if p.statuses['Poison'] in [1, 2, 3, 4, 5, 6]:
 						strtmp='effectSickness'+str(p.statuses['Poison'])
 						matchData.addLogEntry(p.ID, 9, strtmp, 
 									name = p.name)
 
+				# Check participant for mindspells
 				if p.affectedByParalysis():
 					if p.paralyzedHandID == p.getLHID():
 						handname = matchData.getTextStingsByCode('nameLeftHand')
-					#elif paralyzeHandID == p.getRHID():
+					# Default to RH para if for some reasons there were no clear order
 					else:
 						handname = matchData.getTextStingsByCode('nameRightHand')
 					matchData.addLogEntry(p.ID, 8, 'effectParalysis1', 
 												targetname = p.name, handname = handname)
-
 				if p.affectedByAmnesia():
 					matchData.addLogEntry(p.ID, 8, 'effectAmnesia1', 
 												targetname = p.name)
-
 				if p.affectedByFear():
 					matchData.addLogEntry(p.ID, 8, 'effectFear1', 
 												targetname = p.name)
-
 				if p.affectedByMaladroitness():
 					matchData.addLogEntry(p.ID, 8, 'effectMaladroitness1', 
 												targetname = p.name)
-
 				if p.affectedByCharmPerson():
 					if p.charmedHandID == p.getLHID():
 						handname = matchData.getTextStingsByCode('nameLeftHand')
-					#elif ordersTurn[p.charmedByID]['charmOrders'][p.RHID]:
+					# Default to RH charm if for some reasons there were no clear order
 					else:
 						handname = matchData.getTextStingsByCode('nameRightHand')
 					#TODO we need to pass here info if the charmed gesture was the same as intended.
@@ -180,13 +194,22 @@ class WarlocksSpellBook(SpellBook):
 												targetname = p.name, pronoun = p.pronounC, handname = handname)
 
 	def logGestureMessages(self, matchData):
+		''' Log messages related to shown gestures
+
+		Arguments:
+		matchData -- object, MatchData-inherited
+		'''
 
 		for participantID in matchData.getListOfParticipantsIDsActiveThisTurn():
 			p = matchData.getParticipantByID(participantID)
+			# For each participant taking action this turn get gestures
 			gestureLH = matchData.getGestureLast(participantID, 1)
 			gestureRH = matchData.getGestureLast(participantID, 2)
+			# Get respective unformatted text strings
 			gestureTexts = matchData.getGestureLogEntry(gestureLH, gestureRH)
 			handname = matchData.getTextStingsByCode('nameLeftHand')
+			# Log entried for LH (and RH if available)
+			# For Warlocks, RH is omitted in case of a clap
 			matchData.addLogEntry(p.ID, 1, gestureTexts[0], 
 											name = p.name, pronoun = p.pronounC, handname = handname)
 			if gestureTexts[1]:
@@ -276,7 +299,17 @@ class WarlocksSpellBook(SpellBook):
 			matchData.addGestures(participantID, matchData.currentTurn, gestureLH, gestureRH)
 
 	def makePrecastTargetChecks(self, spell, matchData, checkBlindness = 1, checkInvisibility = 1, checkMMirror = 1):
+		''' Make pre-cast checks for the spell target.
+		The first type of checks is checking target ID (hand, monster, participant) and getting target object.
+		The second type of checks is target visibility and mirrors.
 
+		Arguments:
+		spell -- Spell object, spell to be checked
+		matchData -- WarlocksMatchData object, match data
+		checkBlindness, checkInvisibility, checkMMirror -- flags to ignore or trigger specific checks
+		'''
+
+		# For timestopped turns all existing effects are ignored.
 		if matchData.isCurrentTurnTimestopped():
 			checkBlindness = 0
 			checkInvisibility = 0
@@ -288,6 +321,7 @@ class WarlocksSpellBook(SpellBook):
 		# Consider maybe reworking and creating a complex message mechanism for cast report?
 		caster = matchData.getActorByID(spell.casterID)
 
+		# Check if target is a hand ID.
 		if spell.targetID in matchData.getListOfParticipantsHandsIDs():
 			# if the spell is cast at a hand, there is not need to check anything else ATM
 			if spell.targetID % 2 == 1:
@@ -302,7 +336,7 @@ class WarlocksSpellBook(SpellBook):
 								targetname = handowner.name,
 								pronoun = caster.pronounC,
 								handname = handname)
-
+		# Check if target is a monster.
 		elif spell.targetID in matchData.getListOfMonstersIDs():
 			# If spell is cast at monster, we only need to check for 
 			# Blindness and MMirror, since monsters cannot be invisible
@@ -312,17 +346,24 @@ class WarlocksSpellBook(SpellBook):
 								name = caster.name, 
 								spellname = spell.name, 
 								targetname = target.name)
+			# If a target is covered by a mirror, then it gets tricky.
 			elif (spell.casterID != spell.targetID) and checkMMirror and target.affectedByMMirror():
+				# If spell.mirrored flag is not set, we log spell cast message
 				if spell.mirrored == 0:
 					matchData.addLogEntry(caster.ID, 2, 'castGeneral', 
 									name = caster.name, 
 									spellname = spell.name, 
 									targetname = target.name)
+				# If spell.mirrored flag is set, this is the second time this function was called
+				# And both caster and target are covered byu mirrors.
+				# We dissolve the spell then to prevent endless loop.
 				if spell.mirrored > 0:
 					matchData.addLogEntry(caster.ID, 5, 'castGeneralDoubleMagicMirror',
 								name = caster.name, 
 								spellname = spell.name, 
 								targetname = target.name)
+				# If we are still on the first iteration, then we mark the spell as mirrored
+				# and check the spell again after reversing caster and target IDs.
 				else:
 					spell.mirrored = 1
 					spell.casterID = spell.targetID
@@ -331,6 +372,7 @@ class WarlocksSpellBook(SpellBook):
 								spellname = spell.name, 
 								targetname = target.name)
 					self.makePrecastTargetChecks(spell, matchData)
+			# Caster sees the target with no mirrors between them, hooray
 			else:
 				spell.resolve = 1
 				if spell.mirrored == 0:
@@ -345,7 +387,8 @@ class WarlocksSpellBook(SpellBook):
 										spellname = spell.name, 
 										pronoun = caster.pronounC,
 										targetname = target.name)
-
+		# Check if target is a participant.
+		# Same logic as for monsters above, but with added invisibility checks.
 		elif spell.targetID in matchData.getListOfParticipantsIDs():
 			target = matchData.getParticipantByID(spell.targetID)
 			if (spell.casterID != spell.targetID) and checkBlindness and caster.affectedByBlindness():
@@ -636,7 +679,7 @@ class WarlocksSpellBook(SpellBook):
 			if fireStormsThisTurn:
 				# If Firestorm(s) were cast and Ice Elemental present, absorb elem
 				for e in fireElementalIDs:
-					matchData.setDestroyNowByID(e)
+					matchData.setDestroyMonsterNowByID(e)
 				elemname = matchData.matchMonsterNames[6][0]
 				matchData.addLogEntry(0, 10, 'effectElementalAbsorbedByStorm', 
 										name = elemname)
@@ -646,14 +689,14 @@ class WarlocksSpellBook(SpellBook):
 					if s.resolve == 1 and s.ID in self.getListOfIDsOfIceStormSpells():
 						s.resolve = 0
 				for e in fireElementalIDs:
-					matchData.setDestroyNowByID(e)
+					matchData.setDestroyMonsterNowByID(e)
 				matchData.addLogEntry(0, 10, 'effectIceStormFireElementalCancel')
 
 		if iceElementalExists:
 			if iceStormsThisTurn:
 				# If Icestorm(s) were cast and Ice Elemental present, absorb elem
 				for e in iceElementalIDs:
-					matchData.setDestroyNowByID(e)
+					matchData.setDestroyMonsterNowByID(e)
 				elemname = matchData.matchMonsterNames[6][0]
 				matchData.addLogEntry(0, 10, 'effectElementalAbsorbedByStorm', 
 										name = elemname)
@@ -663,8 +706,25 @@ class WarlocksSpellBook(SpellBook):
 					if s.resolve == 1 and s.ID in self.getListOfIDsOfFireStormSpells():
 						s.resolve = 0
 				for e in iceElementalIDs:
-					matchData.setDestroyNowByID(e)
+					matchData.setDestroyMonsterNowByID(e)
 				matchData.addLogEntry(0, 10, 'effectFireStormIceElementalCancel')
+
+	# SPELL CAST section
+
+	''' All spells are cast in two stage - 'cast' (or 'fired' or 'started') and 'resolve'. 
+	This is because some spells interact with each other before taking effect 
+	(for example, Ice Storm and Fire Storm negate each other and produce a single message).
+	This means we have to 'start' casting all spells, then take note of such collisions, then resolve all.
+
+	However, this approach had to be modified due to the way targetting works (specifically we need 
+	to track effects on monsters that are not yet summoned - and might not be resolved - 
+	and were targeted by hand ID).
+
+	To avoid having additional target list that would have to be mapped to existing targets later,
+	we not resolve Dispel Magic, CounterSpell, Magic Mirror and all Summons (i.e. spell with IDs 1..9) 
+	during cast phase, then do checks, then resolve everything else. It is not elegant, but it gets job done.
+
+	'''
 
 	def castSpellDispelMagic(self, spell, matchData):
 		
@@ -817,14 +877,6 @@ class WarlocksSpellBook(SpellBook):
 		
 		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 
-		#caster = matchData.getParticipantByID(spell.casterID)
-		#target = matchData.getActorByID(spell.targetID)
-		#if target is not None:
-		#	targetname = target.name
-		#else:
-		#	targetname = matchData.getTextStingsByCode('nameNobody')
-		#matchData.addLogEntry(spell.casterID, 4, 'castFireElementalResolved', 
-		#							name = caster.name, targetname = targetname)
 		monsterType = 5
 		self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
@@ -836,14 +888,6 @@ class WarlocksSpellBook(SpellBook):
 
 		self.makePrecastTargetChecks(spell, matchData, 0, 0, 0)
 		
-		#caster = matchData.getParticipantByID(spell.casterID)
-		#target = matchData.getActorByID(spell.targetID)
-		#if target is not None:
-		#	targetname = target.name
-		#else:
-		#	targetname = matchData.getTextStingsByCode('nameNobody')
-		#matchData.addLogEntry(spell.casterID, 4, 'castIceElementalResolved', 
-		#							name = caster.name, targetname = targetname)
 		monsterType = 6
 		self.resolveSpellSummonMonster(spell, monsterType, matchData)
 
@@ -852,45 +896,50 @@ class WarlocksSpellBook(SpellBook):
 		return
 
 	def resolveSpellSummonMonster(self, spell, monsterType, matchData):
+		''' This is template monster summon function that is called by
+		specific monster summon functions.
+		'''
 		
+		# Get random pronouns and create a temporary monster.
 		pronouns = matchData.getPronouns()
 		newMonster = matchData.createMonster(spell.casterID, monsterType, 
 										spell.casterID, 
 										spell.casterID * matchData.handIDOffset + spell.usedHand, 
 										spell.castTurn,
 										pronouns[0], pronouns[1], pronouns[2])
-		#p = matchData.getParticipantByID(spell.casterID)
 
+		# For Goblins, Ogres, Trolls, Giants
 		if monsterType in [1,2,3,4]:
 			target = matchData.getActorByID(spell.targetID)
+			# Determine monster controller - if monster is summoned 
+			# at another monster, they share controller
 			if target.type == 1: #player
 				newMonster.controllerID = target.ID
 			elif target.type == 2: #monster
 				newMonster.controllerID = target.controllerID
 			controller = matchData.getParticipantByID(newMonster.controllerID)
 			monsterID = matchData.getNextMonsterID()
+			# Get new ID
 			newMonster.setIDs(monsterID)
-			orderedtargetID = -1
-			#if orderedtargetID == -1:
-			orderedtargetID = matchData.getRandomOpponentID(controller.ID)
-			#orderedtargetID = random.choice(matchData.getListOfOpponentsIDs(controller.ID))
-			newMonster.attackID = orderedtargetID
+			# Get a random attack target (might be overridden with orders later)
+			newMonster.attackID = matchData.getRandomOpponentID(controller.ID)
+			# Get name
 			name = matchData.getNewMonsterName(monsterType)
 			newMonster.setName(name)
-
+			# Add monster to the list and log the event
 			matchData.monsterList.append(newMonster)
 			matchData.addLogEntry(spell.casterID, 3, 'castSummonMonsterResolved', 
 								name = controller.name, targetname=newMonster.name)
 	
+		# For Fire and Ice elementals
 		elif monsterType in [5,6]:
-		
-			#spell.targetID = 0
 			newMonster.controllerID = spell.casterID
+			# Check for other elems present on the field.
 			fireElementalIDs = matchData.getListOfMonstersByType(5)
 			fireElementalExists = len(fireElementalIDs)
 			iceElementalIDs = matchData.getListOfMonstersByType(6)
 			iceElementalExists = len(iceElementalIDs)
-			#remove previous elem of the same type right now
+			# Remove previous elem of the same type right now
 			if monsterType == 5 and fireElementalExists: #there are previous fire elems
 				for e in fireElementalIDs:
 					elem = matchData.getMonsterByID(e)
@@ -900,12 +949,13 @@ class WarlocksSpellBook(SpellBook):
 					elem = matchData.getMonsterByID(e)
 					elem.setDestroyNow()
 
+			# Request ID and name
 			monsterID = matchData.getNextMonsterID()
 			newMonster.setIDs(monsterID)
 			name = matchData.getNewMonsterName(monsterType)
 			newMonster.setName(name)
+			# Add monster to the list and log the event
 			matchData.monsterList.append(newMonster)
-			#aliveMonstersIDs.append(newMonster.ID)
 			if monsterType == 5:
 				matchData.addLogEntry(spell.casterID, 4, 'castFireElementalResolved2')
 				if fireElementalExists: #there are previous fire elems
@@ -915,7 +965,8 @@ class WarlocksSpellBook(SpellBook):
 				if iceElementalExists: #there are previous ice elems
 					matchData.addLogEntry(spell.casterID, 6, 'effectIceElementalsMerge')
 
-			#if both types of elems present, mark them for death before attacks
+			# If both types of elems present, mark them for death before attacks
+			# We do not kill them now because other elems might resolve later, and they need to merge
 			fireElementalIDs = matchData.getListOfMonstersByType(5)
 			fireElementalExists = len(fireElementalIDs)
 			iceElementalIDs = matchData.getListOfMonstersByType(6)
@@ -923,9 +974,11 @@ class WarlocksSpellBook(SpellBook):
 
 			if fireElementalExists and iceElementalExists:
 				for e in fireElementalIDs:
-					matchData.setDestroyBeforeAttackByID(e)
+					matchData.setDestroyMonsterBeforeAttackByID(e)
 				for e in iceElementalIDs:
-					matchData.setDestroyBeforeAttackByID(e)
+					matchData.setDestroyMonsterBeforeAttackByID(e)
+				# TODO it seems like if multiple elems are cast on the same turn, this message would trigger many times.
+				# Check and move to post-cast checks (to storms).
 				matchData.addLogEntry(spell.casterID, 10, 'effectFireElementalIceElementalCancel')
 			
 	def castSpellHaste(self, spell, matchData):
@@ -1006,7 +1059,7 @@ class WarlocksSpellBook(SpellBook):
 			matchData.addLogEntry(spell.casterID, 10, 'castResistHeatCountered', 
 							targetname = target.name)
 		elif target.type == 2 and target.monsterType == 5:
-			matchData.setDestroyBeforeAttackByID(spell.targetID)
+			matchData.setDestroyMonsterBeforeAttackByID(spell.targetID)
 			matchData.addLogEntry(spell.casterID, 6, 'castResistHeatDestroysFireElemental')
 		else:
 			target.statuses['ResistHeat'] = spell.duration
@@ -1026,7 +1079,7 @@ class WarlocksSpellBook(SpellBook):
 			matchData.addLogEntry(spell.casterID, 10, 'castResistColdCountered', 
 							targetname = target.name)
 		elif target.type == 2 and target.monsterType == 6:
-			matchData.setDestroyBeforeAttackByID(spell.targetID)
+			matchData.setDestroyMonsterBeforeAttackByID(spell.targetID)
 			matchData.addLogEntry(spell.casterID, 6, 'castResistColdDestroysIceElemental')
 		else:
 			target.statuses['ResistCold'] = spell.duration
@@ -1198,7 +1251,7 @@ class WarlocksSpellBook(SpellBook):
 							targetname = target.name)
 		else:
 			if target.type == 2:
-				matchData.setDestroyEOTByID(spell.targetID)
+				matchData.setDestroyActorEOTByID(spell.targetID)
 				target.statuses[sicknessType] = 1
 				matchData.addLogEntry(spell.casterID, 9, 'effectSickness1', 
 								name = target.name)
@@ -1303,7 +1356,7 @@ class WarlocksSpellBook(SpellBook):
 				matchData.addLogEntry(spell.casterID, 8, 'castBlindnessResolved', 
 								targetname = target.name)
 			elif target.type == 2: #monster
-				matchData.setDestroyBeforeAttackByID(spell.targetID)
+				matchData.setDestroyMonsterBeforeAttackByID(spell.targetID)
 				matchData.addLogEntry(spell.casterID, 11, 'castBlindnessResolvedMonster', 
 								targetname = target.name)
 
@@ -1325,7 +1378,7 @@ class WarlocksSpellBook(SpellBook):
 				matchData.addLogEntry(spell.casterID, 8, 'castInvisibilityResolved', 
 								targetname = target.name)
 			elif target.type == 2: #monster
-				matchData.setDestroyBeforeAttackByID(spell.targetID)
+				matchData.setDestroyMonsterBeforeAttackByID(spell.targetID)
 				matchData.addLogEntry(spell.casterID, 11, 'castInvisibilityResolvedMonster', 
 								targetname = target.name)
 
@@ -1383,7 +1436,7 @@ class WarlocksSpellBook(SpellBook):
 				matchData.addLogEntry(spell.casterID, 8, 'castRemoveEnchantmentResolved', 
 								targetname = target.name)
 			elif target.type == 2: #monster
-				matchData.setDestroyEOTByID(spell.targetID)
+				matchData.setDestroyActorEOTByID(spell.targetID)
 				matchData.addLogEntry(spell.casterID, 11, 'castRemoveEnchantmentResolvedMonster', 
 								targetname = target.name)
 
@@ -1469,7 +1522,7 @@ class WarlocksSpellBook(SpellBook):
 							targetname = target.name)
 		else:
 			if target.type == 2 and target.monsterType == 6:
-				matchData.setDestroyBeforeAttackByID(spell.targetID)
+				matchData.setDestroyMonsterBeforeAttackByID(spell.targetID)
 				matchData.addLogEntry(spell.casterID, 11, 'castFireballIceElemental')
 			elif (not matchData.isCurrentTurnTimestopped()) and target.affectedByResistHeat():
 				matchData.addLogEntry(spell.casterID, 7, 'castFireballResistHeat', 
@@ -1536,7 +1589,7 @@ class WarlocksSpellBook(SpellBook):
 			#if target.type == 2:
 			#	matchData.setDestroyEOTByID(spell.targetID)
 			#elif target.type == 1:
-			matchData.setDestroyEOTByID(spell.targetID)
+			matchData.setDestroyActorEOTByID(spell.targetID)
 			matchData.addLogEntry(spell.casterID, 9, 'castFingerOfDeathResolved', 
 							targetname = target.name)		
 

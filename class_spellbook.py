@@ -3,16 +3,24 @@ import random
 
 
 class Spell:
+	''' Class for Spells (duh).
+
+	Each spell has a lot of stuff, see comments below for now.
+	'''
 
 	def __init__(self, spellID, spellName, spellGestures, 
 				spellDefaultTarget, spellDuration, spellbookDictionary):
-				#spellDefaultTarget, spellDuration, startEffectNextTurn, spellbookDictionary):
 
+		# In current implementation, spell ID = spell priority, the smaller ID = the earlier spell is cast
 		self.ID = spellID
+		# A string with spell name
+		# TODO - fetch spell names from loc files
 		self.name = spellName
+		# A string with default target types {nobody, self, opponent}
 		self.defaultTarget = spellDefaultTarget
+		# Integer, spell duration in turns
 		self.duration = spellDuration
-		#self.startEffectNextTurn = startEffectNextTurn # only is target is participant
+		# Gesture pattern(s) that can be used to cast this spell
 		self.patterns = []
 
 		# Transform ingame pattern notation to (reversed) patterns for both hands.
@@ -35,15 +43,25 @@ class Spell:
 						'handsRequired': requiresBothHandsTmp}
 			self.patterns.append(pattern)
 
+		# Dictionary entry with info about pattern used to cast an instance of a spell
 		self.usedPattern = {}
-		self.casterID = 0
-		self.targetID = 0
-		self.usedHand = 0
-		self.castTurn = 0
-		self.mirrored = 0
-		self.delayed = 0
-		self.resolve = 0
 
+		# Integer ID of caster
+		self.casterID = 0
+		# Integer ID of target
+		self.targetID = 0
+		# Integer [1, 2] of [left, right] hand used to cast the spell
+		self.usedHand = 0
+		# Integer, number of the turn on which the spell was cast
+		self.castTurn = 0
+		# Boolean flag to mark spell for future resolution
+		self.resolve = 0
+		# Boolean flag to check if the spell was mirrored during the resolution
+		self.mirrored = 0
+		# Boolean flag to check if the spell was delayed and later fired
+		self.delayed = 0
+
+	'''
 	def printSpellDataTmp(self):
 
 		print('ID: ' + str(self.ID) 
@@ -53,31 +71,46 @@ class Spell:
 			+ ' UsedHand: ' + str(self.usedHand) 
 			+ ' castTurn: ' + str(self.castTurn) 
 			+ ' Resolve: ' + str(self.resolve))
+	'''
 
 
 class SpellBook:
+	''' Basic SpellBook class. To be inherited by different spellbook implementations.
+
+	Mostly has spell roster and gesture dictionary (for the match), 
+	and two heaps and a stack of spells to cast (for the turn)
+	'''
 
 	def __init__(self, spellbookTitle, spellbookDictionary):
 		
 		self.title = spellbookTitle
+		# Dictionary of possible gestures
 		self.dictionary = spellbookDictionary
+		# List of Spell instances possible for this spellbook
 		self.spells = []
 
-		self.stack = []
+		# Lists of Spell instances that were matched with gestures on a specific turn for a specific player
 		self.possibleSpellsLH = []
 		self.possibleSpellsRH = []
+
+		# List of Spell instances that were selected to cast for a specific turn
+		self.stack = []
 
 		# default value to be overridden by custom spellbooks
 		self.maxSpellLength = 10
 
 	def addSpell(self, spellDefinition):
+		''' Import spell information and populate self.spells
+
+		Arguments:
+		spellDefinition - a dictionary with spell definitions
+		'''
 		
 		spell = Spell(spellDefinition['ID'], 
 					  	spellDefinition['name'], 
 						spellDefinition['patterns'], 
 						spellDefinition['defaultTarget'], 
 						spellDefinition['duration'],
-						#spellDefinition['startEffectNextTurn']
 						self.dictionary)
 		self.spells.append(spell)
 
@@ -90,7 +123,7 @@ class SpellBook:
 		orderTargetID -- int, targetID submitted by the participant
 		spellDefaultTarget -- str, default target type of the spell (self, opponent, nobody)
 		participantID -- int, ID of caster
-		matchData -- WarlocksMatchData object, match data
+		matchData -- MatchData-inherited object, match data
 
 		Returns:
 		targetID -- int, selected spell target
@@ -116,12 +149,22 @@ class SpellBook:
 		return targetID
 
 	def clearStack(self):
+		''' Clear stack and heaps. To be called between turns.
+
+		This placeholder is unlikely to be used after switching to web version, 
+		but we need this for JSON-fed version of engine.
+		'''
 
 		self.stack = []
 		self.possibleSpellsLH = []
 		self.possibleSpellsRH = []
 
-	def addSpellToStack(self,spell):
+	def addSpellToStack(self, spell):
+		''' Add a spell to the self.stack to be cast this turn.
+
+		Arguments:
+		spell - an Spell object to be added to the list
+		'''
 
 		self.stack.append(spell)
 
@@ -140,7 +183,7 @@ class SpellBook:
 		from Definitions to call self.castSpellDispelMagic()
 
 		Arguments:
-		matchData -- WarlocksMatchData object, match data
+		matchData -- MatchData-inherited object, match data
 		'''
 
 		for spell in self.stack:
@@ -154,11 +197,12 @@ class SpellBook:
 		''' Resolve spells waiting in the queue, calling spell-specific function
 		For example, for Dispel Magic spell we use SpellDispelMagic parameter
 		from Definitions to call self.resolveSpellDispelMagic()
-		We resolve onle spells with spell.resolve == 1, which allows to omit 
+		
+		We resolve only spells with spell.resolve == 1, which allows to omit 
 		some of the previously cast spells that were countered, clashed, etc.
 
 		Arguments:
-		matchData -- WarlocksMatchData object, match data
+		matchData -- MatchData-inherited object, match data
 		'''
 
 		for spell in self.stack:
@@ -176,7 +220,7 @@ class SpellBook:
 		
 		Arguments:
 		participantID -- ID of the participant 
-		matchData -- matchData, contains gestures
+		matchData -- MatchData-inherited object, match data
 		spells -- dictionary of spells from match spellBook 
 		'''
 		
