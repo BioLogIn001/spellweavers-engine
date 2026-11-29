@@ -14,6 +14,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#82) Paralysis delayed by an extra turn (a hasted victim with a caster who is not hasted, or a time-stopped turn) ignored the caster's hand order and always paralysed the right hand. Both rulesets.
 - (#82) After another wizard's extra turn, Paralysis, Amnesia and permanent Charm Person (Spellbinder) read the victim's "previous gesture" from that extra turn, where the victim made none: the affected hands showed no gesture, and the victim's gesture history came up a turn short. Both rulesets.
 - (#82) Permanent Confusion did not carry over an extra turn the victim sat out: on the next turn the victim showed no gesture in either hand instead of repeating the confused hand and gesture. The Confusion log line always named the right hand, whichever hand was confused. Spellbinder.
+- (#83) On a hasted turn, a wizard who was not hasted and did not act still got log lines for the mind spells on them (Paralysis, Charm Person, Amnesia, Fear, Confusion; Maladroitness in Warlocks), and for Disease/Poison. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).

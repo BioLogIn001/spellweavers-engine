@@ -153,7 +153,7 @@ class WarlocksSpellBook(DefaultSpellBook):
         if not match_data.is_current_turn_timestopped():
             for participant_id in match_data.get_ids_participants():
                 p = match_data.get_participant_by_id(participant_id)
-                if p is None:
+                if p is None or not match_data.get_participant_turn_active_status(participant_id):
                     continue
 
                 # Check participant for Disease and Poison

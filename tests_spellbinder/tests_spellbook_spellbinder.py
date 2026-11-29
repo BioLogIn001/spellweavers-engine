@@ -894,6 +894,10 @@ def test_spell_10_haste_M_amnesia(available_spellbooks, match_spellbook, match_i
     p2gRH = match_data.get_gesture_filtered(2, 8, 2)
     assert (p2gLH == 'W')
     assert (p2gRH == 'W')
+    # A wizard who does not act on a hasted turn gets no mind-spell lines
+    log_amn = [e for e in match_data.match_log
+                if e['str_code'] == 'effectAmnesia1' and e['turn_num'] == 7]
+    assert (len(log_amn) == 0)
 
 
 @pytest.mark.parametrize("match_players_init", [PLAYERS_3])
