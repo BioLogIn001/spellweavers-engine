@@ -620,8 +620,11 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     def check_sickness_effects(self) -> None:
         """Check participants affected by Disease or Poison.
 
-        Those who reached effect value 1, die EOT.
+        Those who reached effect value 1, die at the end of a turn that is followed by a normal turn.
+        This means the engine needs to know the next turn type, so set_next_turn_type() needs to run before this.
         """
+        if self.get_turn_type(self.current_turn + 1) != self.TURN_TYPE_NORMAL:
+            return
         for p in self.participant_list:
             if p.is_alive:
                 if p.effects[self.current_turn]['Disease'] == 1:
@@ -1155,30 +1158,31 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         Arguments:
             match_orders (object): DefaultOrders instance, match orders
         """
-        # Step 3.1 - remove monsters killed in combat or by slow spells
+        # Step 3.1 - destroy monsters killed in combat or by slow spells
         self.kill_monsters_eot()
 
-        # Step 3.2 - check spell effects that occur EOT
-        self.check_sickness_effects()
-
-        # Step 3.3 - remove players killed in combat or by spells
+        # Step 3.2 - destroy players killed in combat or by spells
         self.kill_participants_eot()
 
-        # Step 3.4 - check suicide
+        # Step 3.3 - destroy players that suicided (while being affected by a permanent mindspell)
         self.kill_suicided_participants(match_orders)
 
-        # Step 3.5 - check surrender
+        # Step 3.4 - destroy players that surrendered
         self.kill_surrendered_participants(self.current_turn)
 
-        # Step 3.6 - check raise dead
+        # Step 3.5 - revive players that were risen from dead
         self.revive_risen_participants(self.current_turn)
 
-        # Step 3.7 - check for game over
+        # Step 3.6 - update next turn type
+        self.set_next_turn_type()
+
+        # Step 3.7 - destroy players that died of sickness (only if the next turn is normal)
+        self.check_sickness_effects()
+        self.kill_participants_eot()
+
+        # Step 3.8 - check for game over
         self.check_match_end_eot()
 
-        # Step 3.8 - update effects on monsters
+        # Step 3.9 - update effects on monsters and participants
         self.update_effects_on_monsters_eot()
-
-        # Step 3.9 - update effects on participants
-        self.set_next_turn_type()
         self.update_effects_on_participants_eot()

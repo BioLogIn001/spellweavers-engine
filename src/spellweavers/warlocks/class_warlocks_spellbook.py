@@ -157,10 +157,10 @@ class WarlocksSpellBook(DefaultSpellBook):
                     continue
 
                 # Check participant for Disease and Poison
-                if p.affected_by_disease(match_data.current_turn):
+                if p.affected_by_disease(match_data.current_turn) and not match_data.is_current_turn_hasted():
                     strtmp = 'effectSickness' + str(p.effects[match_data.current_turn]['Disease'])
                     match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, strtmp, actor_id=p.id)
-                if p.affected_by_poison(match_data.current_turn):
+                if p.affected_by_poison(match_data.current_turn) and not match_data.is_current_turn_hasted():
                     strtmp = 'effectSickness' + str(p.effects[match_data.current_turn]['Poison'])
                     match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, strtmp, actor_id=p.id)
 

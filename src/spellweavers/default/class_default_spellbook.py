@@ -299,10 +299,10 @@ class DefaultSpellBook(SpellBook):
                 # Get the last turn the participant made gesture in
                 prev_turn = match_data.get_turn_last_played(participant_id, match_data.current_turn)
                 # Check participant for Disease and Poison
-                if p.affected_by_disease(match_data.current_turn):
+                if p.affected_by_disease(match_data.current_turn) and not match_data.is_current_turn_hasted():
                     strtmp = 'effectSickness' + str(p.effects[match_data.current_turn]['Disease'])
                     match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, strtmp, actor_id=p.id)
-                if p.affected_by_poison(match_data.current_turn):
+                if p.affected_by_poison(match_data.current_turn) and not match_data.is_current_turn_hasted():
                     strtmp = 'effectSickness' + str(p.effects[match_data.current_turn]['Poison'])
                     match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, strtmp, actor_id=p.id)
 
@@ -1488,7 +1488,10 @@ class DefaultSpellBook(SpellBook):
                 target.effects[match_data.current_turn][sickness_type] = 1
                 match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'effectSickness1', actor_id=spell.caster_id, target_id=target.id)
             else:
-                target.effects[match_data.current_turn + 1][sickness_type] = spell.duration
+                # Contracted at once; the countdown counts this round plus the duration (the round-end tick starts it),
+                # so same-turn cures find it. A re-cast while the countdown runs has no effect: the earlier death stands.
+                if target.effects[match_data.current_turn][sickness_type] == 0:
+                    target.effects[match_data.current_turn][sickness_type] = spell.duration + 1
                 match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castSicknessResolved', actor_id=spell.caster_id, target_id=target.id)
 
     def cast_spell_disease(self, spell: Spell, match_data: 'DefaultMatchData') -> None:

@@ -2337,6 +2337,16 @@ def test_spell_21_disease_J_cures(available_spellbooks, match_spellbook, match_i
     assert (p1.affected_by_disease(match_data.current_turn) == 0)
     assert (p2.affected_by_disease(match_data.current_turn) == 0)
 
+
+def test_spell_21_disease_K_same_turn_cure(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_21_disease_K_same_turn_cure.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # Cure Heavy Wounds cast on the turn the Disease lands cures it (RB battle 92022)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p2.is_alive == 1)
+    assert (p2.affected_by_disease(match_data.current_turn) == 0)
+
 # Poison
 
 
@@ -2450,6 +2460,79 @@ def test_spell_22_poison_I_mirrored(available_spellbooks, match_spellbook, match
     assert (p2.is_alive == 1)
     assert (p1.affected_by_poison(match_data.current_turn) == 1)
     assert (p2.affected_by_poison(match_data.current_turn) == 0)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_22_poison_J_haste_after_cast(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_22_poison_J_haste_after_cast.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # Poison cast on turn 6, turn 7 is hasted: it extends turn 6, so the countdown starts with turn 8
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.turn_destroyed == 15)
+    assert (p2.turn_destroyed == 15)
+    # One sickness line per round, on its normal turn (hasted turns 9 and 11 repeat nothing)
+    for pid in (1, 2):
+        log_sick = [e['turn_num'] for e in match_data.match_log
+                    if e['str_code'].startswith('effectSickness') and e['actor_id'] == pid]
+        assert (log_sick == [8, 10, 12, 13, 14, 15])
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_22_poison_K_haste_last_round(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_22_poison_K_haste_last_round.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # The last round is turn 13 plus hasted turn 14: both victims die at the end of turn 14
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.turn_destroyed == 14)
+    assert (p2.turn_destroyed == 14)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_22_poison_L_timestop_after_cast(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_22_poison_L_timestop_after_cast.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # Poison cast on turn 6, turn 7 is time-stopped: it extends turn 6, so the countdown starts with turn 8
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.turn_destroyed == 13)
+    assert (p2.turn_destroyed == 13)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_22_poison_M_two_timestops(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_22_poison_M_two_timestops.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # The last round is turn 13 plus time-stopped turns 14 and 15 (the second from a banked Time Stop):
+    # both victims die at the end of the last extra turn
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.turn_destroyed == 15)
+    assert (p2.turn_destroyed == 15)
+
+
+def test_spell_22_poison_N_surrender(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_22_poison_N_surrender.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # A victim who surrenders on the turn the Poison would kill him surrenders (Bartle: the referees cure him)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p2.turn_surrendered == 12)
+
+
+def test_spell_22_poison_O_recast(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_22_poison_O_recast.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # Poison on turn 6 kills at the end of 12; a second Poison on turn 11 does not postpone it
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p2.turn_destroyed == 12)
+
 
 # Cure Light Wounds
 

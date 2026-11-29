@@ -15,9 +15,14 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#82) After another wizard's extra turn, Paralysis, Amnesia and permanent Charm Person (Spellbinder) read the victim's "previous gesture" from that extra turn, where the victim made none: the affected hands showed no gesture, and the victim's gesture history came up a turn short. Both rulesets.
 - (#82) Permanent Confusion did not carry over an extra turn the victim sat out: on the next turn the victim showed no gesture in either hand instead of repeating the confused hand and gesture. The Confusion log line always named the right hand, whichever hand was confused. Spellbinder.
 - (#83) On a hasted turn, a wizard who was not hasted and did not act still got log lines for the mind spells on them (Paralysis, Charm Person, Amnesia, Fear, Confusion; Maladroitness in Warlocks), and for Disease/Poison. Both rulesets.
+- (#84) Disease and Poison did not treat hasted and time-stopped turns as part of the round they extend. An extra turn right after the cast took the first stage, so the victim died a round early. In the last round, the victim died before the extra turns after the normal turn, and a hasted or time-stopping victim lost them. The stage line also repeated on hasted turns. The victim now dies at the end of the round's last extra turn, with one line per round. Both rulesets.
+- (#84) Cure Heavy Wounds cast on the turn Disease lands did not cure it. Both rulesets.
+- (#84) A second Disease or Poison during the countdown restarted it, so the victim lived longer. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
+- (#84) A wizard who surrenders on the last turn of a Disease or Poison countdown is now recorded as surrendered instead of dying of it. In Spellbinder, a later Raise Dead at that wizard now fails, as it does for any surrendered wizard. Both rulesets.
+- (#84) For the turn Disease or Poison is cast, the victim's `effects` and status string now show the countdown as 7 (rounds left, counting this one). Before, it first appeared on the next turn, as 6. `affected_by_disease()` / `affected_by_poison()` stay false at 7.
 
 ## [2026.10.2] - 2026-10-31
 
