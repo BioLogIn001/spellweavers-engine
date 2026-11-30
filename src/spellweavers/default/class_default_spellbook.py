@@ -939,16 +939,17 @@ class DefaultSpellBook(SpellBook):
         # Remove all effects from all participants
         for p in match_data.participant_list:
             if p.is_alive:
-                preserve_visibility = True
-                p.init_effects_and_states(match_data.current_turn, preserve_visibility)
-                p.init_effects_and_states(match_data.current_turn + 1, preserve_visibility)
+                p.remove_all_effects(match_data.current_turn)
+                p.remove_all_effects(match_data.current_turn + 1)
+                # No mind spell is left this turn, so nothing can clash
+                # (the counter may come from the normal turn before a hasted one)
+                p.states[match_data.current_turn]['mindspells_this_turn'] = 0
 
         # Remove all effects from all monsters
         for m in match_data.monster_list:
             if m.is_alive:
-                preserve_visibility = True
-                m.init_effects_and_states(match_data.current_turn, preserve_visibility)
-                m.init_effects_and_states(match_data.current_turn + 1, preserve_visibility)
+                m.remove_all_effects(match_data.current_turn)
+                m.remove_all_effects(match_data.current_turn + 1)
 
         # Shield target
         target = match_data.get_actor_by_id(spell.target_id)

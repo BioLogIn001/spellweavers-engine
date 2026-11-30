@@ -125,6 +125,47 @@ def test_spell_01_dispelmagic_H_visibility(available_spellbooks, match_spellbook
     assert (lh_gestures[9] != '?')
     assert (rh_gestures[9] != '?')
 
+
+def test_spell_01_dispelmagic_I_banked(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_01_dispelmagic_I_banked.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 14)
+
+
+def test_spell_01_dispelmagic_J_bank(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_01_dispelmagic_J_bank.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 14)
+
+
+def test_spell_01_dispelmagic_K_col(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_01_dispelmagic_K_col.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 10)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_01_dispelmagic_L_mindclash(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_01_dispelmagic_L_mindclash.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    log_clash = [e for e in match_data.match_log
+                    if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 9]
+    assert (len(log_clash) == 0)
+
+
 # CounterSpell
 
 

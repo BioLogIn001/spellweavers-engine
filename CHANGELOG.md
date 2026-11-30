@@ -21,11 +21,14 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#85) Charm Monster kept its effect when another mind spell hit the same monster on the same turn: the other spells were cancelled, but the monster stayed charmed. Both rulesets.
 - (#85) Mind spells stopped by Counter Spell still counted toward a clash: two of them logged "enchantments cancel each other out" although nothing landed, and at a target with a permanent mind spell they removed it. Both rulesets.
 - (#85) Two mind spells cast at a target with a permanent mind spell removed the permanent spell. It now stays; a spell made permanent on the turn of the clash is still cancelled. Both rulesets.
+- (#86) Dispel Magic erased a spell banked with Delay Effect, including one banked on the Dispel turn: firing it later did nothing. Both rulesets.
+- (#86) Dispel Magic gave back the once-per-game WDDc (Spellbinder) / Clap of Lightning (Warlocks) charge, so a wizard who had used it could cast it again. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
 - (#84) A wizard who surrenders on the last turn of a Disease or Poison countdown is now recorded as surrendered instead of dying of it. In Spellbinder, a later Raise Dead at that wizard now fails, as it does for any surrendered wizard. Both rulesets.
 - (#84) For the turn Disease or Poison is cast, the victim's `effects` and status string now show the countdown as 7 (rounds left, counting this one). Before, it first appeared on the next turn, as 6. `affected_by_disease()` / `affected_by_poison()` stay false at 7.
+- (#86) `DefaultActor.init_effects_and_states()` no longer takes `preserve_visibility`. Dispel Magic uses the new `remove_all_effects()` and leaves states untouched.
 
 ## [2026.10.2] - 2026-10-31
 

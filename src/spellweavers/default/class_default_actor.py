@@ -56,26 +56,25 @@ class DefaultActor(Actor):
             self.states[0]['hp'] = self.hp
         self.permanent_duration = permanent_duration
 
-    def init_effects_and_states(self, turn_num: int, preserve_visibility: bool=False) -> None:
+    def init_effects_and_states(self, turn_num: int) -> None:
         """Initiate effects and states that affect the participant.
 
         Arguments:
             turn_num (int): turn number
-            preserve_visibility (bool, optional): flag to preserve visibility states for dispel magic
         """
-        if preserve_visibility:
-            state_blind = self.states[turn_num]['blind']
-            state_invisible = self.states[turn_num]['invisible']
-            state_outatime = self.states[turn_num]['outatime']
-
         self.effects[turn_num] = self.get_effects_template()
-
         self.states[turn_num] = self.get_states_template()
 
-        if preserve_visibility:
-            self.states[turn_num]['blind'] = state_blind
-            self.states[turn_num]['invisible'] = state_invisible
-            self.states[turn_num]['outatime'] = state_outatime
+    def remove_all_effects(self, turn_num: int) -> None:
+        """Remove all effects for one turn (Dispel Magic).
+
+        States stay: a banked spell, the WDDc / Clap of Lightning charge
+        and this turn's visibility survive Dispel Magic.
+
+        Arguments:
+            turn_num (int): turn number
+        """
+        self.effects[turn_num] = self.get_effects_template()
 
     def decrease_effect(self, effect_name: str, turn_num: int) -> None:
         """Decrease the current value of a requested effect.
