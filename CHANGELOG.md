@@ -18,6 +18,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#84) Disease and Poison did not treat hasted and time-stopped turns as part of the round they extend. An extra turn right after the cast took the first stage, so the victim died a round early. In the last round, the victim died before the extra turns after the normal turn, and a hasted or time-stopping victim lost them. The stage line also repeated on hasted turns. The victim now dies at the end of the round's last extra turn, with one line per round. Both rulesets.
 - (#84) Cure Heavy Wounds cast on the turn Disease lands did not cure it. Both rulesets.
 - (#84) A second Disease or Poison during the countdown restarted it, so the victim lived longer. Both rulesets.
+- (#85) Charm Monster kept its effect when another mind spell hit the same monster on the same turn: the other spells were cancelled, but the monster stayed charmed. Both rulesets.
+- (#85) Mind spells stopped by Counter Spell still counted toward a clash: two of them logged "enchantments cancel each other out" although nothing landed, and at a target with a permanent mind spell they removed it. Both rulesets.
+- (#85) Two mind spells cast at a target with a permanent mind spell removed the permanent spell. It now stays; a spell made permanent on the turn of the clash is still cancelled. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).

@@ -134,8 +134,13 @@ class DefaultActor(Actor):
         Arguments:
             turn_num (int): turn number
         """
-        for t in [turn_num, turn_num + 1]:
-            for e in self.mindspell_effects:
+        # This turn's mind spells land on turn_num + 1 for players and on turn_num for monsters,
+        # so a permanent effect already present one turn earlier was there before this turn.
+        prev_turn = turn_num if self.type == self.ACTOR_TYPE_PLAYER else turn_num - 1
+        for e in self.mindspell_effects:
+            if prev_turn in self.effects and self.effects[prev_turn][e] == self.permanent_duration:
+                continue
+            for t in [turn_num, turn_num + 1]:
                 self.effects[t][e] = 0
 
     def affected_by_permanent_mindspell(self, turn_num: int) -> bool:

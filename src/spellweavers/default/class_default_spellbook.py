@@ -1331,7 +1331,7 @@ class DefaultSpellBook(SpellBook):
         """
         self.make_precast_target_checks(spell, match_data, True, True, True)
         target = match_data.get_actor_by_id(spell.target_id)
-        if target is not None and spell.resolve is True:
+        if target is not None and spell.resolve is True and not target.affected_by_mshield(match_data.current_turn):
             target.states[match_data.current_turn]['mindspells_this_turn'] += 1
 
     def cast_spell_paralysis(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
@@ -1437,6 +1437,10 @@ class DefaultSpellBook(SpellBook):
             if isinstance(target, DefaultParticipant):
                 match_data.add_log_entry(match_data.LOG_MINDSPELLS, 'castCharmMonsterWrongTargetType',
                                          actor_id=spell.orders_by_id, target_id=target.id, pronoun_owner_id=target.id)
+            # Most mindspell effects get cleared during check_mindspells_clash(),
+            # but changing controller survives that, so we add this guard here.
+            elif target.states[match_data.current_turn]['mindspells_this_turn'] > 1:
+                pass
             # RB allows charming elems, but it has no real effect
             # (except for the weird like Ice Elemental looks, glassy-eyed, at caster).
             # Meanwhile, elems having no controllers is useful in other places.

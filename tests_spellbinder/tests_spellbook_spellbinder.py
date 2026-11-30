@@ -2016,30 +2016,41 @@ def test_spell_19_charmmonster_A_deftarget(available_spellbooks, match_spellbook
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_A_deftarget.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castCharmMonsterWrongTargetType', 1, 1) in codes
 
 
 def test_spell_19_charmmonster_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_B_nobody.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castMindSpellNobody', 1, 0) in codes
 
 
 def test_spell_19_charmmonster_C_self(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_C_self.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castCharmMonsterWrongTargetType', 1, 1) in codes
 
 
 def test_spell_19_charmmonster_D_oppo(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_D_oppo.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castCharmMonsterWrongTargetType', 1, 2) in codes
 
 
 def test_spell_19_charmmonster_E_hand(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_E_hand.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castGenericHand', 1, 2) in codes
+    assert ('castMindSpellNobody', 1, 0) in codes
 
 
 def test_spell_19_charmmonster_F_newsummon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -2062,12 +2073,25 @@ def test_spell_19_charmmonster_H_countered(available_spellbooks, match_spellbook
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_H_countered.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castMindSpellCountered', 1, 2) in codes
 
 
 def test_spell_19_charmmonster_I_mirrored(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_I_mirrored.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    codes = [(e['str_code'], e['actor_id'], e['target_id']) for e in match_data.match_log if e['turn_num'] == 10]
+    assert ('castReflected', 1, 2) in codes
+    assert ('castCharmMonsterWrongTargetType', 2, 1) in codes
+
+
+def test_spell_19_charmmonster_J_clash(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_19_charmmonster_J_clash.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.controller_id == 2)
 
 # Charm Person
 
@@ -4842,6 +4866,38 @@ def test_special_bh_cast_blindness_missile(available_spellbooks, match_spellbook
     assert (p2.hp == 15)
     assert (p2.affected_by_blindness(7) == 1)
 
+
+def test_special_mindclash_strips_permaspell(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_special_mindclash_strips_permaspell.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p2.affected_by_paralysis_permanent(12) is True)
+
+
+def test_special_countered_mindspells_log_clash(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_special_countered_mindspells_log_clash.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    log_clash = [e for e in match_data.match_log
+            if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 6]
+    assert (len(log_clash) == 0)
+
+
+def test_special_mindclash_permanent_m(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_special_mindclash_permanent_m.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert m1.affected_by_paralysis_permanent(8) is False
+
+
+def test_special_mindclash_permanent_p(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_special_mindclash_permanent_p.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2)
+    assert p2.affected_by_paralysis_permanent(9) is False
 
 def test_special_summongoblin_horde(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
