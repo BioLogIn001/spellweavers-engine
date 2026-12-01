@@ -588,6 +588,7 @@ class DefaultSpellBook(SpellBook):
                                      actor_id=caster.id,
                                      spell_id=spell.id,
                                      target_id=spell.target_id)
+            spell.target_id = 0
         # Invisibility checked for participants and monsters
         elif (target is not None and (spell.caster_id != spell.target_id)
                 and check_invisibility and target.affected_by_invisibility(match_data.current_turn)):
@@ -595,6 +596,7 @@ class DefaultSpellBook(SpellBook):
                                      actor_id=caster.id,
                                      spell_id=spell.id,
                                      target_id=target.id)
+            spell.target_id = 0
         # Magic Mirror checked for participants and monsters
         elif (target is not None and (spell.caster_id != spell.target_id)
                 and check_mmirror and target.affected_by_mmirror(match_data.current_turn)):
@@ -603,21 +605,23 @@ class DefaultSpellBook(SpellBook):
                                          actor_id=caster.id,
                                          spell_id=spell.id,
                                          target_id=target.id)
+                spell.target_id = 0
             elif caster.affected_by_invisibility(match_data.current_turn):
                 match_data.add_log_entry(match_data.LOG_SPELLCAST, 'castReflectedInvisibility',
                                          actor_id=caster.id,
                                          spell_id=spell.id,
                                          target_id=target.id)
+                spell.target_id = 0
             elif caster.affected_by_mmirror(match_data.current_turn):
                 # Reflected spell meets a Magic Mirror on its caster. Undefined under Bartle's rules;
                 # RavenBlack's Warlocks ignores the caster's mirror (the reflected spell lands).
-                # Here this is treated as endless reflection: the spell is lost.
+                # Here this is treated as endless reflection: the spell is cast at nobody in the end.
                 match_data.add_log_entry(match_data.LOG_SPELLCAST, 'castReflectedInfinite',
                                          actor_id=caster.id,
                                          spell_id=spell.id,
                                          target_id=target.id)
+                spell.target_id = 0
             else:
-                spell.resolve = True
                 # The caster stays the same (charges like Clap of Lightning, summoner hands and log names
                 # belong to whoever made the gestures). Orders for the effect (Paralysis, Charm Person)
                 # are given by the mirrored participant, or by the mirrored monster's controller.
@@ -631,8 +635,7 @@ class DefaultSpellBook(SpellBook):
                                          actor_id=caster.id,
                                          spell_id=spell.id,
                                          target_id=target.id)
-        else:
-            spell.resolve = True
+        spell.resolve = True
 
     def select_spells_for_stack(self, match_orders: 'DefaultOrders', match_data: 'DefaultMatchData') -> None:
         """Select spells to be cast this turn by this participant.

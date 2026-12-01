@@ -306,6 +306,58 @@ def test_spell_03_magicmirror_I_double(available_spellbooks, match_spellbook, ma
     assert (p1.effects[10]['MagicMirror'] == 1)
     assert (p2.effects[10]['MagicMirror'] == 0)
 
+
+def test_spell_03_magicmirror_J_infinite_missile(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_J_infinite_missile.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+    log_miss = [e for e in match_data.match_log
+                if e['str_code'] == 'castReflectedInfinite' and e['turn_num'] == 10]
+    assert (len(log_miss) == 1)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_03_magicmirror_K_infinite_summon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_K_infinite_summon.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1 is None)
+
+
+def test_spell_03_magicmirror_L_miss_blind(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_L_miss_blind.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+    log_miss = [e for e in match_data.match_log
+                if e['str_code'] == 'castReflectedBlindness' and e['turn_num'] == 8]
+    assert (len(log_miss) == 1)
+
+
+def test_spell_03_magicmirror_M_miss_invis(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_M_miss_invis.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+    log_miss = [e for e in match_data.match_log
+                if e['str_code'] == 'castReflectedInvisibility' and e['turn_num'] == 6]
+    assert (len(log_miss) == 1)
+
 # Raise Dead
 
 
@@ -3078,6 +3130,35 @@ def test_spell_26_blindness_K_mindspells(available_spellbooks, match_spellbook, 
     p1 = match_data.get_participant_by_id(1, 0)
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.affected_by_amnesia(8) == 1)
+
+
+def test_spell_26_blindness_L_counter(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_L_counter.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p2.hp == 13)
+
+
+def test_spell_26_blindness_M_summon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_M_summon.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1 is None)
+
+
+def test_spell_26_blindness_N_wddc_charge(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_N_wddc_charge.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
 
 
 # Invisibility
