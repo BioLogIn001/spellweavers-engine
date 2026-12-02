@@ -25,6 +25,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#86) Dispel Magic gave back the once-per-game WDDc (Spellbinder) / Clap of Lightning (Warlocks) charge, so a wizard who had used it could cast it again. Both rulesets.
 - (#87) Counter Spell, Magic Mirror, the monster summons, Dispel Magic's shield and Raise Dead (Spellbinder) took effect although they missed: cast by a blind wizard, at an invisible target, or at a Magic Mirror that could not send them back. Both rulesets.
 - (#87) A WDDc (Spellbinder) / Clap of Lightning (Warlocks) that missed did not use up the once-per-game charge. Both rulesets.
+- (#88) Hasted turns counted against effects on monsters, but not against a wizard's: a monster's Protection and Haste ran out early, and Shield or Counter Spell cast on a monster on a normal turn did not cover the hasted turn after it. Both rulesets.
+- (#88) A wizard's Magic Mirror cast on a normal turn also reflected spells on the hasted turn after it. It now ends with its turn, as the Haste description says. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).

@@ -230,6 +230,18 @@ def test_spell_02_counterspell_J_pattern(available_spellbooks, match_spellbook, 
     assert (p1.hp == 15)
     assert (p2.hp == 15)
 
+
+def test_spell_02_counterspell_K_monster_hasted(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_02_counterspell_K_monster_hasted.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (p1.hp == 9)
+    assert (p2.hp == 15)
+    assert (m1.is_alive == 1)
+
 # Magic Mirror
 
 
@@ -357,6 +369,28 @@ def test_spell_03_magicmirror_M_miss_invis(available_spellbooks, match_spellbook
     log_miss = [e for e in match_data.match_log
                 if e['str_code'] == 'castReflectedInvisibility' and e['turn_num'] == 6]
     assert (len(log_miss) == 1)
+
+
+def test_spell_03_magicmirror_N_monster_hasted(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_N_monster_hasted.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (p1.hp == 11)
+    assert (p2.hp == 15)
+    assert (m1.is_alive == 0)
+
+
+def test_spell_03_magicmirror_O_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_O_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 14)
 
 # Raise Dead
 
@@ -1025,7 +1059,19 @@ def test_spell_10_haste_O_perm_confusion(available_spellbooks, match_spellbook, 
     assert (log_conf[0]['hand_type'] == p2.states[9]['confused_hand_id'])
 
 
+def test_spell_10_haste_P_monster_hasted(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_10_haste_P_monster_hasted.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    m1 = match_data.get_monster_by_id(101)
+    assert (p1.hp == 15)
+    assert (p2.hp == 12)
+    assert (m1.is_alive == 1)
+
 # Time Stop
+
 
 def test_spell_11_timestop_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
@@ -1299,6 +1345,18 @@ def test_spell_12_protection_I_mirrored(available_spellbooks, match_spellbook, m
     assert (p2.hp == 15)
     assert (p1.affected_by_pshield(match_data.current_turn) == 1)
     assert (p2.affected_by_pshield(match_data.current_turn) == 0)
+
+
+def test_spell_12_protection_J_monster_hasted(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_12_protection_J_monster_hasted.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (p1.hp == 9)
+    assert (p2.hp == 15)
+    assert (m1.is_alive == 0)
 
 # Resist Heat
 

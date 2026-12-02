@@ -689,14 +689,19 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     def update_effects_on_monsters_eot(self) -> None:
         """EOT tick down all effects on monsters.
 
-        Skipped for timestopped turns.
+        Skipped for timestopped turns and for turns followed by hasted turns.
         """
         for m in self.monster_list:
             # Decrease length of all effects on non-timestopped turns
-            if m.is_alive:
+            if m.is_alive and not self.is_current_turn_timestopped():
                 for s in m.effects[self.current_turn]:
-                    if not self.is_current_turn_timestopped():
+                    if s == 'MagicMirror':
+                        # Magic Mirror ends with its turn, even when the next turn is hasted
                         m.decrease_effect(s, self.current_turn)
+                    elif self.get_turn_type(self.current_turn + 1) in [self.TURN_TYPE_NORMAL, self.TURN_TYPE_TIMESTOPPED]:
+                        # Hasted turns extend normal turns: other effects do not tick before a hasted turn
+                        m.decrease_effect(s, self.current_turn)
+
             # Pass remaining effects to the next turn
             for s in m.effects[self.current_turn]:
                 if m.effects[self.current_turn][s] > m.effects[self.current_turn + 1][s]:
@@ -735,6 +740,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                         # PShield and MShield always expire in 1 turn, unless next turn is hasted
                         if self.get_turn_type(self.current_turn + 1) in [self.TURN_TYPE_NORMAL, self.TURN_TYPE_TIMESTOPPED]:
                             decrease_this_effect = 1
+                    elif s == 'MagicMirror':
+                        # Magic Mirror ends with its turn, even when the next turn is hasted
+                        decrease_this_effect = 1
                     elif s in self.mindspell_effects:
                         # MindSpell effects tick down if current turn is normal
                         if (self.get_turn_type(self.current_turn) == self.TURN_TYPE_NORMAL
