@@ -1249,6 +1249,7 @@ class DefaultSpellBook(SpellBook):
         elif target.type == Actor.ACTOR_TYPE_MONSTER:
             if target.effects[match_data.current_turn]['Haste'] < match_data.DATA_PERMANENT_DURATION:
                 target.effects[match_data.current_turn]['Haste'] = spell.duration
+                match_data.add_log_entry(match_data.LOG_SHIELDS, 'castHasteResolved', actor_id=spell.caster_id, target_id=target.id)
         else:
             if (target.effects[match_data.current_turn]['Haste'] < match_data.DATA_PERMANENT_DURATION
                     and target.effects[match_data.current_turn + 1]['Haste'] < match_data.DATA_PERMANENT_DURATION):
@@ -1844,7 +1845,7 @@ class DefaultSpellBook(SpellBook):
     def resolve_spell_ice_storm(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
 
         # target = match_data.get_actor_by_id(spell.target_id)
-        match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castIceStormResolved')
+        match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castIceStormResolved', actor_id=spell.caster_id)
         for p in match_data.participant_list:
             if p.is_alive:
                 if ((not match_data.is_current_turn_timestopped())

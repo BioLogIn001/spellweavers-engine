@@ -829,50 +829,62 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             p.states[self.current_turn + 1]['hp'] = p.hp
             p.states[self.current_turn + 1]['is_alive'] = p.is_alive
 
-    def attack_action(self, a: DefaultParticipant | DefaultMonster, d: DefaultParticipant | DefaultMonster | None, 
-                            check_mindspells: bool=True, check_visibility: bool=True, check_shields: bool=True) -> None:
-        """Resolve a single attack action.
+    
+    def check_mindspells_preattack(self, a: DefaultMonster) -> tuple[bool, bool, DefaultParticipant | DefaultMonster | None]:
+        """Check mindspells pre-attack.
 
         Arguments:
-            a (object): DefaultParticipant or DefaultMonster instance, attacker
-            d (object): DefaultParticipant or DefaultMonster instance or None, defender
-            check_mindspells (bool, optional): flag to check mindspell effects that prevent attack
-            check_visibility (bool, optional): flag to check visibility (Blindness, Invis)
-            check_shields (bool, optional): flag to check shields (PShield, Protection, Resists)
+            a (object): DefaultMonster instance, attacker
         """
-        # If we check shields and other effects that prevent attacks,
-        # we check for mindspells on attacker, but only for monsters
-        if check_mindspells and a.type == Actor.ACTOR_TYPE_MONSTER and a.affected_by_paralysis(self.current_turn):
+        attack_flag = True
+        replace_flag = False
+        d: DefaultParticipant | DefaultMonster | None = None
+        # Called once per monster per attack phase, before any attack (an elemental's included).
+        # A monster cannot carry two mindspells at once: mindspells at the same target clash.
+        # Paralysis: the monster does not attack
+        if a.affected_by_paralysis(self.current_turn):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectParalysis2', actor_id=a.id)
-            return
+            attack_flag = False
         # Under Bartle's rules, Amnesia does not prevent monsters from attacking, instead they attack prev target
-        if check_mindspells and a.type == Actor.ACTOR_TYPE_MONSTER and a.affected_by_amnesia(self.current_turn):
+        elif a.affected_by_amnesia(self.current_turn):
             if self.current_turn - 1 in a.states:
                 a.states[self.current_turn]['attack_id'] = a.states[self.current_turn - 1]['attack_id']
                 d = self.get_actor_by_id(a.states[self.current_turn - 1]['attack_id'])
             else:
                 a.states[self.current_turn]['attack_id'] = 0
                 d = None
+            replace_flag = True
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectAmnesia2', actor_id=a.id, pronoun_owner_id=a.id)
-            # return
         # Under Bartle's rules, Fear does not prevent monsters from attacking, so we just log it and pass
-        if check_mindspells and a.type == Actor.ACTOR_TYPE_MONSTER and a.affected_by_fear(self.current_turn):
+        elif a.affected_by_fear(self.current_turn):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectFear3', actor_id=a.id)
         # Under Bartle's rules, Confused monsters attack random targets
         # However, permanent Confusion should inherit targets from previous turn
-        if (check_mindspells and
-                a.type == Actor.ACTOR_TYPE_MONSTER and
-                a.affected_by_confusion_permanent(self.current_turn) and
+        elif (a.affected_by_confusion_permanent(self.current_turn) and
                 a.turn_created <= self.current_turn - 1 and
                 a.affected_by_confusion_permanent(self.current_turn - 1)):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectConfusion4', actor_id=a.id)
             defender_id = a.states[self.current_turn - 1]['attack_id']
+            replace_flag = True
             d = self.get_actor_by_id(defender_id)
-        elif check_mindspells and a.type == Actor.ACTOR_TYPE_MONSTER and a.affected_by_confusion(self.current_turn):
+        elif a.affected_by_confusion(self.current_turn):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectConfusion3', actor_id=a.id)
             defender_id = self.get_random_actor_id(a.id)
+            replace_flag = True
             d = self.get_actor_by_id(defender_id)
+        return (attack_flag, replace_flag, d)
 
+
+    def attack_action(self, a: DefaultParticipant | DefaultMonster, d: DefaultParticipant | DefaultMonster | None, 
+                            check_visibility: bool=True, check_shields: bool=True) -> None:
+        """Resolve a single attack action.
+
+        Arguments:
+            a (object): DefaultParticipant or DefaultMonster instance, attacker
+            d (object): DefaultParticipant or DefaultMonster instance or None, defender
+            check_visibility (bool, optional): flag to check visibility (Blindness, Invis)
+            check_shields (bool, optional): flag to check shields (PShield, Protection, Resists)
+        """
         if d is None:
             self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'attackMissesNobody', actor_id=a.id)
             return
@@ -980,9 +992,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                             self.add_log_entry(
                                 self.LOG_COUNTERS_AND_DEFLECTS, 'stabSelf', actor_id=p.id, pronoun_owner_id=p.id)
                         elif target is not None:
-                            check_mindspells = False
-                            self.attack_action(
-                                p, target, check_mindspells, check_visibility, check_shields)
+                            self.attack_action(p, target, check_visibility, check_shields)
                     else:
                         self.add_log_entry(
                             self.LOG_COUNTERS_AND_DEFLECTS, 'stabMissesNobody', actor_id=p.id)
@@ -1037,17 +1047,20 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                             self.add_log_entry(
                                 self.LOG_DAMAGE_AND_POISON, 'attackIceElemTimestopped', actor_id=m.id)
                         check_shields = False
-                    check_mindspells = True
-                    # Try to attack all participants
-                    for p in self.participant_list:
-                        if p.is_alive:
-                            self.attack_action(
-                                m, p, check_mindspells, check_visibility, check_shields)
-                    # Try to attack all monsters (except self)
-                    for mm in self.monster_list:
-                        if mm.is_alive and m.id != mm.id:
-                            self.attack_action(
-                                m, mm, check_mindspells, check_visibility, check_shields)
+                    attack_flag, replace_flag, d = self.check_mindspells_preattack(m)
+                    if not attack_flag:
+                        pass
+                    elif replace_flag:
+                        self.attack_action(m, d, check_visibility, check_shields)
+                    else:
+                        # Try to attack all participants
+                        for p in self.participant_list:
+                            if p.is_alive:
+                                self.attack_action(m, p, check_visibility, check_shields)
+                        # Try to attack all monsters (except self)
+                        for mm in self.monster_list:
+                            if mm.is_alive and m.id != mm.id:
+                                self.attack_action(m, mm, check_visibility, check_shields)
                 # If monster attacks one target
                 else:
                     # Get target
@@ -1071,9 +1084,11 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                             self.LOG_DAMAGE_AND_POISON, 'attackMonsterTimestopped', actor_id=m.id)
                         check_visibility = False
                         check_shields = False
-                    check_mindspells = True
-                    self.attack_action(
-                        m, target, check_mindspells, check_visibility, check_shields)
+                    attack_flag, replace_flag, d = self.check_mindspells_preattack(m)
+                    if attack_flag:
+                        if not replace_flag:
+                            d = target
+                        self.attack_action(m, d, check_visibility, check_shields)
 
     def process_match_start(self) -> None:
         """Start the match.

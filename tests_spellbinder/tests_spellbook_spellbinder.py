@@ -856,6 +856,33 @@ def test_spell_08_fireelemental_J_merge(available_spellbooks, match_spellbook, m
     assert (m2.is_alive == 1)
     assert (m2.monster_type == 5)
 
+def test_spell_08_fireelemental_K_fear_log(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_08_fireelemental_K_fear_log.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    # Fear at the elemental on turn 6: no effect, logged once (not once per victim), and both wizards are burnt
+    log_fear = [e for e in match_data.match_log
+                if e['str_code'] == 'effectFear3' and e['turn_num'] == 6]
+    assert (len(log_fear) == 1)
+    assert (p1.hp == 9)
+    assert (p2.hp == 9)
+
+
+def test_spell_08_fireelemental_L_confusion(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_08_fireelemental_L_confusion.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    # Confusion at the elemental on turn 6: logged once, and it attacks one random target once (not once per victim)
+    log_confusion = [e for e in match_data.match_log
+                     if e['str_code'] == 'effectConfusion3' and e['turn_num'] == 6]
+    assert (len(log_confusion) == 1)
+    assert (p1.hp == 9)
+    assert (p2.hp == 12)
+
 
 def test_spell_09_iceelemental_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
@@ -963,6 +990,10 @@ def test_spell_10_haste_G_monster(available_spellbooks, match_spellbook, match_i
     assert (p2.is_alive == 0)
     m1 = match_data.get_monster_by_id(101)
     assert (m1.is_alive == 1)
+    # Haste at the goblin on turn 6 logs "speeds up!" for the monster, as it does for a wizard
+    log_haste = [e for e in match_data.match_log
+                 if e['str_code'] == 'castHasteResolved' and e['turn_num'] == 6 and e['target_id'] == 101]
+    assert (len(log_haste) == 1)
 
 
 def test_spell_10_haste_H_countered(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

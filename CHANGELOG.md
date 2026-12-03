@@ -35,6 +35,10 @@ changes to game outcomes: matches replayed on a newer version may give different
 - Spellbinder log lines used Warlocks spell names: a Missile hit read "is hit by a Magic Missile" (and "A magic missile …" when it flew off or hit a shield), and a WDDc cast without the charge read "tries to cast Clap of Lightning". They now name Missile and Lightning Bolt. Spellbinder.
 - Spell descriptions: Fireball no longer says its Ice Storm interaction is not implemented, Poison names Cure Heavy Wounds (not "Cure Serious Wounds"), and Amnesia says it can be countered. Both rulesets. In Spellbinder, Permanency lists Confusion among the mind spells that block surrender.
 - (#91) A normal Haste cast at a monster with a permanent Haste replaced it, so the monster's Haste ran out after three rounds. A permanent Haste now stays, as it does for wizards. Both rulesets.
+- (#92) An elemental under a mind spell logged its mind-spell line once per victim. It is now logged once per attack. Both rulesets. In Spellbinder, a confused elemental hit its one random target once per would-be victim, and an elemental under Amnesia logged "wanders around aimlessly" once per victim; both now happen once.
+- (#92) Haste cast at a monster logged no "speeds up!" line. Both rulesets.
+- (#92) The Ice Storm log entry had no `actor_id`. Both rulesets.
+- (#92) The Charm Monster line and "Ice Elemental is destroyed by a Fireball spell" had no final period. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
@@ -43,6 +47,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#86) `DefaultActor.init_effects_and_states()` no longer takes `preserve_visibility`. Dispel Magic uses the new `remove_all_effects()` and leaves states untouched.
 - (#87) A spell that misses (Blindness, Invisibility, a Magic Mirror that cannot send it back) now resolves at nobody: `make_precast_target_checks()` sets `spell.target_id` to 0 and always sets `spell.resolve`. In the log, the miss line is followed by the spell's nobody line. `spell.resolve` is now cleared only by the Fire Storm / Ice Storm clash.
 - (#90) New participant states `blindness_held` and `invisibility_held` hold a Blindness / Invisibility that waits for the next normal turn; Dispel Magic and Remove Enchantment clear them. While a value is held, `effects` shows no Blindness / Invisibility on the extra turns. States stored by an older version do not have these keys.
+- (#92) Monster mind-spell checks moved from `DefaultMatchData.attack_action` to the new `check_mindspells_preattack`, called once per monster per attack phase. `attack_action` no longer takes `check_mindspells`. `WarlocksMatchData` no longer overrides `attack_action`; it overrides `check_mindspells_preattack`.
 
 ## [2026.10.2] - 2026-10-31
 

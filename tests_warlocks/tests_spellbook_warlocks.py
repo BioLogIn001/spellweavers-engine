@@ -151,6 +151,20 @@ def test_spell_09_iceelemental_J_merge(available_spellbooks, match_spellbook, ma
     assert (m2.monster_type == 6)
 
 
+def test_spell_09_iceelemental_K_fear_log(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_warlocks', 'test_spell_09_iceelemental_K_fear_log.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    # Fear at the elemental on turn 6: it does not attack, logged once (not once per victim)
+    log_fear = [e for e in match_data.match_log
+                if e['str_code'] == 'effectFear2' and e['turn_num'] == 6]
+    assert (len(log_fear) == 1)
+    assert (p1.hp == 12)
+    assert (p2.hp == 12)
+
+
 def test_spell_10_haste_J_mindspells(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_warlocks', 'test_spell_10_haste_J_mindspells.json')
