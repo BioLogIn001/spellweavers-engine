@@ -31,6 +31,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#88) Hasted turns counted against effects on monsters, but not against a wizard's: a monster's Protection and Haste ran out early, and Shield or Counter Spell cast on a monster on a normal turn did not cover the hasted turn after it. Both rulesets.
 - (#88) A wizard's Magic Mirror cast on a normal turn also reflected spells on the hasted turn after it. It now ends with its turn, as the Haste description says. Both rulesets.
 - (#89) End-of-turn ticking of effects on monsters is now aligned with wizards'. Spells cast at a monster during a time-stopped turn lasted a round longer than during a hasted turn: Shield, Counter Spell and Magic Mirror still worked on the next normal turn, Protection and Haste lasted a round too long, and Time Stop and mind spells took effect on the next normal turn. Both rulesets.
+- (#90) Blindness and Invisibility cast on a turn followed by a hasted or time-stopped turn took effect on that extra turn, although it is still part of the round of the cast, and then ended a round early. The "eyes are covered with scales" / "disappears" line was not logged. They now take effect from the next normal turn and last three full rounds. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
@@ -38,6 +39,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#84) For the turn Disease or Poison is cast, the victim's `effects` and status string now show the countdown as 7 (rounds left, counting this one). Before, it first appeared on the next turn, as 6. `affected_by_disease()` / `affected_by_poison()` stay false at 7.
 - (#86) `DefaultActor.init_effects_and_states()` no longer takes `preserve_visibility`. Dispel Magic uses the new `remove_all_effects()` and leaves states untouched.
 - (#87) A spell that misses (Blindness, Invisibility, a Magic Mirror that cannot send it back) now resolves at nobody: `make_precast_target_checks()` sets `spell.target_id` to 0 and always sets `spell.resolve`. In the log, the miss line is followed by the spell's nobody line. `spell.resolve` is now cleared only by the Fire Storm / Ice Storm clash.
+- (#90) New participant states `blindness_held` and `invisibility_held` hold a Blindness / Invisibility that waits for the next normal turn; Dispel Magic and Remove Enchantment clear them. While a value is held, `effects` shows no Blindness / Invisibility on the extra turns. States stored by an older version do not have these keys.
 
 ## [2026.10.2] - 2026-10-31
 

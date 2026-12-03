@@ -729,14 +729,35 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         for p in self.participant_list:
             if p.is_alive:
 
-                # If the next turn is normal, we log the end or start of Blindness & Invisibility
-                # Otherwise (the next turn is hasted or timestopped) we do not log now
+                # Blindness and Invisibility take hold starting from the next (normal) turn and last 3 full turns with extras
+                # ("for the next 3 turns not including the one in which the spell was cast"; hasted and timestopped
+                # turns extend the normal turn before them). A value that lands on an extra turn is held (in states)
+                # until the next turn is normal.
+                held = max(p.states[self.current_turn]['blindness_held'], p.effects[self.current_turn + 1]['Blindness'])
                 if self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL:
+                    # The next turn is normal: the held value takes effect on it
+                    p.effects[self.current_turn + 1]['Blindness'] = held
+                else:
+                    # The next turn is hasted or timestopped: keep holding the value through it
+                    p.states[self.current_turn + 1]['blindness_held'] = held
+                    p.effects[self.current_turn + 1]['Blindness'] = 0
+                held = max(p.states[self.current_turn]['invisibility_held'], p.effects[self.current_turn + 1]['Invisibility'])
+                if self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL:
+                    # The next turn is normal: the held value takes effect on it
+                    p.effects[self.current_turn + 1]['Invisibility'] = held
+                else:
+                    # The next turn is hasted or timestopped: keep holding the value through it
+                    p.states[self.current_turn + 1]['invisibility_held'] = held
+                    p.effects[self.current_turn + 1]['Invisibility'] = 0
+
+                if self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL:
+                    # Log the end of Blindness & Invisibility
                     if p.effects[self.current_turn]['Blindness'] == 1:
                         self.add_log_entry(self.LOG_MINDSPELLS, 'effectBlindness2', actor_id=p.id)
                     if p.effects[self.current_turn]['Invisibility'] == 1:
                         self.add_log_entry(self.LOG_MINDSPELLS, 'effectInvisibility2', actor_id=p.id)
 
+                    # Log the start of Blindness & Invisibility
                     if p.effects[self.current_turn + 1]['Blindness'] in [3, self.DATA_PERMANENT_DURATION]:
                         self.add_log_entry(self.LOG_MINDSPELLS, 'effectBlindness1', actor_id=p.id)
                     if p.effects[self.current_turn + 1]['Invisibility'] in [3, self.DATA_PERMANENT_DURATION]:

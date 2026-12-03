@@ -553,6 +553,8 @@ class DefaultParticipant(DefaultActor, Participant):
             'charmed_same_gestures': 0,
             'blind': 0,
             'invisible': 0,
+            'blindness_held': 0,
+            'invisibility_held': 0,
             'outatime': 0,
             'fireballed': 0,
             'antispelled': 0,

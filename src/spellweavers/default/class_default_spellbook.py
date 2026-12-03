@@ -947,6 +947,9 @@ class DefaultSpellBook(SpellBook):
                 # No mind spell is left this turn, so nothing can clash
                 # (the counter may come from the normal turn before a hasted one)
                 p.states[match_data.current_turn]['mindspells_this_turn'] = 0
+                # A Blindness / Invisibility held for the next normal turn is removed too
+                p.states[match_data.current_turn]['blindness_held'] = 0
+                p.states[match_data.current_turn]['invisibility_held'] = 0
 
         # Remove all effects from all monsters
         for m in match_data.monster_list:
@@ -1668,6 +1671,9 @@ class DefaultSpellBook(SpellBook):
             target.remove_enchantments(match_data.current_turn)
             if target.type == Actor.ACTOR_TYPE_PLAYER:
                 match_data.add_log_entry(match_data.LOG_MINDSPELLS, 'castRemoveEnchantmentResolved', actor_id=spell.caster_id, target_id=target.id)
+                # A Blindness / Invisibility held for the next normal turn is removed too
+                target.states[match_data.current_turn]['blindness_held'] = 0
+                target.states[match_data.current_turn]['invisibility_held'] = 0
             elif target.type == Actor.ACTOR_TYPE_MONSTER:
                 match_data.set_destroy_actor_eot_by_id(spell.target_id)
                 match_data.add_log_entry(match_data.LOG_ACTOR_DEATH, 'castRemoveEnchantmentResolvedMonster', actor_id=spell.caster_id, target_id=target.id)

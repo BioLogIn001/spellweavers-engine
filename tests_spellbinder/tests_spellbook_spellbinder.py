@@ -3287,6 +3287,67 @@ def test_spell_26_blindness_N_wddc_charge(available_spellbooks, match_spellbook,
     assert (p2.hp == 15)
 
 
+def test_spell_26_blindness_O_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_O_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Blindness cast at P1 on 10, P1's turn 11 is hasted: P1 sees on 11 (its Missile at P2 hits),
+    # is blind on 12-14 (its stab on 14 misses) and sees on 15 (its stab hits)
+    assert (p1.effects[11]['Blindness'] == 0)
+    assert (p1.effects[12]['Blindness'] == 3)
+    assert (p1.effects[14]['Blindness'] == 1)
+    assert (p1.effects[15]['Blindness'] == 0)
+    assert (p1.hp == 15)
+    assert (p2.hp == 13)
+    log_start = [e for e in match_data.match_log
+                 if e['str_code'] == 'effectBlindness1' and e['turn_num'] == 11 and e['actor_id'] == 1]
+    assert (len(log_start) == 1)
+
+
+def test_spell_26_blindness_P_dispel_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_P_dispel_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Blindness cast at P1 on 10 waits for the normal turn 12; P1's Dispel Magic on the hasted turn 11 removes it
+    assert (p1.effects[12]['Blindness'] == 0)
+    assert ('effectBlindness1' not in [e['str_code'] for e in match_data.match_log])
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+
+
+def test_spell_26_blindness_Q_hasted_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_Q_hasted_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Blindness cast at P1 on 10; 11 is hasted and P1's Time Stop makes 12 timestopped:
+    # P1 sees on 11 and 12, and is blind on the next three normal turns 13-15
+    assert (p1.effects[12]['Blindness'] == 0)
+    assert (p1.effects[13]['Blindness'] == 3)
+    assert (p1.effects[15]['Blindness'] == 1)
+    assert (p1.effects[16]['Blindness'] == 0)
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+
+
+def test_spell_26_blindness_R_remove_ench_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_R_remove_ench_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Blindness cast at P1 on 10 waits for the normal turn 12; P1's Remove Enchantment on the hasted turn 11 removes it
+    assert (p1.effects[12]['Blindness'] == 0)
+    assert ('effectBlindness1' not in [e['str_code'] for e in match_data.match_log])
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+
+
 # Invisibility
 
 
@@ -3382,6 +3443,48 @@ def test_spell_27_invisibility_I_mirrored(available_spellbooks, match_spellbook,
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.hp == 15)
     assert (p2.hp == 13)
+
+
+def test_spell_27_invisibility_J_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_27_invisibility_J_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Invisibility cast at P1 on 10, P1's turn 11 is hasted: P1 is invisible on 12-14
+    # (P2's Missile on 14 misses) and visible on 15 (P2's Missile on 16 hits)
+    assert (p1.effects[11]['Invisibility'] == 0)
+    assert (p1.effects[12]['Invisibility'] == 3)
+    assert (p1.effects[14]['Invisibility'] == 1)
+    assert (p1.effects[15]['Invisibility'] == 0)
+    assert (p1.hp == 14)
+    assert (p2.hp == 15)
+
+
+def test_spell_27_invisibility_K_dispel_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_27_invisibility_K_dispel_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Invisibility cast at P1 on 10 waits for the normal turn 12; P1's Dispel Magic on the hasted turn 11 removes it
+    assert (p1.effects[12]['Invisibility'] == 0)
+    assert ('effectInvisibility1' not in [e['str_code'] for e in match_data.match_log])
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
+
+
+def test_spell_27_invisibility_L_remove_ench_hasted_turn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_27_invisibility_L_remove_ench_hasted_turn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Invisibility cast at P1 on 10 waits for the normal turn 12; P1's Remove Enchantment on the hasted turn 11 removes it
+    assert (p1.effects[12]['Invisibility'] == 0)
+    assert ('effectInvisibility1' not in [e['str_code'] for e in match_data.match_log])
+    assert (p1.hp == 15)
+    assert (p2.hp == 15)
 
 # Permanency
 
