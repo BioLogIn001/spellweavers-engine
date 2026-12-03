@@ -71,7 +71,7 @@ warlocks_spell_descriptions_en = {
     16: """If the target is a monster, it cannot attack this turn.
     If the target is a player, for the next turn both their hands repeat the same gestures.
     Is a mindspell, clashes with other mindspells (Paralysis, Maladroitness, Fear, Amnesia, Charm Monster, Charm Person).
-    Can be successfully cast at monsters (including newly summoned) and players. Can be made permanent.""",
+    Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
     17: """If the target is a monster, it cannot attack this turn.
     If the target is a player, for the next turn they cannot show gestures C, D, F, S in either hand.
     Is a mindspell, clashes with other mindspells (Paralysis, Maladroitness, Fear, Amnesia, Charm Monster, Charm Person).
@@ -92,7 +92,7 @@ warlocks_spell_descriptions_en = {
     21: """If the target is a monster, it dies at the end of the cast turn, after attacks.
     If the target is a player, it dies at the end of the sixth turn, counting the cast turn, unless the effect is cured with Cure Heavy Wounds or Remove Enchantment (or Dispel Magic).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
-    22: """Same as Disease, except cannot be cured by Cure Serious Wounds.
+    22: """Same as Disease, except cannot be cured by Cure Heavy Wounds.
     If the target is a monster, it dies at the end of the cast turn, after attacks.
     If the target is a player, it dies at the end of the sixth turn, counting the cast turn, unless the effect is cured with Remove Enchantment (or Dispel Magic).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
@@ -107,7 +107,7 @@ warlocks_spell_descriptions_en = {
     If the target is a player, they become blind for the duration of the spell (3 turns), starting from the next normal turn. Blind players cannot cast spells at or attack anyone but themselves. For targetting purposes Blindness effect is checked at the beginning of the turn, so if a Blindness is removed during the turn (by Remove Enchantment or Dispel Magic), the target cannot cast spells or attack others no matter the spell priority.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
     27: """If the target is a monster, it is instantly destroyed and does not get to attack this turn.
-    If the target is a player, they become invisible for the duration of the spell (3 turns), starting from the normal next turn. Invisible players cannot be the target of spells or be the attack target (unless they are the caster or the attacker themselves). For targetting purposes Invisibility effect is checked at the beginning of the turn, so if Invisibility is removed during the turn (by Remove Enchantment or Dispel Magic), the target cannot be hit by spells or attacks no matter spell priority.
+    If the target is a player, they become invisible for the duration of the spell (3 turns), starting from the next normal turn. Invisible players cannot be the target of spells or be the attack target (unless they are the caster or the attacker themselves). For targetting purposes Invisibility effect is checked at the beginning of the turn, so if Invisibility is removed during the turn (by Remove Enchantment or Dispel Magic), the target cannot be hit by spells or attacks no matter spell priority.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
     28: """If the target is a monster, this spell has no effect.
     If the target is a player, for the next 3 turns the player gets an option to make the spell they cast with the selected hand permanent (i.e. have its duration set to infinity). Only the following spells can be made permanent Haste, Protection, Paralysis, Amnesia, Maladroitness, Fear, Charm Person, Blindness, Invisibility, Permanency, Delay Effect. Note that making Permanency or Delay Effect permanent means only removing the 3-turn duration of an effect, but once the order (to make a spell permanent or to delay a spell) is given, the effect is still gone.
@@ -132,7 +132,7 @@ warlocks_spell_descriptions_en = {
     34: """Deals 3 magical damage to any target.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
     35: """Deals 5 fire damage to any target that does not have Resist Heat effect. Instantly destroys Ice Elementals before they attack.
-    In RB, it negates effects of Ice Storm on the target (if the Ice Storm was cast this turn, it will deal damage to all other targets as normal). It is not implemented for now.
+    If an Ice Storm strikes this turn, the target of the Fireball is hurt by neither spell; the Ice Storm hits all other targets as normal.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
     36: """Deals 5 magic damage to any target.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",

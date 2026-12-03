@@ -66,7 +66,7 @@ spellbinder_spell_descriptions_en = {
     16: """If the target is a monster, this turn it will attack the same target as the last turn.
     If the target is a player, for the next turn both their hands repeat the same gestures.
     Is a mindspell, clashes with other mindspells (Paralysis, Confusion, Fear, Amnesia, Charm Monster, Charm Person).
-    Can be successfully cast at monsters (including newly summoned) and players. Can be made permanent.""",
+    Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
     17: """If the target is a monster, it has not effect.
     If the target is a player, for the next turn they cannot show gestures C, D, F, S in either hand.
     Is a mindspell, clashes with other mindspells (Paralysis, Confusion, Fear, Amnesia, Charm Monster, Charm Person).
@@ -87,7 +87,7 @@ spellbinder_spell_descriptions_en = {
     21: """If the target is a monster, it dies at the end of the cast turn, after attacks.
     If the target is a player, it dies at the end of the sixth turn, counting the cast turn, unless the effect is cured with Cure Heavy Wounds or Remove Enchantment (or Dispel Magic).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
-    22: """Same as Disease, except cannot be cured by Cure Serious Wounds.
+    22: """Same as Disease, except cannot be cured by Cure Heavy Wounds.
     If the target is a monster, it dies at the end of the cast turn, after attacks.
     If the target is a player, it dies at the end of the sixth turn, counting the cast turn, unless the effect is cured with Remove Enchantment (or Dispel Magic).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
@@ -107,7 +107,7 @@ spellbinder_spell_descriptions_en = {
     28: """If the target is a monster, this spell has no effect.
     If the target is a player, for the next 3 turns the player gets an option to make the spell they cast with the selected hand permanent (i.e. have its duration set to infinity). Only the following spells can be made permanent Haste, Protection, Paralysis, Amnesia, Confusion, Fear, Charm Person, Blindness, Invisibility, Permanency, Delay Effect. Note that making Permanency or Delay Effect permanent means only removing the 3-turn duration of an effect, but once the order (to make a spell permanent or to delay a spell) is given, the effect is still gone.
     Moreover, a spell will only be made permanent if it was successfully resolved. However, you only get one attempt to make something permanent - an order to make a spell permanent would remove the permanency effect no matter what else.
-    If a mindspell was successfully made permanent, other mindspells cast at the same target later will fail. If a player is affected with a mindspell that prevents them from surrendering (Paralysis, Amnesia, Charm Person), they get a special forfeit option.
+    If a mindspell was successfully made permanent, other mindspells cast at the same target later will fail. If a player is affected with a mindspell that prevents them from surrendering (Paralysis, Amnesia, Charm Person, Confusion), they get a special forfeit option.
     Please note that under this spellbook permanent mindspells like Confusion, Paralysis and Charm Person have their fist effect repeated (the gesture that ended up being shown initially will be shown repeatedly, rather than each time playing the effect as a new cast).
     Can be countered. Can be made permanent.""",
     29: """If the target is a monster, this spell has no effect.
@@ -128,7 +128,7 @@ spellbinder_spell_descriptions_en = {
     34: """Deals 3 magical damage to any target.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
     35: """Deals 5 fire damage to any target that does not have Resist Heat effect. Instantly destroys Ice Elementals before they attack.
-    In RB, it negates effects of Ice Storm on the target (if the Ice Storm was cast this turn, it will deal damage to all other targets as normal). It is not implemented for now.
+    If an Ice Storm strikes this turn, the target of the Fireball is hurt by neither spell; the Ice Storm hits all other targets as normal.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
     36: """Deals 5 magic damage to any target.
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Cannot be made permanent.""",
