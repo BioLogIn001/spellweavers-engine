@@ -708,6 +708,18 @@ def test_spell_05_summonogre_A_deftarget(available_spellbooks, match_spellbook, 
     assert (m1.controller_id == 1)
 
 
+def test_spell_05_summonogre_B_fresh_monster(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_05_summonogre_B_fresh_monster.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # P2's Ogre aimed at the hand of P1's goblin summoned this turn finds no master (same as casting it at nobody)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (len(match_data.monster_list) == 1)
+    assert (m1.monster_type == 1)
+    assert (m1.controller_id == 1)
+    assert ('castSummonMonsterNobody' in [e['str_code'] for e in match_data.match_log])
+
+
 def test_spell_06_summontroll_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_06_summontroll_A_deftarget.json')
@@ -5142,6 +5154,42 @@ def test_action_02_surrender(available_spellbooks, match_spellbook, match_id, ma
     assert (p1.hp == 15)
     assert (p2.hp == 15)
 
+
+def test_action_02_surrender_B_opponent_dies(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_action_02_surrender_B_opponent_dies.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # P1's P/P completes two Cause Light Wounds that kill P2: the surrender is void and P1 wins (RB rule)
+    log_codes = [e['str_code'] for e in match_data.match_log]
+    assert (p1.is_alive == 1)
+    assert (p1.turn_surrendered == -1)
+    assert (p2.is_alive == 0)
+    assert ('resultActorSurrenders' not in log_codes)
+    assert ('resultActorVictorious' in log_codes)
+    assert ('resultDraw' not in log_codes)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_action_02_surrender_C_two_teams(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_action_02_surrender_C_two_teams.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    p3 = match_data.get_participant_by_id(3, 0)
+    # P1 and P2 (two teams) surrender while P3 dies: the surrenders stand and the match is a draw
+    log_codes = [e['str_code'] for e in match_data.match_log]
+    assert (p1.is_alive == 0)
+    assert (p2.is_alive == 0)
+    assert (p3.is_alive == 0)
+    assert (p1.turn_surrendered == 14)
+    assert (p2.turn_surrendered == 14)
+    assert (log_codes.count('resultActorSurrenders') == 2)
+    assert ('resultDraw' in log_codes)
+    assert ('resultActorVictorious' not in log_codes)
+
 # Suicide
 
 
@@ -5153,6 +5201,16 @@ def test_action_03_suicide(available_spellbooks, match_spellbook, match_id, matc
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.is_alive == 1)
     assert (p2.is_alive == 0)
+
+
+def test_action_03_suicide_B_permanent_fear(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_action_03_suicide_B_permanent_fear.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Permanent Fear does not prevent surrender, so P2's forfeit order is refused
+    assert (p2.is_alive == 1)
+    assert ('resultActorSuicides' not in [e['str_code'] for e in match_data.match_log])
 
 
 # Draw and Double Death

@@ -637,7 +637,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     def kill_suicided_participants(self, match_orders: 'DefaultOrders') -> None:
         """Kill suicided participants.
 
-        Set is_alive to False for participants that are affected by perm mindspell and that gave the suicide order.
+        Set is_alive to False for participants that are affected by perm mindspell (see below) and that gave the suicide order.
 
         Arguments:
             match_orders (object): DefaultOrders instance, orders for this turn
@@ -648,43 +648,53 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if order is None:
                 continue
             p = self.get_participant_by_id(participant_id)
-            if (p is not None and p.affected_by_permanent_mindspell(self.current_turn) and order.commit_suicide):
-                p.is_alive = False
-                p.turn_destroyed = self.current_turn
-                self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides',
-                                   actor_id=p.id, pronoun_owner_id=p.id)
+            # Paralysis, Amnesia, CharmPerson, Confusion allowed as a reason for suicide in Default ruleset
+            if (p is not None
+                and (p.affected_by_paralysis_permanent(self.current_turn)
+                    or p.affected_by_amnesia_permanent(self.current_turn)
+                    or p.affected_by_charm_person_permanent(self.current_turn)
+                    or p.affected_by_confusion_permanent(self.current_turn))
+                and order.commit_suicide):
+                    p.is_alive = False
+                    p.turn_destroyed = self.current_turn
+                    self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides',
+                                       actor_id=p.id, pronoun_owner_id=p.id)
 
-    def kill_surrendered_participants(self, turn_num: int) -> None:
-        """Set is_alive to False for participants who showed P/P.
-
-        Arguments:
-            turn_num (int): turn number
-        """
+    def kill_surrendered_participants(self) -> None:
+        """Set is_alive to False for participants who showed P/P."""
         respect_antispell = False
         for p in self.participant_list:
             if (p.is_alive
-                    and self.get_gesture_filtered(p.id, turn_num, Actor.PLAYER_LEFT_HAND_ID, respect_antispell) == 'P'
-                    and self.get_gesture_filtered(p.id, turn_num, Actor.PLAYER_RIGHT_HAND_ID, respect_antispell) == 'P'):
+                    and self.get_gesture_filtered(p.id, self.current_turn, Actor.PLAYER_LEFT_HAND_ID, respect_antispell) == 'P'
+                    and self.get_gesture_filtered(p.id, self.current_turn, Actor.PLAYER_RIGHT_HAND_ID, respect_antispell) == 'P'):
                 p.is_alive = False
                 p.turn_destroyed = self.current_turn
                 p.turn_surrendered = self.current_turn
+
+    def resolve_surrenders_eot(self) -> None:
+        """Log this turn's surrenders, or void them if every other remaining wizard died."""
+        surrendered_now = [p for p in self.participant_list if p.turn_surrendered == self.current_turn]
+        surrendered_teams = {p.team_id for p in surrendered_now}
+        # Rule: nobody is left alive and the surrenderers are one team - the surrender is void
+        if not self.get_ids_participants() and len(surrendered_teams) == 1:
+            for p in surrendered_now:
+                p.is_alive = True
+                p.turn_destroyed = -1
+                p.turn_surrendered = -1
+        else:
+            for p in surrendered_now:
                 self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSurrenders', actor_id=p.id)
 
-    def revive_risen_participants(self, turn_num: int) -> None:
-        """Set is_alive to True and do other revival procedures for participants that were affected with Raise Dead.
-
-        Arguments:
-            turn_num (int): turn number
-        """        
+    def revive_risen_participants(self) -> None:
+        """Set is_alive to True and do other revival procedures for participants that were affected with Raise Dead."""
         for p in self.participant_list:
-            if p.states[turn_num]['risenfromdead']:
+            if p.states[self.current_turn]['risenfromdead']:
                 p.is_alive = True
                 p.destroy_eot = False
                 p.hp = p.starting_hp
-                p.init_effects_and_states(turn_num)
-                p.init_effects_and_states(turn_num + 1)
-                self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadActorRisen', actor_id=p.states[turn_num]['risenfromdead'], 
-                                                                  target_id=p.id)
+                p.init_effects_and_states(self.current_turn)
+                p.init_effects_and_states(self.current_turn + 1)
+                self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadActorRisen', actor_id=p.states[self.current_turn]['risenfromdead'], target_id=p.id)
 
     def update_effects_on_monsters_eot(self) -> None:
         """EOT tick down all effects on monsters.
@@ -986,6 +996,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     else:
                         check_visibility = True
                         check_shields = True
+                    # Also ignore visibility in case of a self-stab
+                    if attack_id == p.id:
+                        check_visibility = False
                     # Commence stab
                     if attack_id > 0:
                         if not self.STAB_SELF_ALLOWED and attack_id == p.id:
@@ -1220,10 +1233,10 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         self.kill_suicided_participants(match_orders)
 
         # Step 3.4 - destroy players that surrendered
-        self.kill_surrendered_participants(self.current_turn)
+        self.kill_surrendered_participants()
 
         # Step 3.5 - revive players that were risen from dead
-        self.revive_risen_participants(self.current_turn)
+        self.revive_risen_participants()
 
         # Step 3.6 - update next turn type
         self.set_next_turn_type()
@@ -1233,6 +1246,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         self.kill_participants_eot()
 
         # Step 3.8 - check for game over
+        self.resolve_surrenders_eot()
         self.check_match_end_eot()
 
         # Step 3.9 - update effects on monsters and participants

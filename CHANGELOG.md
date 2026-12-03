@@ -39,6 +39,10 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#92) Haste cast at a monster logged no "speeds up!" line. Both rulesets.
 - (#92) The Ice Storm log entry had no `actor_id`. Both rulesets.
 - (#92) The Charm Monster line and "Ice Elemental is destroyed by a Fireball spell" had no final period. Both rulesets.
+- (#93) A blind or invisible warlock's self-stab missed due to his own Blindness or Invisibility. Shields still stop it. Warlocks.
+- (#93) A summon aimed at the hand of a monster summoned the same turn joined that monster's controller if it resolved after it. It now finds no master, as the summon descriptions say. Both rulesets.
+- (#93) The forfeit order was accepted under any permanent mind spell, not only under those that block surrender (Paralysis, Amnesia, Charm Person; in Spellbinder also Confusion). Both rulesets.
+- (#93) A wizard who surrenders on the turn all remaining opponents die now wins instead of getting a draw, as on RavenBlack; no surrender is logged. With teams, the team wins if all of that turn's surrenderers are on it; surrenders from two or more teams still give a draw, and a forfeit counts as dying. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
@@ -48,6 +52,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#87) A spell that misses (Blindness, Invisibility, a Magic Mirror that cannot send it back) now resolves at nobody: `make_precast_target_checks()` sets `spell.target_id` to 0 and always sets `spell.resolve`. In the log, the miss line is followed by the spell's nobody line. `spell.resolve` is now cleared only by the Fire Storm / Ice Storm clash.
 - (#90) New participant states `blindness_held` and `invisibility_held` hold a Blindness / Invisibility that waits for the next normal turn; Dispel Magic and Remove Enchantment clear them. While a value is held, `effects` shows no Blindness / Invisibility on the extra turns. States stored by an older version do not have these keys.
 - (#92) Monster mind-spell checks moved from `DefaultMatchData.attack_action` to the new `check_mindspells_preattack`, called once per monster per attack phase. `attack_action` no longer takes `check_mindspells`. `WarlocksMatchData` no longer overrides `attack_action`; it overrides `check_mindspells_preattack`.
+- (#93) Surrenders are logged by the new cleanup step `resolve_surrenders_eot`, which runs after the sickness deaths and before the match-end check. `kill_surrendered_participants` only marks the surrender. A voided surrender (the surrenderer wins) resets `is_alive`, `turn_destroyed` and `turn_surrendered`.
+- (#93) `kill_surrendered_participants()` and `revive_risen_participants()` no longer take `turn_num`. `WarlocksMatchData` now overrides `kill_suicided_participants`.
 
 ## [2026.10.2] - 2026-10-31
 

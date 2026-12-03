@@ -1049,7 +1049,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        if target is None:
+        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster this turn
+        if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castSummonMonsterCountered',
@@ -1067,7 +1068,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        if target is None:
+        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster this turn
+        if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castSummonMonsterCountered',
@@ -1085,7 +1087,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        if target is None:
+        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster this turn
+        if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castSummonMonsterCountered',
@@ -1103,7 +1106,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        if target is None:
+        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster this turn
+        if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castSummonMonsterCountered',

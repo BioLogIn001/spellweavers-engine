@@ -66,6 +66,33 @@ class WarlocksMatchData(DefaultMatchData):
         return(attack_flag, replace_flag, d)
 
 
+    def kill_suicided_participants(self, match_orders: 'DefaultOrders') -> None:
+        """Overrides DefaultMatchData.kill_suicided_participants: no Confusion (Warlocks rule: Paralysis, Amnesia, Charm Person).
+        Kill suicided participants.
+
+        Set is_alive to False for participants that are affected by perm mindspell (see below) and that gave the suicide order.
+
+        Arguments:
+            match_orders (object): DefaultOrders instance, orders for this turn
+        """
+        for participant_id in self.get_ids_participants():
+            order = match_orders.search_orders(
+                self.match_id, self.current_turn, participant_id)
+            if order is None:
+                continue
+            p = self.get_participant_by_id(participant_id)
+            # Paralysis, Amnesia, CharmPerson allowed as a reason for suicide in Warlocks
+            if (p is not None
+                and (p.affected_by_paralysis_permanent(self.current_turn)
+                    or p.affected_by_amnesia_permanent(self.current_turn)
+                    or p.affected_by_charm_person_permanent(self.current_turn))
+                and order.commit_suicide):
+                    p.is_alive = False
+                    p.turn_destroyed = self.current_turn
+                    self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides',
+                                       actor_id=p.id, pronoun_owner_id=p.id)
+
+
     def process_turn_phase_cleanup(self, match_orders: 'DefaultOrders') -> None:
         """Overrides DefaultMatchData.process_turn_phase_cleanup: 
         No revive_risen_participants (no Raise Dead).
@@ -84,7 +111,7 @@ class WarlocksMatchData(DefaultMatchData):
         self.kill_suicided_participants(match_orders)
 
         # Step 3.4 - destroy players that surrendered
-        self.kill_surrendered_participants(self.current_turn)
+        self.kill_surrendered_participants()
 
         # Step 3.5 - update next turn type
         self.set_next_turn_type()
@@ -94,12 +121,13 @@ class WarlocksMatchData(DefaultMatchData):
         self.kill_participants_eot()
 
         # Step 3.7 - check for game over
+        self.resolve_surrenders_eot()
         self.check_match_end_eot()
 
         # Step 3.8 - update effects on monsters and participants
         self.update_effects_on_monsters_eot()
         self.update_effects_on_participants_eot()
 
-    def revive_risen_participants(self, turn_num: int) -> None:
+    def revive_risen_participants(self) -> None:
         """Overrides DefaultMatchData.revive_risen_participants: not part of Warlocks rules (no Raise Dead)."""
         raise NotImplementedError('Raise Dead is not part of Warlocks rules')

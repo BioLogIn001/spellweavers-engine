@@ -931,6 +931,18 @@ def test_spell_26_blindness_J_pattern(available_spellbooks, match_spellbook, mat
     assert (p2.hp == 15)
 
 
+def test_spell_26_blindness_S_selfstab(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_warlocks', 'test_spell_26_blindness_S_selfstab.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.hp == 14)
+    assert (p2.hp == 15)
+
+
+# Invisibility
+
 def test_spell_27_invisibility_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_warlocks', 'test_spell_27_invisibility_A_deftarget.json')
@@ -1226,6 +1238,19 @@ def test_action_01_stab_C_self(available_spellbooks, match_spellbook, match_id, 
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.hp == 14)
     assert (p2.hp == 15)
+
+
+# Suicide
+
+def test_action_03_suicide_B_maladroitness(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_warlocks', 'test_action_03_suicide_B_maladroitness.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Permanent Maladroitness does not prevent surrender, so P2's forfeit order is refused and P/P surrenders
+    assert (p2.is_alive == 0)
+    assert (p2.turn_surrendered > -1)
+    assert ('resultActorSuicides' not in [e['str_code'] for e in match_data.match_log])
 
 
 # Special cases
