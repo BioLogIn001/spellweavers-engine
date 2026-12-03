@@ -392,6 +392,16 @@ def test_spell_03_magicmirror_O_hasted_turn(available_spellbooks, match_spellboo
     assert (p1.hp == 15)
     assert (p2.hp == 14)
 
+
+def test_spell_03_magicmirror_P_monster_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_03_magicmirror_P_monster_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.turn_destroyed == 6)
+    assert (p2.hp == 15)
+
 # Raise Dead
 
 
@@ -1070,6 +1080,15 @@ def test_spell_10_haste_P_monster_hasted(available_spellbooks, match_spellbook, 
     assert (p2.hp == 12)
     assert (m1.is_alive == 1)
 
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_10_haste_Q_monster_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_10_haste_Q_monster_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    assert (p1.hp == 5)
+
 # Time Stop
 
 
@@ -1225,6 +1244,15 @@ def test_spell_11_timestop_M_onehand_clap(available_spellbooks, match_spellbook,
     assert (p2.affected_by_pshield(match_data.current_turn) > 0)
 
 
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_11_timestop_N_monster_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_11_timestop_N_monster_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    assert (p1.hp == 9)
+
+
 # Protection
 
 
@@ -1357,6 +1385,28 @@ def test_spell_12_protection_J_monster_hasted(available_spellbooks, match_spellb
     assert (p1.hp == 9)
     assert (p2.hp == 15)
     assert (m1.is_alive == 0)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_12_protection_K_monster_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_12_protection_K_monster_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.turn_destroyed == 8)
+    assert (p1.hp == 10)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_12_protection_L_monster_before_timestop(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_12_protection_L_monster_before_timestop.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.turn_destroyed == 8)
+    assert (p1.hp == 10)
 
 # Resist Heat
 
@@ -1751,6 +1801,24 @@ def test_spell_15_paralysis_I_mirrored(available_spellbooks, match_spellbook, ma
     assert (p1gRH == 'W')
     assert (p2gLH == 'W')
     assert (p2gRH == 'W')
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_15_paralysis_J_monster_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_15_paralysis_J_monster_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    assert (p1.hp == 7)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_15_paralysis_K_monster_hasted(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_15_paralysis_K_monster_hasted.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    assert (p1.hp == 9)
 
 # Amnesia
 
@@ -3854,6 +3922,23 @@ def test_spell_31_shield_I_mirrored(available_spellbooks, match_spellbook, match
     p2 = match_data.get_participant_by_id(2)
     assert (p1.hp == 15)
     assert (p2.hp == 15)
+
+
+def test_spell_31_shield_J_monster_timestopped(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_31_shield_J_monster_timestopped.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.turn_destroyed == 6)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_31_shield_K_monster_before_timestop(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_31_shield_K_monster_before_timestop.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.turn_destroyed == 5)
 
 # Magic Missile
 

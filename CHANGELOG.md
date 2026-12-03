@@ -7,6 +7,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Rules
+- (#89) Monsters attack only on normal turns, and a hasted or time-stopped turn is part of the normal turn before it. Haste cast at a monster during such a turn gives double attacks only on the next two normal turns, and Time Stop or a mind spell cast then has no effect. The Haste and Time Stop descriptions now say that monsters attack only on normal turns. Both rulesets.
+
 ### Fixed
 - (#81) A spell reflected by Magic Mirror kept the mirror owner as its caster: a reflected WDDc (Spellbinder) / Clap of Lightning (Warlocks) used up the mirror owner's once-per-game charge, and a reflected summon recorded the mirror owner as summoner (and their hand). Both rulesets.
 - (#81) Crash on summoning at a monster whose controller is dead, or at an elemental, and on a spell reflected off a mirrored monster with a dead controller. Both rulesets.
@@ -27,6 +30,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#87) A WDDc (Spellbinder) / Clap of Lightning (Warlocks) that missed did not use up the once-per-game charge. Both rulesets.
 - (#88) Hasted turns counted against effects on monsters, but not against a wizard's: a monster's Protection and Haste ran out early, and Shield or Counter Spell cast on a monster on a normal turn did not cover the hasted turn after it. Both rulesets.
 - (#88) A wizard's Magic Mirror cast on a normal turn also reflected spells on the hasted turn after it. It now ends with its turn, as the Haste description says. Both rulesets.
+- (#89) End-of-turn ticking of effects on monsters is now aligned with wizards'. Spells cast at a monster during a time-stopped turn lasted a round longer than during a hasted turn: Shield, Counter Spell and Magic Mirror still worked on the next normal turn, Protection and Haste lasted a round too long, and Time Stop and mind spells took effect on the next normal turn. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
