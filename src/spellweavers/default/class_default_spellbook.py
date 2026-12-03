@@ -1247,7 +1247,8 @@ class DefaultSpellBook(SpellBook):
         elif target.affected_by_mshield(match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castHasteCountered', actor_id=spell.caster_id, target_id=target.id)
         elif target.type == Actor.ACTOR_TYPE_MONSTER:
-            target.effects[match_data.current_turn]['Haste'] = spell.duration
+            if target.effects[match_data.current_turn]['Haste'] < match_data.DATA_PERMANENT_DURATION:
+                target.effects[match_data.current_turn]['Haste'] = spell.duration
         else:
             if (target.effects[match_data.current_turn]['Haste'] < match_data.DATA_PERMANENT_DURATION
                     and target.effects[match_data.current_turn + 1]['Haste'] < match_data.DATA_PERMANENT_DURATION):

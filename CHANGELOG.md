@@ -34,6 +34,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#90) Blindness and Invisibility cast on a turn followed by a hasted or time-stopped turn took effect on that extra turn, although it is still part of the round of the cast, and then ended a round early. The "eyes are covered with scales" / "disappears" line was not logged. They now take effect from the next normal turn and last three full rounds. Both rulesets.
 - Spellbinder log lines used Warlocks spell names: a Missile hit read "is hit by a Magic Missile" (and "A magic missile …" when it flew off or hit a shield), and a WDDc cast without the charge read "tries to cast Clap of Lightning". They now name Missile and Lightning Bolt. Spellbinder.
 - Spell descriptions: Fireball no longer says its Ice Storm interaction is not implemented, Poison names Cure Heavy Wounds (not "Cure Serious Wounds"), and Amnesia says it can be countered. Both rulesets. In Spellbinder, Permanency lists Confusion among the mind spells that block surrender.
+- (#91) A normal Haste cast at a monster with a permanent Haste replaced it, so the monster's Haste ran out after three rounds. A permanent Haste now stays, as it does for wizards. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).

@@ -1089,6 +1089,14 @@ def test_spell_10_haste_Q_monster_timestopped(available_spellbooks, match_spellb
     p1 = match_data.get_participant_by_id(1)
     assert (p1.hp == 5)
 
+
+def test_spell_10_haste_R_permanent_override(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_10_haste_R_permanent_override.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    m1 = match_data.get_monster_by_id(101)
+    assert (m1.affected_by_haste_permanent(10) is True)
+
 # Time Stop
 
 
