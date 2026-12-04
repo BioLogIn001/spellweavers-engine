@@ -140,6 +140,7 @@ spellbinder_spell_descriptions_en = {
     Always cast at nobody. Cannot be countered (but the target of the CounterSpell ignores Storm damage due to the Magic Shield effect). Cannot be made permanent.""",
     40: """Deals 5 ice damage to all alive monsters and players (that are not protected by Magic Shield or Resist Cold effects or were hit by Fireball this turn), ignoring visibility. Instantly absorbs Ice Elemental (it does not get to attack this turn). Instantly absorbs and is negated by Fire Elemental (it does not get to attack this turn). Is negated by Fire Storm.
     Always cast at nobody. Cannot be countered (but the target of the CounterSpell ignores Storm damage due to the Magic Shield effect). Cannot be made permanent.""",
-    41: """Revives a dead monster or a dead player. If target is a dead monster, it gets to attack on the same turn. If target is a dead warlock, it gets to submit their gestures next turn. If target is alive and would die to a Finger of Death this turn, it stays alive instead.
-    The target is fully dispelled and is healed for up to 5 HP (respecting the max HP). Can be countered if cast at alive target (otherwise Counter Spell would fizzle as it cannot target dead bodies). Cannot be made permanent.""",
+    41: """Revives a dead monster or a dead player with full HP and removes all effects from them. If target is a dead monster, it gets to attack on the same turn. If target is a dead warlock, it gets to submit their gestures next turn.
+    If target is alive, it is healed for 5 HP (respecting the max HP), like Cure Wounds; its effects stay, and a Disease is not cured. If target is alive and is also hit by a Finger of Death this turn, the two spells cancel each other: the target neither dies nor is healed.
+    Can be countered if cast at alive target (otherwise Counter Spell would fizzle as it cannot target dead bodies). Cannot be made permanent.""",
 }

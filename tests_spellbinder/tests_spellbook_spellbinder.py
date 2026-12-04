@@ -523,7 +523,8 @@ def test_spell_41_raisedead_J_fod(available_spellbooks, match_spellbook, match_i
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     p1 = match_data.get_participant_by_id(1)
     p2 = match_data.get_participant_by_id(2)
-    assert (p1.hp == 15)
+    # Raise Dead and Finger of Death at the same live target cancel each other: no death, and no heal
+    assert (p1.hp == 9)
     assert (p2.hp == 10)
     assert (p1.is_alive == 1)
     assert (p2.is_alive == 1)
@@ -542,6 +543,7 @@ def test_spell_41_raisedead_K_dead_monster(available_spellbooks, match_spellbook
     assert (p2.is_alive == 1)
     assert (m1.hp == 1)
     assert (m1.is_alive == 1)
+    assert (m1.turn_destroyed == -1)
 
 
 @pytest.mark.parametrize("match_players_init", [PLAYERS_3])
@@ -558,6 +560,7 @@ def test_spell_41_raisedead_L_dead_participant(available_spellbooks, match_spell
     assert (p1.is_alive == 1)
     assert (p2.is_alive == 1)
     assert (p3.is_alive == 1)
+    assert (p3.turn_destroyed == -1)
     log_risen = [e for e in match_data.match_log if e['str_code'] == 'castRaiseDeadActorRisen' and e['target_id'] == 3]
     assert (len(log_risen) == 1 and log_risen[0]['actor_id'] == 1)
 
@@ -576,6 +579,26 @@ def test_spell_41_raisedead_M_surrendered_participant(available_spellbooks, matc
     assert (p1.is_alive == 1)
     assert (p2.is_alive == 1)
     assert (p3.is_alive == 0)
+
+
+def test_spell_41_raisedead_N_alive_keeps_effects(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_41_raisedead_N_alive_keeps_effects.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    # Raise Dead at a live target on turn 10 heals 5 HP (9 -> 14) like a Cure; the Protection cast at it the same turn stays
+    assert (p1.hp == 14)
+    assert (p1.effects[11]['Protection'] > 0)
+
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_41_raisedead_O_alive_disease(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_41_raisedead_O_alive_disease.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, search_alive_only=False)
+    # Raise Dead at a live target on the last turn of its Disease does not cure it, and does not revive it after it dies
+    assert (p2.is_alive == 0)
 
 
 # Summon Goblin, Ogre, Troll, Giant

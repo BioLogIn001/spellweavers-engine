@@ -696,9 +696,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     def revive_risen_participants(self) -> None:
         """Set is_alive to True and do other revival procedures for participants that were affected with Raise Dead."""
         for p in self.participant_list:
-            if p.states[self.current_turn]['risenfromdead']:
+            # Only a participant who was dead when Raise Dead was cast is revived:
+            # Raise Dead at a live participant only heals (resolve_spell_raise_dead), and does not save them from dying this turn
+            if p.states[self.current_turn]['risenfromdead'] and not p.states[self.current_turn]['is_alive']:
                 self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadActorRisen', actor_id=p.states[self.current_turn]['risenfromdead'], target_id=p.id)
                 p.is_alive = True
+                p.turn_destroyed = -1
                 p.destroy_eot = False
                 p.hp = p.starting_hp
                 p.init_effects_and_states(self.current_turn)
@@ -1201,8 +1204,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         # Step 1.7 - cast spells in queue
         match_spellbook.cast_spells(self)
 
-        # Step 1.8 - pre-resolution checks (elem)
+        # Step 1.8 - pre-resolution checks (elem, Raise Dead vs Finger of Death)
         match_spellbook.check_elemental_spells_clash(self)
+        match_spellbook.check_raise_dead_finger_of_death_clash(self)
 
         # Step 1.9 - resolve spells
         match_spellbook.resolve_spells(self)

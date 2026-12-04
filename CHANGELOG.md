@@ -10,6 +10,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 ### Rules
 - (#89) Monsters attack only on normal turns, and a hasted or time-stopped turn is part of the normal turn before it. Haste cast at a monster during such a turn gives double attacks only on the next two normal turns, and Time Stop or a mind spell cast then has no effect. The Haste and Time Stop descriptions now say that monsters attack only on normal turns. Both rulesets.
 - (#95) Elementals ignore Amnesia and Confusion and keep attacking everyone; before, Amnesia made an elemental attack nobody and Confusion made it attack one random target. The spells still clash with other mind spells. The Amnesia and Confusion descriptions now say so. Spellbinder.
+- (#96) Raise Dead at a live target heals 5 HP (up to max HP) like a Cure and changes nothing else; before, it restored full HP and removed all effects, including Disease and Poison. Raise Dead and Finger of Death at the same live target cancel each other: the target neither dies nor is healed (before, Raise Dead still took full effect). The Raise Dead description now says so. Spellbinder.
 
 ### Fixed
 - (#81) A spell reflected by Magic Mirror kept the mirror owner as its caster: a reflected WDDc (Spellbinder) / Clap of Lightning (Warlocks) used up the mirror owner's once-per-game charge, and a reflected summon recorded the mirror owner as summoner (and their hand). Both rulesets.
@@ -48,6 +49,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#94) The Raise Dead "has risen from the dead" log entry had `actor_id` 0 instead of the caster. Spellbinder.
 - (#95) Paralysis stopped an elemental from attacking, although the Paralysis description says elementals ignore it. Spellbinder.
 - (#95) The Fear description said "has not effect" instead of "has no effect". Spellbinder.
+- (#96) A live wizard hit by Raise Dead was also revived at the end of the turn: the log said "has risen from the dead", and a wizard who died that turn came back. Spellbinder.
+- (#96) A wizard or monster revived by Raise Dead kept `turn_destroyed` from its death. Spellbinder.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
@@ -61,6 +64,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#93) `kill_surrendered_participants()` and `revive_risen_participants()` no longer take `turn_num`. `WarlocksMatchData` now overrides `kill_suicided_participants`.
 - (#94) New `DefaultMatchData.is_current_turn_normal()`.
 - (#95) New log entry `effectMindSpellElemental` ("… is unaffected by the enchantment.") for an elemental that ignores a mind spell. Spellbinder.
+- (#96) New cast-phase step `check_raise_dead_finger_of_death_clash`, after `check_elemental_spells_clash`. The heal for Raise Dead at a live target is applied in `resolve_spell_raise_dead` (before: at cast). `WarlocksSpellBook` no longer overrides `resolve_spell_finger_of_death`; it overrides the new step.
 
 ## [2026.10.2] - 2026-10-31
 

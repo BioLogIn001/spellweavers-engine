@@ -906,6 +906,28 @@ class DefaultSpellBook(SpellBook):
                     match_data.set_destroy_monster_now_by_id(e)
                 match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'effectFireStormIceElementalCancel')
 
+    def check_raise_dead_finger_of_death_clash(self, match_data: 'DefaultMatchData') -> None:
+        """Check Raise Dead and Finger of Death clashes.
+
+        Raise Dead and Finger of Death at the same live target cancel each other.
+        Raise Dead that lands on a live target marks it at cast (.states['risenfromdead']).
+        Every Finger of Death at a marked target fizzles, and so does every Raise Dead at that target:
+        the target neither dies nor is healed.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+        """
+        for fod in self.stack:
+            if fod.resolve and fod.id == self.get_id_spell_by_code('finger_of_death'):
+                target = match_data.get_actor_by_id(fod.target_id)
+                if target is not None and target.states[match_data.current_turn]['risenfromdead']:
+                    fod.resolve = False
+                    for rd in self.stack:
+                        if rd.id == self.get_id_spell_by_code('raise_dead') and rd.target_id == target.id:
+                            rd.resolve = False
+                    match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadFoD',
+                                             actor_id=fod.caster_id, target_id=target.id)
+
     # SPELL CAST section
 
     """All spells are cast in two stage - 'cast' (or 'fired' or 'started') and 'resolve'.
@@ -1023,12 +1045,13 @@ class DefaultSpellBook(SpellBook):
         elif target.is_alive and target.affected_by_mshield(match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadCountered', actor_id=spell.caster_id)
         elif target.is_alive:
-            target.increase_hp(5)
+            # Raise Dead at a live target heals 5 HP like a Cure (in resolve_spell_raise_dead) and nothing else.
+            # The mark lets a Finger of Death at the same target cancel with it (check_raise_dead_finger_of_death_clash).
             target.states[match_data.current_turn]['risenfromdead'] = spell.caster_id
-            match_data.add_log_entry(match_data.LOG_SHIELDS, 'castRaiseDeadAtAliveActor', actor_id=spell.caster_id, target_id=target.id)
         else:
             if isinstance(target, DefaultMonster):
                 target.is_alive = True
+                target.turn_destroyed = -1
                 target.destroy_eot = False
                 target.hp = target.starting_hp
                 target.destroy_before_attack = False
@@ -1044,7 +1067,12 @@ class DefaultSpellBook(SpellBook):
 
     def resolve_spell_raise_dead(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
 
-        return
+        # A dead target is revived at cast (a monster) or in the clean-up phase (a participant);
+        # only Raise Dead at a live target (marked at cast) is resolved here
+        target = match_data.get_actor_by_id(spell.target_id)
+        if target is not None and target.states[match_data.current_turn]['risenfromdead']:
+            target.increase_hp(5)
+            match_data.add_log_entry(match_data.LOG_SHIELDS, 'castRaiseDeadAtAliveActor', actor_id=spell.caster_id, target_id=target.id)
 
     def cast_spell_summon_goblin(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
 
@@ -1807,8 +1835,6 @@ class DefaultSpellBook(SpellBook):
         target = match_data.get_actor_by_id(spell.target_id)
         if target is None:
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castFingerOfDeathNobody', actor_id=spell.caster_id)
-        elif target.states[match_data.current_turn]['risenfromdead']:
-            match_data.add_log_entry(match_data.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadFoD', actor_id=spell.caster_id, target_id=target.id)
         else:
             match_data.set_destroy_actor_eot_by_id(spell.target_id)
             match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castFingerOfDeathResolved', actor_id=spell.caster_id, target_id=target.id)

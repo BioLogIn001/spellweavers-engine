@@ -348,17 +348,6 @@ class WarlocksSpellBook(DefaultSpellBook):
             target.decrease_hp(5)
             match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castLightningBoltResolved', actor_id=spell.caster_id, target_id=target.id)
 
-    def resolve_spell_finger_of_death(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
-        """Overrides DefaultSpellBook.resolve_spell_finger_of_death: 
-        No risen-from-dead immunity."""
-
-        target = match_data.get_actor_by_id(spell.target_id)
-        if target is None:
-            match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castFingerOfDeathNobody', actor_id=spell.caster_id)
-        else:
-            match_data.set_destroy_actor_eot_by_id(spell.target_id)
-            match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castFingerOfDeathResolved', actor_id=spell.caster_id, target_id=target.id)
-
     def cast_spell_confusion(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
         """Overrides DefaultSpellBook.cast_spell_confusion: not part of Warlocks rules (Maladroitness replaces Confusion)."""
         raise NotImplementedError('Confusion is not part of Warlocks rules')
@@ -366,6 +355,10 @@ class WarlocksSpellBook(DefaultSpellBook):
     def resolve_spell_confusion(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
         """Overrides DefaultSpellBook.resolve_spell_confusion: not part of Warlocks rules (Maladroitness replaces Confusion)."""
         raise NotImplementedError('Confusion is not part of Warlocks rules')
+
+    def check_raise_dead_finger_of_death_clash(self, match_data: 'DefaultMatchData') -> None:
+        """Overrides DefaultSpellBook.check_raise_dead_finger_of_death_clash: not part of Warlocks rules (no Raise Dead)."""
+        return
 
     def cast_spell_raise_dead(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
         """Overrides DefaultSpellBook.cast_spell_raise_dead: not part of Warlocks rules."""
