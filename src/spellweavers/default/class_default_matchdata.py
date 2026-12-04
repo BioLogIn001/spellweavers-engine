@@ -859,8 +859,19 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         d: DefaultParticipant | DefaultMonster | None = None
         # Called once per monster per attack phase, before any attack (an elemental's included).
         # A monster cannot carry two mindspells at once: mindspells at the same target clash.
+        # Elementals ignore Paralysis, Amnesia and Confusion and attack everyone as usual.
+        # The spells still land and clash; Fear has no effect on any monster (below).
+        # Bartle: elementals are unaffected by Paralysis
+        if a.attack_all and a.affected_by_paralysis(self.current_turn):
+            self.add_log_entry(self.LOG_MINDSPELLS, 'effectMindSpellElemental', actor_id=a.id)
+        # An elemental attacked everyone last turn, so Amnesia makes it attack everyone again
+        elif a.attack_all and a.affected_by_amnesia(self.current_turn):
+            self.add_log_entry(self.LOG_MINDSPELLS, 'effectMindSpellElemental', actor_id=a.id)
+        # Elementals are not confused either: they do not pick a random target
+        elif a.attack_all and a.affected_by_confusion(self.current_turn):
+            self.add_log_entry(self.LOG_MINDSPELLS, 'effectMindSpellElemental', actor_id=a.id)
         # Paralysis: the monster does not attack
-        if a.affected_by_paralysis(self.current_turn):
+        elif a.affected_by_paralysis(self.current_turn):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectParalysis2', actor_id=a.id)
             attack_flag = False
         # Under Bartle's rules, Amnesia does not prevent monsters from attacking, instead they attack prev target
@@ -1071,8 +1082,6 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     attack_flag, replace_flag, d = self.check_mindspells_preattack(m)
                     if not attack_flag:
                         pass
-                    elif replace_flag:
-                        self.attack_action(m, d, check_visibility, check_shields)
                     else:
                         # Try to attack all participants
                         for p in self.participant_list:

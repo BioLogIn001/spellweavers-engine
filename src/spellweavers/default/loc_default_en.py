@@ -121,6 +121,7 @@ default_text_strings_en = {
     'effectConfusion3': "{name} is confused and attacks a random target.",
     'effectConfusion4': "{name} is permanently confused and attacks the same target as the last time.",
     'effectConfusion5': "{name} is permanently confused and just repeats the previous gesture with {pronoun1form3} {handname}.",
+    'effectMindSpellElemental': "{name} is unaffected by the enchantment.",
     'effectCharmPerson1': "{targetname} is charmed into making the wrong gesture with {pronoun1form3} {handname}.",
     'effectCharmPerson2': "{targetname} is charmed, but ends up making the gestures {pronoun1form1} intended anyway!",
 

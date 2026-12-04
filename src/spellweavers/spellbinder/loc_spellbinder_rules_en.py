@@ -63,15 +63,15 @@ spellbinder_spell_descriptions_en = {
     If the target is a player, for the next turn caster may choose the hand; the gesture for the chosen hand will be determined from the previous gesture of the same hand using the following method: - = -, > = >, C = F, D = D, F = F, P = P, S = D, W = P. If the target was paralyzed by the same caster during the previous turn and is paralyzed again, the caster does not get to choose the hand again and the same hand is paralyzed (please check Haste and Timestop descriptions for specifics of Paralysis during additional turns).
     Is a mindspell, clashes with other mindspells (Paralysis, Confusion, Fear, Amnesia, Charm Monster, Charm Person).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
-    16: """If the target is a monster, this turn it will attack the same target as the last turn.
+    16: """If the target is a monster, this turn it will attack the same target as the last turn, except for elementals, which ignore this effect.
     If the target is a player, for the next turn both their hands repeat the same gestures.
     Is a mindspell, clashes with other mindspells (Paralysis, Confusion, Fear, Amnesia, Charm Monster, Charm Person).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
-    17: """If the target is a monster, it has not effect.
+    17: """If the target is a monster, it has no effect.
     If the target is a player, for the next turn they cannot show gestures C, D, F, S in either hand.
     Is a mindspell, clashes with other mindspells (Paralysis, Confusion, Fear, Amnesia, Charm Monster, Charm Person).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",
-    18: """If the target is a monster, it will attack a random target this turn.
+    18: """If the target is a monster, it will attack a random target this turn, except for elementals, which ignore this effect.
     If the target is a player, next turn a random hand of theirs gestures a random gesture out of six (CDFPSW).
     Is a mindspell, clashes with other mindspells (Paralysis, Confusion, Fear, Amnesia, Charm Monster, Charm Person).
     Can be successfully cast at monsters (including newly summoned) and players. Can be countered. Can be made permanent.""",

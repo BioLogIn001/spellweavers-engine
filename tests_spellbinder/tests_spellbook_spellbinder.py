@@ -890,10 +890,32 @@ def test_spell_08_fireelemental_L_confusion(available_spellbooks, match_spellboo
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     p1 = match_data.get_participant_by_id(1)
     p2 = match_data.get_participant_by_id(2)
-    # Confusion at the elemental on turn 6: logged once, and it attacks one random target once (not once per victim)
-    log_confusion = [e for e in match_data.match_log
-                     if e['str_code'] == 'effectConfusion3' and e['turn_num'] == 6]
-    assert (len(log_confusion) == 1)
+    # Confusion at the elemental on turn 6: elementals ignore it, logged once, and both wizards are burnt
+    log_ignored = [e for e in match_data.match_log
+                   if e['str_code'] == 'effectMindSpellElemental' and e['turn_num'] == 6]
+    assert (len(log_ignored) == 1)
+    assert (p1.hp == 9)
+    assert (p2.hp == 9)
+
+
+def test_spell_08_fireelemental_M_paralysis(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_08_fireelemental_M_paralysis.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    # Paralysis at the elemental on turn 6: elementals ignore it, and both wizards are burnt
+    assert (p1.hp == 9)
+    assert (p2.hp == 9)
+
+
+def test_spell_08_fireelemental_N_amnesia(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_08_fireelemental_N_amnesia.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    # Amnesia at the elemental on turn 6: elementals ignore it (it attacked everyone last turn), and both wizards are burnt
     assert (p1.hp == 9)
     assert (p2.hp == 12)
 
