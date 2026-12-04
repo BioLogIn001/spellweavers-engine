@@ -383,6 +383,14 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             return self.get_ids_participants_hasted()
         return self.get_ids_participants()
 
+    def is_current_turn_normal(self) -> bool:
+        """Check if the current turn is normal (not hasted and not timestopped).
+
+        Returns:
+            bool: True if turn is normal, False otherwise
+        """
+        return self.get_turn_type(self.current_turn) == self.TURN_TYPE_NORMAL
+
     def is_current_turn_hasted(self) -> bool:
         """Check if the current turn is Hasted.
 
@@ -606,7 +614,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if p.is_alive:
                 if p.effects[self.current_turn + 1]['TimeStop'] > 0:
                     next_turn_timestop_counter += 1
-                if (self.get_turn_type(self.current_turn) == self.TURN_TYPE_NORMAL
+                if (self.is_current_turn_normal()
                         and (p.effects[self.current_turn]['Haste'] > 0
                             or p.effects[self.current_turn + 1]['Haste'] > 0)):
                     next_turn_haste_counter += 1
@@ -689,12 +697,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         """Set is_alive to True and do other revival procedures for participants that were affected with Raise Dead."""
         for p in self.participant_list:
             if p.states[self.current_turn]['risenfromdead']:
+                self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadActorRisen', actor_id=p.states[self.current_turn]['risenfromdead'], target_id=p.id)
                 p.is_alive = True
                 p.destroy_eot = False
                 p.hp = p.starting_hp
                 p.init_effects_and_states(self.current_turn)
                 p.init_effects_and_states(self.current_turn + 1)
-                self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadActorRisen', actor_id=p.states[self.current_turn]['risenfromdead'], target_id=p.id)
 
     def update_effects_on_monsters_eot(self) -> None:
         """EOT tick down all effects on monsters.
@@ -784,7 +792,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                         decrease_this_effect = 1
                     elif s in self.mindspell_effects:
                         # MindSpell effects tick down if current turn is normal
-                        if (self.get_turn_type(self.current_turn) == self.TURN_TYPE_NORMAL
+                        if (self.is_current_turn_normal()
                                 and p.effects[self.current_turn][s] < self.DATA_PERMANENT_DURATION):
                             decrease_this_effect = 1
                     else:
@@ -814,7 +822,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
                 # On a hasted or timestopped turn, a Paralysis / Charm Person that could not act this turn
                 # (time stopped, or victim or caster not active) waits for the next turn
-                if self.get_turn_type(self.current_turn) in [self.TURN_TYPE_HASTED, self.TURN_TYPE_TIMESTOPPED]:
+                if not self.is_current_turn_normal():
                     active_ids = self.get_ids_participants_active()
                     for state_key in ('paralyzed_by_id', 'charmed_by_id'):
                         caster_id = p.states[self.current_turn][state_key]
@@ -1024,7 +1032,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         """
         # Skip attack phase entirely if turn is for timestopped or hasted participants
         # Note that a monster summoned during timestopped turn would not attack as well.
-        if self.is_current_turn_hasted() or self.is_current_turn_timestopped():
+        if not self.is_current_turn_normal():
             return
 
         # For all monsters alive and of effect appropriate to phase_type

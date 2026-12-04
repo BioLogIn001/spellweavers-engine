@@ -832,7 +832,9 @@ class DefaultSpellBook(SpellBook):
         for p in match_data.participant_list:
             if p.is_alive and p.states[match_data.current_turn]['mindspells_this_turn'] > 1:
                 p.remove_mindspell_effects(match_data.current_turn)
-                match_data.add_log_entry(match_data.LOG_ATTACK_AND_SPECIALS, 'effectMindSpellCancel',
+                if (match_data.is_current_turn_normal()
+                    or p.states[match_data.current_turn]['mindspells_this_turn'] != p.states[match_data.current_turn - 1]['mindspells_this_turn']):
+                        match_data.add_log_entry(match_data.LOG_ATTACK_AND_SPECIALS, 'effectMindSpellCancel',
                                          actor_id=p.id, target_id=p.id, pronoun_owner_id=p.id)
         for m in match_data.monster_list:
             if m.is_alive and m.states[match_data.current_turn]['mindspells_this_turn'] > 1:

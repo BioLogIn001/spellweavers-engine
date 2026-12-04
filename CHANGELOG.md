@@ -43,6 +43,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#93) A summon aimed at the hand of a monster summoned the same turn joined that monster's controller if it resolved after it. It now finds no master, as the summon descriptions say. Both rulesets.
 - (#93) The forfeit order was accepted under any permanent mind spell, not only under those that block surrender (Paralysis, Amnesia, Charm Person; in Spellbinder also Confusion). Both rulesets.
 - (#93) A wizard who surrenders on the turn all remaining opponents die now wins instead of getting a draw, as on RavenBlack; no surrender is logged. With teams, the team wins if all of that turn's surrenderers are on it; surrenders from two or more teams still give a draw, and a forfeit counts as dying. Both rulesets.
+- (#94) After a mind-spell clash, the "enchantments cancel each other out" line was logged again on the hasted or time-stopped turn that followed, even if nothing new was cast at the target. Both rulesets.
+- (#94) The Raise Dead "has risen from the dead" log entry had `actor_id` 0 instead of the caster. Spellbinder.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
@@ -54,6 +56,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#92) Monster mind-spell checks moved from `DefaultMatchData.attack_action` to the new `check_mindspells_preattack`, called once per monster per attack phase. `attack_action` no longer takes `check_mindspells`. `WarlocksMatchData` no longer overrides `attack_action`; it overrides `check_mindspells_preattack`.
 - (#93) Surrenders are logged by the new cleanup step `resolve_surrenders_eot`, which runs after the sickness deaths and before the match-end check. `kill_surrendered_participants` only marks the surrender. A voided surrender (the surrenderer wins) resets `is_alive`, `turn_destroyed` and `turn_surrendered`.
 - (#93) `kill_surrendered_participants()` and `revive_risen_participants()` no longer take `turn_num`. `WarlocksMatchData` now overrides `kill_suicided_participants`.
+- (#94) New `DefaultMatchData.is_current_turn_normal()`.
 
 ## [2026.10.2] - 2026-10-31
 

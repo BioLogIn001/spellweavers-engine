@@ -558,6 +558,8 @@ def test_spell_41_raisedead_L_dead_participant(available_spellbooks, match_spell
     assert (p1.is_alive == 1)
     assert (p2.is_alive == 1)
     assert (p3.is_alive == 1)
+    log_risen = [e for e in match_data.match_log if e['str_code'] == 'castRaiseDeadActorRisen' and e['target_id'] == 3]
+    assert (len(log_risen) == 1 and log_risen[0]['actor_id'] == 1)
 
 
 @pytest.mark.parametrize("match_players_init", [PLAYERS_3])
@@ -1140,6 +1142,20 @@ def test_spell_10_haste_R_permanent_override(available_spellbooks, match_spellbo
     m1 = match_data.get_monster_by_id(101)
     assert (m1.affected_by_haste_permanent(10) is True)
 
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_10_haste_S_mindclash_log(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_10_haste_S_mindclash_log.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    log_clash = [e for e in match_data.match_log
+                if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 6]
+    assert (len(log_clash) == 1)
+    log_clash = [e for e in match_data.match_log
+                if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 7]
+    assert (len(log_clash) == 0)
+
+
 # Time Stop
 
 
@@ -1303,6 +1319,18 @@ def test_spell_11_timestop_N_monster_timestopped(available_spellbooks, match_spe
     p1 = match_data.get_participant_by_id(1)
     assert (p1.hp == 9)
 
+
+@pytest.mark.parametrize("match_players_init", [PLAYERS_3])
+def test_spell_11_timestop_O_mindclash_log(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_11_timestop_O_mindclash_log.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    log_clash = [e for e in match_data.match_log
+                if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 6]
+    assert (len(log_clash) == 1)
+    log_clash = [e for e in match_data.match_log
+                if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 7]
+    assert (len(log_clash) == 0)
 
 # Protection
 
