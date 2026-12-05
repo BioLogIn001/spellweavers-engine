@@ -51,14 +51,54 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         self.turns_info[1] = self.get_turn_info_template()
 
         self.monster_types = {
-            1: {'start_hp': 1, 'max_hp': 1, 'attack_damage': 1, 'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL, 'attack_all': False, 'initial_effects': {}},
-            2: {'start_hp': 2, 'max_hp': 2, 'attack_damage': 2, 'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL, 'attack_all': False, 'initial_effects': {}},
-            3: {'start_hp': 3, 'max_hp': 3, 'attack_damage': 3, 'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL, 'attack_all': False, 'initial_effects': {}},
-            4: {'start_hp': 4, 'max_hp': 4, 'attack_damage': 4, 'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL, 'attack_all': False, 'initial_effects': {}},
-            5: {'start_hp': 3, 'max_hp': 3, 'attack_damage': 3, 'damage_type': DefaultActor.DAMAGE_TYPE_FIRE, 'attack_all': True, 
-                'initial_effects': {'ResistHeat': self.DATA_PERMANENT_DURATION}},
-            6: {'start_hp': 3, 'max_hp': 3, 'attack_damage': 3, 'damage_type': DefaultActor.DAMAGE_TYPE_ICE, 'attack_all': True, 
-                'initial_effects': {'ResistCold': self.DATA_PERMANENT_DURATION}}
+            1: {
+                'start_hp': 1,
+                'max_hp': 1,
+                'attack_damage': 1,
+                'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL,
+                'attack_all': False,
+                'initial_effects': {},
+            },
+            2: {
+                'start_hp': 2,
+                'max_hp': 2,
+                'attack_damage': 2,
+                'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL,
+                'attack_all': False,
+                'initial_effects': {},
+            },
+            3: {
+                'start_hp': 3,
+                'max_hp': 3,
+                'attack_damage': 3,
+                'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL,
+                'attack_all': False,
+                'initial_effects': {},
+            },
+            4: {
+                'start_hp': 4,
+                'max_hp': 4,
+                'attack_damage': 4,
+                'damage_type': DefaultActor.DAMAGE_TYPE_PHYSICAL,
+                'attack_all': False,
+                'initial_effects': {},
+            },
+            5: {
+                'start_hp': 3,
+                'max_hp': 3,
+                'attack_damage': 3,
+                'damage_type': DefaultActor.DAMAGE_TYPE_FIRE,
+                'attack_all': True,
+                'initial_effects': {'ResistHeat': self.DATA_PERMANENT_DURATION},
+            },
+            6: {
+                'start_hp': 3,
+                'max_hp': 3,
+                'attack_damage': 3,
+                'damage_type': DefaultActor.DAMAGE_TYPE_ICE,
+                'attack_all': True,
+                'initial_effects': {'ResistCold': self.DATA_PERMANENT_DURATION},
+            },
         }
         self.mindspell_effects = self.spellbook_class().get_effects_by_tag('mindspell')
 
@@ -68,16 +108,13 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         Returns:
             dict: a template for turn info
         """
-        return {
-            'turn_type': self.TURN_TYPE_NORMAL,
-            'fire_storms': 0,
-            'ice_storms': 0,
-            'elementals_clash': 0
-        }
+        return {'turn_type': self.TURN_TYPE_NORMAL, 'fire_storms': 0, 'ice_storms': 0, 'elementals_clash': 0}
 
     # INIT and ADD functions
 
-    def create_participant(self, player_id: int, player_gender: int, player_name: str, team_id: int) -> DefaultParticipant:
+    def create_participant(
+        self, player_id: int, player_gender: int, player_name: str, team_id: int
+    ) -> DefaultParticipant:
         """Create an instance of Participant-inherited class.
 
         Arguments:
@@ -90,14 +127,21 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             An instance of DefaultParticipant class.
         """
         start_turn = 1
-        new_participant = self.participant_class(player_id, player_gender, player_name,
-                                                 team_id, start_turn, self.DATA_PERMANENT_DURATION)
+        new_participant = self.participant_class(
+            player_id, player_gender, player_name, team_id, start_turn, self.DATA_PERMANENT_DURATION
+        )
         new_participant.mindspell_effects = self.mindspell_effects
         return new_participant
 
-    def create_monster(self, controller_id: int, monster_type: int,
-                       summoner_id: int, summoner_hand_id: int, summon_turn: int,
-                       gender: int) -> DefaultMonster:
+    def create_monster(
+        self,
+        controller_id: int,
+        monster_type: int,
+        summoner_id: int,
+        summoner_hand_id: int,
+        summon_turn: int,
+        gender: int,
+    ) -> DefaultMonster:
         """Create an instance of Monster-inherited class.
 
         Arguments:
@@ -112,9 +156,17 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             An instance of DefaultMonster class.
         """
         if monster_type in self.monster_types:
-            new_monster = self.monster_class(self.monster_types, controller_id, monster_type,
-                                             summoner_id, summoner_hand_id, summon_turn,
-                                             gender, self.current_turn, self.DATA_PERMANENT_DURATION)
+            new_monster = self.monster_class(
+                self.monster_types,
+                controller_id,
+                monster_type,
+                summoner_id,
+                summoner_hand_id,
+                summon_turn,
+                gender,
+                self.current_turn,
+                self.DATA_PERMANENT_DURATION,
+            )
         else:
             raise ValueError(f'Unknown monster type: {monster_type}')
 
@@ -123,7 +175,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
     # GET functions
 
-    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int=0) -> str:
+    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int = 0) -> str:
         """Return a string with actor status.
 
         Including name, HP, effects,
@@ -146,8 +198,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             return ''
 
         slist = []
-        s = self.get_text_strings_by_code('statusName').format(
-            name=self.get_name_by_id(actor_id))
+        s = self.get_text_strings_by_code('statusName').format(name=self.get_name_by_id(actor_id))
         if not a.is_alive:
             if a.type == Actor.ACTOR_TYPE_PLAYER and a.turn_surrendered > -1:
                 s += self.get_text_strings_by_code('statusSurrendered')
@@ -158,13 +209,11 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         slist.append(s)
 
         if isinstance(a, DefaultMonster) and a.controller_id:
-            s = self.get_text_strings_by_code(
-                'statusController').format(name=self.get_name_by_id(a.controller_id))
+            s = self.get_text_strings_by_code('statusController').format(name=self.get_name_by_id(a.controller_id))
             slist.append(s)
 
             attack_target_name = self.get_name_by_id(a.attack_id)
-            s = self.get_text_strings_by_code(
-                'statusAttacking').format(attackname=attack_target_name)
+            s = self.get_text_strings_by_code('statusAttacking').format(attackname=attack_target_name)
             slist.append(s)
 
         # This is temporary safeguard for situations
@@ -180,20 +229,18 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                             s2 = self.get_text_strings_by_code('statusPermanent')
                         else:
                             s2 = str(a.effects[turn_num][key])
-                        s = self.get_text_strings_by_code(
-                            'statusEffectLength').format(spellname=s1, damage=s2)
+                        s = self.get_text_strings_by_code('statusEffectLength').format(spellname=s1, damage=s2)
                         slist.append(s)
             if isinstance(a, DefaultParticipant):
-                ds = a.get_delayed_spell(turn_num) 
+                ds = a.get_delayed_spell(turn_num)
                 if ds is not None:
-                    s = self.get_text_strings_by_code('statusStored').format(
-                        spellname=self.spell_names[ds.id])
+                    s = self.get_text_strings_by_code('statusStored').format(spellname=self.spell_names[ds.id])
                     slist.append(s)
 
         s = ', '.join(slist)
         return s
 
-    def get_name_by_id(self, actor_id: int, search_hands: bool=False) -> str:
+    def get_name_by_id(self, actor_id: int, search_hands: bool = False) -> str:
         """Return a string with actor's name for correct actor IDs.
 
         Arguments:
@@ -216,9 +263,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if target is None:
                 return ''
             if actor_id % 2:
-                name = (target.name + ' ' + self.get_text_strings_by_code('nameLH'))
+                name = target.name + ' ' + self.get_text_strings_by_code('nameLH')
             else:
-                name = (target.name + ' ' + self.get_text_strings_by_code('nameRH'))
+                name = target.name + ' ' + self.get_text_strings_by_code('nameRH')
         elif actor_id in self.get_ids_monsters(search_alive_only):
             target = self.get_monster_by_id(actor_id, search_alive_only)
             if target is None:
@@ -228,7 +275,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if target.monster_type in [self.MONSTER_TYPE_FIREELEM, self.MONSTER_TYPE_ICEELEM]:
                 name_code = 0
                 name_multiplier = 0
-            elif target.monster_type in [self.MONSTER_TYPE_GOBLIN, self.MONSTER_TYPE_OGRE, self.MONSTER_TYPE_TROLL, self.MONSTER_TYPE_GIANT]:
+            elif target.monster_type in [
+                self.MONSTER_TYPE_GOBLIN,
+                self.MONSTER_TYPE_OGRE,
+                self.MONSTER_TYPE_TROLL,
+                self.MONSTER_TYPE_GIANT,
+            ]:
                 count = 0
                 for m in self.monster_list:
                     if m.id == target.id:
@@ -241,9 +293,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if name_code == -1:
                 name = self.get_text_strings_by_code('nameNobody')
             else:
-                name = ((self.get_text_strings_by_code('nameMonsterExtra') + ' ') * name_multiplier
-                        + self.monster_names[target.monster_type][name_code] + ' '
-                        + self.monster_classes[target.monster_type])
+                name = (
+                    (self.get_text_strings_by_code('nameMonsterExtra') + ' ') * name_multiplier
+                    + self.monster_names[target.monster_type][name_code]
+                    + ' '
+                    + self.monster_classes[target.monster_type]
+                )
         else:
             name = self.get_text_strings_by_code('nameNobody')
 
@@ -421,17 +476,15 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         # Determine visibility
         print_flag = True
         # If we use global vision or if actor is pov
-        if (pov_id == -1 or participant_id == pov_id):
+        if pov_id == -1 or participant_id == pov_id:
             print_flag = True
         # If we use common vision
         elif pov_id == 0:
             search_alive_only = False
-            log_actor = self.get_participant_by_id(
-                participant_id, search_alive_only)
+            log_actor = self.get_participant_by_id(participant_id, search_alive_only)
             if log_actor is None:
                 return False
-            if (log_actor.affected_by_invisibility(turn_num)
-                    or log_actor.affected_by_timestop(turn_num)):
+            if log_actor.affected_by_invisibility(turn_num) or log_actor.affected_by_timestop(turn_num):
                 print_flag = False
             else:
                 print_flag = True
@@ -443,17 +496,17 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         else:
             # Check visibility between actors
             search_alive_only = False
-            pov_actor = self.get_participant_by_id(
-                pov_id, search_alive_only)
-            log_actor = self.get_participant_by_id(
-                participant_id, search_alive_only)
+            pov_actor = self.get_participant_by_id(pov_id, search_alive_only)
+            log_actor = self.get_participant_by_id(participant_id, search_alive_only)
             if pov_actor is None or log_actor is None:
                 return False
             if pov_actor.affected_by_timestop(turn_num):
                 print_flag = True
-            elif (pov_actor.affected_by_blindness(turn_num)
-                    or log_actor.affected_by_invisibility(turn_num)
-                    or log_actor.affected_by_timestop(turn_num)):
+            elif (
+                pov_actor.affected_by_blindness(turn_num)
+                or log_actor.affected_by_invisibility(turn_num)
+                or log_actor.affected_by_timestop(turn_num)
+            ):
                 print_flag = False
             else:
                 print_flag = True
@@ -484,8 +537,15 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             t -= 1
         return 0
 
-    def get_gesture_filtered(self, participant_id: int, turn_num: int, hand: int, 
-                                respect_antispell: bool=True, respect_spaces: bool=False, pov_id: int=-1) -> str:
+    def get_gesture_filtered(
+        self,
+        participant_id: int,
+        turn_num: int,
+        hand: int,
+        respect_antispell: bool = True,
+        respect_spaces: bool = False,
+        pov_id: int = -1,
+    ) -> str:
         """Return the gesture for this participant and this turn and hand.
 
         Arguments:
@@ -524,8 +584,14 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
         return g
 
-    def get_gesture_last(self, participant_id: int, hand: int, respect_antispell: bool=True, 
-                            respect_spaces: bool=False, pov_id: int=-1) -> str:
+    def get_gesture_last(
+        self,
+        participant_id: int,
+        hand: int,
+        respect_antispell: bool = True,
+        respect_spaces: bool = False,
+        pov_id: int = -1,
+    ) -> str:
         """Return the last gesture for this participant and hand.
 
         Note that on some turns a participant might not have made any gestures,
@@ -545,7 +611,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         g = self.get_gesture_filtered(participant_id, turn_num, hand, respect_antispell, respect_spaces, pov_id)
         return g
 
-    def get_gesture_history(self, participant_id: int, hand: int, respect_spaces: bool=False, pov_id: int=-1) -> str:
+    def get_gesture_history(
+        self, participant_id: int, hand: int, respect_spaces: bool = False, pov_id: int = -1
+    ) -> str:
         """Return all gestures shown by this participant with this hand.
 
         Note that on some turns a participant might not have made any gestures,
@@ -559,17 +627,21 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             pov_id (int, optional): ID of participant to output for
 
         Returns:
-            string: gesture history string that was shown by this participant with this hand if any, empty string otherwise
+            string: gesture history string that was shown by this participant with this hand if any, empty string
+                otherwise
         """
         g = ''
         respect_antispell = True
         if participant_id in self.match_gestures:
             for turn_num in range(1, self.current_turn + 1):
-                g += self.get_gesture_filtered(participant_id, turn_num, hand, respect_antispell, respect_spaces, pov_id)
+                g += self.get_gesture_filtered(
+                    participant_id, turn_num, hand, respect_antispell, respect_spaces, pov_id
+                )
         return g
 
-    def get_gesture_history_reversed_for_matching(self, participant_id: int, hand: int, 
-                                                    max_spell_length: int, pov_id: int=-1) -> str:
+    def get_gesture_history_reversed_for_matching(
+        self, participant_id: int, hand: int, max_spell_length: int, pov_id: int = -1
+    ) -> str:
         """Return all gestures shown by this participant with this hand.
 
         Note that on some turns a participant might not have made any gestures,
@@ -583,7 +655,8 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             pov_id (int, optional): ID of participant to output for
 
         Returns:
-            string: gesture history string that was shown by this participant with this hand if any, empty string otherwise
+            string: gesture history string that was shown by this participant with this hand if any, empty string
+                otherwise
         """
         g = ''
         respect_antispell = False
@@ -591,13 +664,17 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         if participant_id in self.match_gestures:
             participant = self.get_participant_by_id(participant_id)
             if participant is None:
-                return g            
+                return g
             for turn_num in range(self.current_turn, self.current_turn - max_spell_length - 1, -1):
-                if (turn_num not in participant.states 
-                        or not participant.states[turn_num]['is_alive']
-                        or participant.states[turn_num]['antispelled']):
+                if (
+                    turn_num not in participant.states
+                    or not participant.states[turn_num]['is_alive']
+                    or participant.states[turn_num]['antispelled']
+                ):
                     break
-                g += self.get_gesture_filtered(participant_id, turn_num, hand, respect_antispell, respect_spaces, pov_id)
+                g += self.get_gesture_filtered(
+                    participant_id, turn_num, hand, respect_antispell, respect_spaces, pov_id
+                )
         return g
 
     # TURN LOGIC functions
@@ -614,9 +691,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if p.is_alive:
                 if p.effects[self.current_turn + 1]['TimeStop'] > 0:
                     next_turn_timestop_counter += 1
-                if (self.is_current_turn_normal()
-                        and (p.effects[self.current_turn]['Haste'] > 0
-                            or p.effects[self.current_turn + 1]['Haste'] > 0)):
+                if self.is_current_turn_normal() and (
+                    p.effects[self.current_turn]['Haste'] > 0 or p.effects[self.current_turn + 1]['Haste'] > 0
+                ):
                     next_turn_haste_counter += 1
         # Timestop has priority over haste
         if next_turn_timestop_counter:
@@ -645,36 +722,43 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     def kill_suicided_participants(self, match_orders: 'DefaultOrders') -> None:
         """Kill suicided participants.
 
-        Set is_alive to False for participants that are affected by perm mindspell (see below) and that gave the suicide order.
+        Set is_alive to False for participants that are affected by perm mindspell (see below) and that gave the suicide
+        order.
 
         Arguments:
             match_orders (object): DefaultOrders instance, orders for this turn
         """
         for participant_id in self.get_ids_participants():
-            order = match_orders.search_orders(
-                self.match_id, self.current_turn, participant_id)
+            order = match_orders.search_orders(self.match_id, self.current_turn, participant_id)
             if order is None:
                 continue
             p = self.get_participant_by_id(participant_id)
             # Paralysis, Amnesia, CharmPerson, Confusion allowed as a reason for suicide in Default ruleset
-            if (p is not None
-                and (p.affected_by_paralysis_permanent(self.current_turn)
+            if (
+                p is not None
+                and (
+                    p.affected_by_paralysis_permanent(self.current_turn)
                     or p.affected_by_amnesia_permanent(self.current_turn)
                     or p.affected_by_charm_person_permanent(self.current_turn)
-                    or p.affected_by_confusion_permanent(self.current_turn))
-                and order.commit_suicide):
-                    p.is_alive = False
-                    p.turn_destroyed = self.current_turn
-                    self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides',
-                                       actor_id=p.id, pronoun_owner_id=p.id)
+                    or p.affected_by_confusion_permanent(self.current_turn)
+                )
+                and order.commit_suicide
+            ):
+                p.is_alive = False
+                p.turn_destroyed = self.current_turn
+                self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides', actor_id=p.id, pronoun_owner_id=p.id)
 
     def kill_surrendered_participants(self) -> None:
         """Set is_alive to False for participants who showed P/P."""
         respect_antispell = False
         for p in self.participant_list:
-            if (p.is_alive
-                    and self.get_gesture_filtered(p.id, self.current_turn, Actor.PLAYER_LEFT_HAND_ID, respect_antispell) == 'P'
-                    and self.get_gesture_filtered(p.id, self.current_turn, Actor.PLAYER_RIGHT_HAND_ID, respect_antispell) == 'P'):
+            if (
+                p.is_alive
+                and self.get_gesture_filtered(p.id, self.current_turn, Actor.PLAYER_LEFT_HAND_ID, respect_antispell)
+                == 'P'
+                and self.get_gesture_filtered(p.id, self.current_turn, Actor.PLAYER_RIGHT_HAND_ID, respect_antispell)
+                == 'P'
+            ):
                 p.is_alive = False
                 p.turn_destroyed = self.current_turn
                 p.turn_surrendered = self.current_turn
@@ -697,9 +781,15 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         """Set is_alive to True and do other revival procedures for participants that were affected with Raise Dead."""
         for p in self.participant_list:
             # Only a participant who was dead when Raise Dead was cast is revived:
-            # Raise Dead at a live participant only heals (resolve_spell_raise_dead), and does not save them from dying this turn
+            # Raise Dead at a live participant only heals (resolve_spell_raise_dead), and does not save them from dying
+            # this turn
             if p.states[self.current_turn]['risenfromdead'] and not p.states[self.current_turn]['is_alive']:
-                self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'castRaiseDeadActorRisen', actor_id=p.states[self.current_turn]['risenfromdead'], target_id=p.id)
+                self.add_log_entry(
+                    self.LOG_COUNTERS_AND_DEFLECTS,
+                    'castRaiseDeadActorRisen',
+                    actor_id=p.states[self.current_turn]['risenfromdead'],
+                    target_id=p.id,
+                )
                 p.is_alive = True
                 p.turn_destroyed = -1
                 p.destroy_eot = False
@@ -719,7 +809,10 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                 for s in m.effects[self.current_turn]:
                     if s in ['PShield', 'MShield']:
                         # PShield and MShield always expire in 1 turn, unless next turn is hasted
-                        if self.get_turn_type(self.current_turn + 1) in [self.TURN_TYPE_NORMAL, self.TURN_TYPE_TIMESTOPPED]:
+                        if self.get_turn_type(self.current_turn + 1) in [
+                            self.TURN_TYPE_NORMAL,
+                            self.TURN_TYPE_TIMESTOPPED,
+                        ]:
                             m.decrease_effect(s, self.current_turn)
                     elif s == 'MagicMirror':
                         # Magic Mirror ends with its turn, even when the next turn is hasted
@@ -749,8 +842,8 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         """
         for p in self.participant_list:
             if p.is_alive:
-
-                # Blindness and Invisibility take hold starting from the next (normal) turn and last 3 full turns with extras
+                # Blindness and Invisibility take hold starting from the next (normal) turn and last 3 full turns with
+                # extras
                 # ("for the next 3 turns not including the one in which the spell was cast"; hasted and timestopped
                 # turns extend the normal turn before them). A value that lands on an extra turn is held (in states)
                 # until the next turn is normal.
@@ -762,7 +855,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     # The next turn is hasted or timestopped: keep holding the value through it
                     p.states[self.current_turn + 1]['blindness_held'] = held
                     p.effects[self.current_turn + 1]['Blindness'] = 0
-                held = max(p.states[self.current_turn]['invisibility_held'], p.effects[self.current_turn + 1]['Invisibility'])
+                held = max(
+                    p.states[self.current_turn]['invisibility_held'], p.effects[self.current_turn + 1]['Invisibility']
+                )
                 if self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL:
                     # The next turn is normal: the held value takes effect on it
                     p.effects[self.current_turn + 1]['Invisibility'] = held
@@ -788,40 +883,43 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     decrease_this_effect = 0
                     if s in ['PShield', 'MShield']:
                         # PShield and MShield always expire in 1 turn, unless next turn is hasted
-                        if self.get_turn_type(self.current_turn + 1) in [self.TURN_TYPE_NORMAL, self.TURN_TYPE_TIMESTOPPED]:
+                        if self.get_turn_type(self.current_turn + 1) in [
+                            self.TURN_TYPE_NORMAL,
+                            self.TURN_TYPE_TIMESTOPPED,
+                        ]:
                             decrease_this_effect = 1
                     elif s == 'MagicMirror':
                         # Magic Mirror ends with its turn, even when the next turn is hasted
                         decrease_this_effect = 1
                     elif s in self.mindspell_effects:
                         # MindSpell effects tick down if current turn is normal
-                        if (self.is_current_turn_normal()
-                                and p.effects[self.current_turn][s] < self.DATA_PERMANENT_DURATION):
+                        if (
+                            self.is_current_turn_normal()
+                            and p.effects[self.current_turn][s] < self.DATA_PERMANENT_DURATION
+                        ):
                             decrease_this_effect = 1
                     else:
                         # All other effects tick down if the next turn is normal
-                        if (self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL
-                                and p.effects[self.current_turn][s] < self.DATA_PERMANENT_DURATION):
+                        if (
+                            self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL
+                            and p.effects[self.current_turn][s] < self.DATA_PERMANENT_DURATION
+                        ):
                             decrease_this_effect = 1
 
                     # If there are effects remaining this turn, pass them to the next turn
-                    if (p.effects[self.current_turn][s]
-                            - decrease_this_effect
-                            > p.effects[self.current_turn + 1][s]):
-                        p.effects[self.current_turn +
-                                  1][s] = p.effects[self.current_turn][s] - decrease_this_effect
+                    if p.effects[self.current_turn][s] - decrease_this_effect > p.effects[self.current_turn + 1][s]:
+                        p.effects[self.current_turn + 1][s] = p.effects[self.current_turn][s] - decrease_this_effect
 
                 # If participant is permanently paralyzed, pass info about current para to the next turn
                 if p.affected_by_paralysis_permanent(self.current_turn):
-                    p.states[self.current_turn +
-                             1]['paralyzed_by_id'] = p.states[self.current_turn]['paralyzed_by_id']
-                    p.states[self.current_turn +
-                             1]['paralyzed_hand_id'] = p.states[self.current_turn]['paralyzed_hand_id']
+                    p.states[self.current_turn + 1]['paralyzed_by_id'] = p.states[self.current_turn]['paralyzed_by_id']
+                    p.states[self.current_turn + 1]['paralyzed_hand_id'] = p.states[self.current_turn][
+                        'paralyzed_hand_id'
+                    ]
 
                 # If participant is permanently charmed, pass info about current charm to the next turn
                 if p.affected_by_charm_person_permanent(self.current_turn):
-                    p.states[self.current_turn +
-                             1]['charmed_by_id'] = p.states[self.current_turn]['charmed_by_id']
+                    p.states[self.current_turn + 1]['charmed_by_id'] = p.states[self.current_turn]['charmed_by_id']
 
                 # On a hasted or timestopped turn, a Paralysis / Charm Person that could not act this turn
                 # (time stopped, or victim or caster not active) waits for the next turn
@@ -829,19 +927,21 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     active_ids = self.get_ids_participants_active()
                     for state_key in ('paralyzed_by_id', 'charmed_by_id'):
                         caster_id = p.states[self.current_turn][state_key]
-                        if caster_id and (self.is_current_turn_timestopped() or p.id not in active_ids or caster_id not in active_ids):
+                        if caster_id and (
+                            self.is_current_turn_timestopped() or p.id not in active_ids or caster_id not in active_ids
+                        ):
                             p.states[self.current_turn + 1][state_key] = caster_id
 
                 # If next turn is hasted or timestopped
                 if self.get_turn_type(self.current_turn + 1) in [self.TURN_TYPE_HASTED, self.TURN_TYPE_TIMESTOPPED]:
                     # preserve mindspell counter to allow clashes
-                    p.states[self.current_turn + 1]['mindspells_this_turn'] = p.states[self.current_turn]['mindspells_this_turn']
+                    p.states[self.current_turn + 1]['mindspells_this_turn'] = p.states[self.current_turn][
+                        'mindspells_this_turn'
+                    ]
                 # Pass delayed spell, if any, and CoL counter to the next turn
                 if p.get_delayed_spell(self.current_turn) is not None:
-                    p.set_delayed_spell(
-                        self.current_turn + 1, p.get_delayed_spell(self.current_turn))
-                p.states[self.current_turn +
-                         1]['clap_of_lightning'] = p.states[self.current_turn]['clap_of_lightning']
+                    p.set_delayed_spell(self.current_turn + 1, p.get_delayed_spell(self.current_turn))
+                p.states[self.current_turn + 1]['clap_of_lightning'] = p.states[self.current_turn]['clap_of_lightning']
 
             # Update hp and is_alive for current turn - it could have changed during the turn
             p.states[self.current_turn]['hp'] = p.hp
@@ -850,8 +950,9 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             p.states[self.current_turn + 1]['hp'] = p.hp
             p.states[self.current_turn + 1]['is_alive'] = p.is_alive
 
-    
-    def check_mindspells_preattack(self, a: DefaultMonster) -> tuple[bool, bool, DefaultParticipant | DefaultMonster | None]:
+    def check_mindspells_preattack(
+        self, a: DefaultMonster
+    ) -> tuple[bool, bool, DefaultParticipant | DefaultMonster | None]:
         """Check mindspells pre-attack.
 
         Arguments:
@@ -892,9 +993,11 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectFear3', actor_id=a.id)
         # Under Bartle's rules, Confused monsters attack random targets
         # However, permanent Confusion should inherit targets from previous turn
-        elif (a.affected_by_confusion_permanent(self.current_turn) and
-                a.turn_created <= self.current_turn - 1 and
-                a.affected_by_confusion_permanent(self.current_turn - 1)):
+        elif (
+            a.affected_by_confusion_permanent(self.current_turn)
+            and a.turn_created <= self.current_turn - 1
+            and a.affected_by_confusion_permanent(self.current_turn - 1)
+        ):
             self.add_log_entry(self.LOG_MINDSPELLS, 'effectConfusion4', actor_id=a.id)
             defender_id = a.states[self.current_turn - 1]['attack_id']
             replace_flag = True
@@ -906,9 +1009,13 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             d = self.get_actor_by_id(defender_id)
         return (attack_flag, replace_flag, d)
 
-
-    def attack_action(self, a: DefaultParticipant | DefaultMonster, d: DefaultParticipant | DefaultMonster | None, 
-                            check_visibility: bool=True, check_shields: bool=True) -> None:
+    def attack_action(
+        self,
+        a: DefaultParticipant | DefaultMonster,
+        d: DefaultParticipant | DefaultMonster | None,
+        check_visibility: bool = True,
+        check_shields: bool = True,
+    ) -> None:
         """Resolve a single attack action.
 
         Arguments:
@@ -923,39 +1030,49 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
         # If we check visibility, we check visibility between attacker and defender
         if check_visibility and a.affected_by_blindness(self.current_turn):
-            self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'attackMissesBlindness',
-                               actor_id=a.id, attack_id=d.id)
+            self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'attackMissesBlindness', actor_id=a.id, attack_id=d.id)
             return
         if check_visibility and d.affected_by_invisibility(self.current_turn):
-            self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'attackMissesInvisibility',
-                               actor_id=a.id, attack_id=d.id)
+            self.add_log_entry(
+                self.LOG_COUNTERS_AND_DEFLECTS, 'attackMissesInvisibility', actor_id=a.id, attack_id=d.id
+            )
             return
 
         # If we got here, we can actually attack.
         # a = Fire elem
         if a.damage_type == a.DAMAGE_TYPE_FIRE:
             if check_shields and d.affected_by_resist_heat_permanent(self.current_turn):
-                self.add_log_entry(self.LOG_SHIELDS, 'effectResistHeat',
-                                   actor_id=a.id, attack_id=d.id)
+                self.add_log_entry(self.LOG_SHIELDS, 'effectResistHeat', actor_id=a.id, attack_id=d.id)
             elif check_shields and d.affected_by_pshield(self.current_turn):
                 self.add_log_entry(
-                    self.LOG_COUNTERS_AND_DEFLECTS, 'effectShieldFromElemental', actor_id=a.id, attack_id=d.id)
+                    self.LOG_COUNTERS_AND_DEFLECTS, 'effectShieldFromElemental', actor_id=a.id, attack_id=d.id
+                )
             else:
                 d.decrease_hp(a.attack_damage)
-                self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'damagedByFireElem', actor_id=a.id,
-                                   attack_id=d.id, damage_amount=a.attack_damage)
+                self.add_log_entry(
+                    self.LOG_DAMAGE_AND_POISON,
+                    'damagedByFireElem',
+                    actor_id=a.id,
+                    attack_id=d.id,
+                    damage_amount=a.attack_damage,
+                )
         # a = Ice elem
         elif a.damage_type == a.DAMAGE_TYPE_ICE:
             if check_shields and d.affected_by_resist_cold_permanent(self.current_turn):
-                self.add_log_entry(self.LOG_SHIELDS, 'effectResistCold',
-                                   actor_id=a.id, attack_id=d.id)
+                self.add_log_entry(self.LOG_SHIELDS, 'effectResistCold', actor_id=a.id, attack_id=d.id)
             elif check_shields and d.affected_by_pshield(self.current_turn):
                 self.add_log_entry(
-                    self.LOG_COUNTERS_AND_DEFLECTS, 'effectShieldFromElemental', actor_id=a.id, attack_id=d.id)
+                    self.LOG_COUNTERS_AND_DEFLECTS, 'effectShieldFromElemental', actor_id=a.id, attack_id=d.id
+                )
             else:
                 d.decrease_hp(a.attack_damage)
-                self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'damagedByIceElem', actor_id=a.id,
-                                   attack_id=d.id, damage_amount=a.attack_damage)
+                self.add_log_entry(
+                    self.LOG_DAMAGE_AND_POISON,
+                    'damagedByIceElem',
+                    actor_id=a.id,
+                    attack_id=d.id,
+                    damage_amount=a.attack_damage,
+                )
         # a = monster or stabbing participant
         elif a.damage_type == a.DAMAGE_TYPE_PHYSICAL:
             # if a is a timestopped (check_shields = False) monster, then it deals damage anyways
@@ -963,15 +1080,27 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             #   then we check d.affected_by_pshield(1, 0) - shield, but not protection
             # if a is a regular participant (check_shields = True), then we check
             #   d.affected_by_pshield(1, 1) or simply d.affected_by_pshield()
-            if ((not check_shields and a.type == Actor.ACTOR_TYPE_MONSTER)
-                    or (not check_shields and a.type == Actor.ACTOR_TYPE_PLAYER and not d.affected_by_pshield(self.current_turn, True, False))
-                    or (check_shields and not d.affected_by_pshield(self.current_turn))):
+            if (
+                (not check_shields and a.type == Actor.ACTOR_TYPE_MONSTER)
+                or (
+                    not check_shields
+                    and a.type == Actor.ACTOR_TYPE_PLAYER
+                    and not d.affected_by_pshield(self.current_turn, True, False)
+                )
+                or (check_shields and not d.affected_by_pshield(self.current_turn))
+            ):
                 d.decrease_hp(a.attack_damage)
-                self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'damagedByMonster', actor_id=a.id,
-                                   attack_id=d.id, damage_amount=a.attack_damage)
+                self.add_log_entry(
+                    self.LOG_DAMAGE_AND_POISON,
+                    'damagedByMonster',
+                    actor_id=a.id,
+                    attack_id=d.id,
+                    damage_amount=a.attack_damage,
+                )
             else:
-                self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'effectShieldFromMonster',
-                                   actor_id=a.id, attack_id=d.id)
+                self.add_log_entry(
+                    self.LOG_COUNTERS_AND_DEFLECTS, 'effectShieldFromMonster', actor_id=a.id, attack_id=d.id
+                )
 
     def check_stabs(self, match_orders: 'DefaultOrders') -> None:
         """Check for stab orders and resolve them.
@@ -984,8 +1113,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                 respect_antispell = False
                 gesture_lh = self.get_gesture_filtered(p.id, self.current_turn, 1, respect_antispell)
                 gesture_rh = self.get_gesture_filtered(p.id, self.current_turn, 2, respect_antispell)
-                player_orders = match_orders.search_orders(self.match_id,
-                                                           self.current_turn, p.id)
+                player_orders = match_orders.search_orders(self.match_id, self.current_turn, p.id)
                 if player_orders is None:
                     continue
                 # Get current turn gestures for all participants
@@ -1025,12 +1153,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     if attack_id > 0:
                         if not self.STAB_SELF_ALLOWED and attack_id == p.id:
                             self.add_log_entry(
-                                self.LOG_COUNTERS_AND_DEFLECTS, 'stabSelf', actor_id=p.id, pronoun_owner_id=p.id)
+                                self.LOG_COUNTERS_AND_DEFLECTS, 'stabSelf', actor_id=p.id, pronoun_owner_id=p.id
+                            )
                         elif target is not None:
                             self.attack_action(p, target, check_visibility, check_shields)
                     else:
-                        self.add_log_entry(
-                            self.LOG_COUNTERS_AND_DEFLECTS, 'stabMissesNobody', actor_id=p.id)
+                        self.add_log_entry(self.LOG_COUNTERS_AND_DEFLECTS, 'stabMissesNobody', actor_id=p.id)
 
     def attack_phase(self, phase_type: int) -> None:
         """Process attack phase of a normal turn (and skip phase for hasted and timestopped turns).
@@ -1051,36 +1179,32 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
         # For all monsters alive and of effect appropriate to phase_type
         for m in self.monster_list:
-            if m.is_alive and (phase_type == self.TURN_TYPE_NORMAL
-                               or (phase_type == self.TURN_TYPE_HASTED and m.affected_by_haste(self.current_turn))
-                               or (phase_type == self.TURN_TYPE_TIMESTOPPED and m.affected_by_timestop(self.current_turn))):
+            if m.is_alive and (
+                phase_type == self.TURN_TYPE_NORMAL
+                or (phase_type == self.TURN_TYPE_HASTED and m.affected_by_haste(self.current_turn))
+                or (phase_type == self.TURN_TYPE_TIMESTOPPED and m.affected_by_timestop(self.current_turn))
+            ):
                 # If monsters attacks everyone
                 if m.attack_all:
                     check_shields = True
                     check_visibility = False
                     if phase_type == self.TURN_TYPE_NORMAL:
                         if m.monster_type == self.MONSTER_TYPE_FIREELEM:
-                            self.add_log_entry(
-                                self.LOG_DAMAGE_AND_POISON, 'attackFireElem', actor_id=m.id)
+                            self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackFireElem', actor_id=m.id)
                         elif m.monster_type == self.MONSTER_TYPE_ICEELEM:
-                            self.add_log_entry(
-                                self.LOG_DAMAGE_AND_POISON, 'attackIceElem', actor_id=m.id)
+                            self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackIceElem', actor_id=m.id)
                         check_shields = True
                     elif phase_type == self.TURN_TYPE_HASTED:
                         if m.monster_type == self.MONSTER_TYPE_FIREELEM:
-                            self.add_log_entry(
-                                self.LOG_DAMAGE_AND_POISON, 'attackFireElemHasted', actor_id=m.id)
+                            self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackFireElemHasted', actor_id=m.id)
                         elif m.monster_type == self.MONSTER_TYPE_ICEELEM:
-                            self.add_log_entry(
-                                self.LOG_DAMAGE_AND_POISON, 'attackIceElemHasted', actor_id=m.id)
+                            self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackIceElemHasted', actor_id=m.id)
                         check_shields = True
                     elif phase_type == self.TURN_TYPE_TIMESTOPPED:
                         if m.monster_type == self.MONSTER_TYPE_FIREELEM:
-                            self.add_log_entry(
-                                self.LOG_DAMAGE_AND_POISON, 'attackFireElemTimestopped', actor_id=m.id)
+                            self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackFireElemTimestopped', actor_id=m.id)
                         elif m.monster_type == self.MONSTER_TYPE_ICEELEM:
-                            self.add_log_entry(
-                                self.LOG_DAMAGE_AND_POISON, 'attackIceElemTimestopped', actor_id=m.id)
+                            self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackIceElemTimestopped', actor_id=m.id)
                         check_shields = False
                     attack_flag, replace_flag, d = self.check_mindspells_preattack(m)
                     if not attack_flag:
@@ -1108,13 +1232,11 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                         check_visibility = True
                         check_shields = True
                     elif phase_type == self.TURN_TYPE_HASTED:
-                        self.add_log_entry(
-                            self.LOG_DAMAGE_AND_POISON, 'attackMonsterHasted', actor_id=m.id)
+                        self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackMonsterHasted', actor_id=m.id)
                         check_visibility = True
                         check_shields = True
                     elif phase_type == self.TURN_TYPE_TIMESTOPPED:
-                        self.add_log_entry(
-                            self.LOG_DAMAGE_AND_POISON, 'attackMonsterTimestopped', actor_id=m.id)
+                        self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'attackMonsterTimestopped', actor_id=m.id)
                         check_visibility = False
                         check_shields = False
                     attack_flag, replace_flag, d = self.check_mindspells_preattack(m)

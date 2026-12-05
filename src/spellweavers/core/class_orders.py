@@ -66,9 +66,15 @@ class Orders(Generic[OrderT]):
         with open(self.filename, 'r') as f:
             return dict(json.load(f))
 
-    def get_turn_orders(self, match_id: int, current_turn: int, hand_id_offset: int,
-                        valid_participant_ids: list[int], valid_gestures: list[str], 
-                        valid_spell_ids: list[int]) -> None:
+    def get_turn_orders(
+        self,
+        match_id: int,
+        current_turn: int,
+        hand_id_offset: int,
+        valid_participant_ids: list[int],
+        valid_gestures: list[str],
+        valid_spell_ids: list[int],
+    ) -> None:
         """Get and validate orders for the turn.
 
         Arguments:
@@ -81,15 +87,9 @@ class Orders(Generic[OrderT]):
         """
         data = self.load_orders_from_file()
         for key in data:
-            validation_error_codes = self.validate_json_order(data[key],
-                                                              match_id,
-                                                              current_turn,
-                                                              valid_participant_ids)
+            validation_error_codes = self.validate_json_order(data[key], match_id, current_turn, valid_participant_ids)
             if not validation_error_codes:
-                new_order = self.parse_json_order(data[key],
-                                                  hand_id_offset,
-                                                  valid_gestures,
-                                                  valid_spell_ids)
+                new_order = self.parse_json_order(data[key], hand_id_offset, valid_gestures, valid_spell_ids)
                 self.orders.append(new_order)
 
     def validate_int(self, var: str | int, vrange: list[int] | None = None, strict: bool = False) -> int | None:
@@ -104,7 +104,7 @@ class Orders(Generic[OrderT]):
             int | None: validated int or None
         """
         if vrange is None:
-            vrange = []        
+            vrange = []
         if isinstance(var, int):
             if vrange:
                 if var in vrange:
@@ -124,9 +124,9 @@ class Orders(Generic[OrderT]):
         else:
             return None
 
-
-    def validate_json_order(self, data: dict, match_id: int, turn_num: int, 
-                            valid_participant_ids: list[int]) -> list[int]:
+    def validate_json_order(
+        self, data: dict, match_id: int, turn_num: int, valid_participant_ids: list[int]
+    ) -> list[int]:
         """Validate incoming orders.
 
         Arguments:
@@ -146,7 +146,9 @@ class Orders(Generic[OrderT]):
         if ('turnNum' not in data) or not self.validate_int(data['turnNum'], [turn_num], strict=False):
             # missing or invalid turnNum
             validation_error_codes.append(self.ORDER_INVALID_TURN_NUM)
-        if ('participantID' not in data) or not self.validate_int(data['participantID'], valid_participant_ids, strict=False):
+        if ('participantID' not in data) or not self.validate_int(
+            data['participantID'], valid_participant_ids, strict=False
+        ):
             # missing or invalid participantID
             validation_error_codes.append(self.ORDER_INVALID_PARTICIPANT_ID)
 
@@ -164,14 +166,17 @@ class Orders(Generic[OrderT]):
             Object: an order of the ruleset's Order subclass, if found
         """
         for order in self.orders:
-            if ((order.match_id == match_id)
-                    and (order.turn_num == turn_num)
-                    and (order.participant_id == participant_id)):
+            if (
+                (order.match_id == match_id)
+                and (order.turn_num == turn_num)
+                and (order.participant_id == participant_id)
+            ):
                 return order
         return None
 
-    def parse_json_order(self, data: dict, hand_id_offset: int, valid_gestures: list[str], 
-                            valid_spell_ids: list[int]) -> OrderT:
+    def parse_json_order(
+        self, data: dict, hand_id_offset: int, valid_gestures: list[str], valid_spell_ids: list[int]
+    ) -> OrderT:
         """Parse JSON order.
 
         Arguments:

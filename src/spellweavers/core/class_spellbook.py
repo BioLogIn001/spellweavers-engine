@@ -23,8 +23,15 @@ class SpellDefinition(TypedDict):
 class Spell:
     """Base class for Spells."""
 
-    def __init__(self, spell_id: int, spell_priority: int, spell_gestures: list[str],
-                 spell_default_target: str, spell_duration: int, spellbook_dictionary: dict) -> None:
+    def __init__(
+        self,
+        spell_id: int,
+        spell_priority: int,
+        spell_gestures: list[str],
+        spell_default_target: str,
+        spell_duration: int,
+        spellbook_dictionary: dict,
+    ) -> None:
         """Init function for Spells class.
 
         Arguments:
@@ -57,13 +64,15 @@ class Spell:
             mainhand_reversed = notation_reversed.upper()
             offhand_reversed = offhand_pattern_reversed_tmp.upper()
             requires_both_hands_tmp = (offhand_reversed[0] != '.') + 1
-            pattern = {'notation': spell_notation,
-                       'mainhand_reversed': mainhand_reversed,
-                       'offhand_reversed': offhand_reversed,
-                       'length': len(spell_notation),
-                       'hands_required': requires_both_hands_tmp,
-                       'mainhand_re': re.compile('^' + mainhand_reversed + '.*$'),
-                       'offhand_re': re.compile('^' + offhand_reversed + '.*$')}
+            pattern = {
+                'notation': spell_notation,
+                'mainhand_reversed': mainhand_reversed,
+                'offhand_reversed': offhand_reversed,
+                'length': len(spell_notation),
+                'hands_required': requires_both_hands_tmp,
+                'mainhand_re': re.compile('^' + mainhand_reversed + '.*$'),
+                'offhand_re': re.compile('^' + offhand_reversed + '.*$'),
+            }
             self.patterns.append(pattern)
 
         # Dictionary entry with info about pattern used to cast an instance of a spell
@@ -158,17 +167,25 @@ class SpellBook:
             spell_definition (dict): basic spell info
             flags (dict): flags for Spellbook-specific spell states, like 'delayed'
         """
-        spell = Spell(spell_definition['id'],
-                      spell_definition['priority'],
-                      spell_definition['patterns'],
-                      spell_definition['default_target'],
-                      spell_definition['duration'],
-                      self.dictionary)
+        spell = Spell(
+            spell_definition['id'],
+            spell_definition['priority'],
+            spell_definition['patterns'],
+            spell_definition['default_target'],
+            spell_definition['duration'],
+            self.dictionary,
+        )
         spell.flags = flags.copy()
         self.spells.append(spell)
 
-    def select_spell_target(self, order_target_id: int, spell_default_target: str,
-                            participant_id: int, match_data: 'MatchData', search_alive_only: bool=True) -> int:
+    def select_spell_target(
+        self,
+        order_target_id: int,
+        spell_default_target: str,
+        participant_id: int,
+        match_data: 'MatchData',
+        search_alive_only: bool = True,
+    ) -> int:
         """Select target for the spell.
 
         Based on participant's orders and the default target for this particular spell.
@@ -278,14 +295,12 @@ class SpellBook:
             # The pattern is reversed and cut to max_spell_length,
             # or to the first antispell or death turn, whichever comes first
             pov_id = -1
-            pattern_lh_reversed = match_data.get_gesture_history_reversed_for_matching(participant_id, 
-                                                                                        Actor.PLAYER_LEFT_HAND_ID, 
-                                                                                        self.MAX_SPELL_LENGTH, 
-                                                                                        pov_id)
-            pattern_rh_reversed = match_data.get_gesture_history_reversed_for_matching(participant_id, 
-                                                                                        Actor.PLAYER_RIGHT_HAND_ID, 
-                                                                                        self.MAX_SPELL_LENGTH, 
-                                                                                        pov_id)
+            pattern_lh_reversed = match_data.get_gesture_history_reversed_for_matching(
+                participant_id, Actor.PLAYER_LEFT_HAND_ID, self.MAX_SPELL_LENGTH, pov_id
+            )
+            pattern_rh_reversed = match_data.get_gesture_history_reversed_for_matching(
+                participant_id, Actor.PLAYER_RIGHT_HAND_ID, self.MAX_SPELL_LENGTH, pov_id
+            )
             for spell in self.spells:
                 for pattern in spell.patterns:
                     # check spell pattern for LH as mainhand
@@ -320,14 +335,12 @@ class SpellBook:
             # If specific pattern is matches, add hand id to the list of valid targets
             # The pattern is reversed and cut to max_spell_length,
             # or to the first antispell or death turn, whichever comes first
-            pattern_lh_reversed = match_data.get_gesture_history_reversed_for_matching(participant_id, 
-                                                                                        Actor.PLAYER_LEFT_HAND_ID, 
-                                                                                        self.MAX_SPELL_LENGTH, 
-                                                                                        pov_id)
-            pattern_rh_reversed = match_data.get_gesture_history_reversed_for_matching(participant_id, 
-                                                                                        Actor.PLAYER_RIGHT_HAND_ID, 
-                                                                                        self.MAX_SPELL_LENGTH, 
-                                                                                        pov_id)
+            pattern_lh_reversed = match_data.get_gesture_history_reversed_for_matching(
+                participant_id, Actor.PLAYER_LEFT_HAND_ID, self.MAX_SPELL_LENGTH, pov_id
+            )
+            pattern_rh_reversed = match_data.get_gesture_history_reversed_for_matching(
+                participant_id, Actor.PLAYER_RIGHT_HAND_ID, self.MAX_SPELL_LENGTH, pov_id
+            )
             for spell in self.spells:
                 # We match only summon spell IDs cause this is used to determine hands
                 # that can summon a monster
@@ -337,27 +350,20 @@ class SpellBook:
                         # because we are interested in potential summons for the next turn,
                         # so we are matching the spell pattern without the final gesture.
                         # Check spell pattern for LH as mainhand
-                        mainhand_match = re.search('^' + pattern['mainhand_reversed'][1:]
-                                                   + '.*$', pattern_lh_reversed)
-                        offhand_match = re.search('^' + pattern['offhand_reversed'][1:]
-                                                  + '.*$', pattern_rh_reversed)
+                        mainhand_match = re.search('^' + pattern['mainhand_reversed'][1:] + '.*$', pattern_lh_reversed)
+                        offhand_match = re.search('^' + pattern['offhand_reversed'][1:] + '.*$', pattern_rh_reversed)
                         if mainhand_match and offhand_match:
-                            hand_id_list.append(
-                                match_data.require_participant(participant_id).lh_id)
+                            hand_id_list.append(match_data.require_participant(participant_id).lh_id)
 
                         # check spell pattern for RH as mainhand
-                        mainhand_match = re.search('^' + pattern['mainhand_reversed'][1:]
-                                                   + '.*$', pattern_rh_reversed)
-                        offhand_match = re.search('^' + pattern['offhand_reversed'][1:]
-                                                  + '.*$', pattern_lh_reversed)
+                        mainhand_match = re.search('^' + pattern['mainhand_reversed'][1:] + '.*$', pattern_rh_reversed)
+                        offhand_match = re.search('^' + pattern['offhand_reversed'][1:] + '.*$', pattern_lh_reversed)
                         if mainhand_match and offhand_match:
                             # Two-handed spells are called through the LH, whichever hand made the rest of the pattern
                             if pattern['hands_required'] == 2:
-                                hand_id_list.append(
-                                    match_data.require_participant(participant_id).lh_id)
+                                hand_id_list.append(match_data.require_participant(participant_id).lh_id)
                             else:
-                                hand_id_list.append(
-                                    match_data.require_participant(participant_id).rh_id)
+                                hand_id_list.append(match_data.require_participant(participant_id).rh_id)
 
         return hand_id_list
 
@@ -395,7 +401,9 @@ class SpellBook:
                     break
         return selected_spell
 
-    def search_spell_set_by_length(self, hand: int, selected_spell: Spell | None, hand_count: int, caster_id: int) -> Spell | None:
+    def search_spell_set_by_length(
+        self, hand: int, selected_spell: Spell | None, hand_count: int, caster_id: int
+    ) -> Spell | None:
         """Search previously formed spell lists by length and number of hands.
 
         This is used to choose the spell to cast if
@@ -418,10 +426,8 @@ class SpellBook:
         else:
             possible_spells = self.possible_spells_rh
         for spell in possible_spells:
-            if ((spell.used_pattern['hands_required'] == hand_count)
-                    and (spell.caster_id == caster_id)):
-                if ((selected_spell is None) or (selected_spell.used_pattern['length']
-                                                 < spell.used_pattern['length'])):
+            if (spell.used_pattern['hands_required'] == hand_count) and (spell.caster_id == caster_id):
+                if (selected_spell is None) or (selected_spell.used_pattern['length'] < spell.used_pattern['length']):
                     # return fresh instance of Spell since possible_spells is mutable
                     selected_spell = spell.clone(spell.used_pattern)
                     selected_spell.caster_id = spell.caster_id

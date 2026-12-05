@@ -13,9 +13,19 @@ class DefaultActor(Actor):
 
     mindspell_effects: list[str]
 
-    def __init__(self, actor_type: int, gender: int, hp: int, max_hp: int,
-                 turn_created: int, attack_all: bool, attack_damage: int, damage_type: int,
-                 turn_num: int, permanent_duration: int) -> None:
+    def __init__(
+        self,
+        actor_type: int,
+        gender: int,
+        hp: int,
+        max_hp: int,
+        turn_created: int,
+        attack_all: bool,
+        attack_damage: int,
+        damage_type: int,
+        turn_num: int,
+        permanent_duration: int,
+    ) -> None:
         """Set defaults for Actor + init effects and states.
 
         Arguments:
@@ -86,8 +96,10 @@ class DefaultActor(Actor):
             turn_num (int): turn number
         """
         if effect_name in self.effects[turn_num]:
-            if (self.effects[turn_num][effect_name] != self.permanent_duration
-                    and self.effects[turn_num][effect_name] > 0):
+            if (
+                self.effects[turn_num][effect_name] != self.permanent_duration
+                and self.effects[turn_num][effect_name] > 0
+            ):
                 self.effects[turn_num][effect_name] -= 1
 
     def remove_enchantments(self, turn_num: int) -> None:
@@ -165,7 +177,9 @@ class DefaultActor(Actor):
         Returns:
             bool: False: not affected, True: affected
         """
-        return self.effects[turn_num]['Blindness'] in [1, 2, 3, self.permanent_duration] or self.states[turn_num]['blind']
+        return (
+            self.effects[turn_num]['Blindness'] in [1, 2, 3, self.permanent_duration] or self.states[turn_num]['blind']
+        )
 
     def affected_by_invisibility(self, turn_num: int) -> bool:
         """Check if actor is affected by Invisibility.
@@ -176,7 +190,10 @@ class DefaultActor(Actor):
         Returns:
             bool: False: not affected, True: affected
         """
-        return self.effects[turn_num]['Invisibility'] in [1, 2, 3, self.permanent_duration] or self.states[turn_num]['invisible']
+        return (
+            self.effects[turn_num]['Invisibility'] in [1, 2, 3, self.permanent_duration]
+            or self.states[turn_num]['invisible']
+        )
 
     def affected_by_haste(self, turn_num: int) -> bool:
         """Check if actor is affected by Haste.
@@ -343,7 +360,7 @@ class DefaultActor(Actor):
         """
         return self.effects[turn_num]['ResistCold'] in [self.permanent_duration]
 
-    def affected_by_pshield(self, turn_num: int, check_pshield: bool=True, check_protection: bool=True) -> bool:
+    def affected_by_pshield(self, turn_num: int, check_pshield: bool = True, check_protection: bool = True) -> bool:
         """Check if actor is affected by Shield or Protection.
 
         The distinction is important for edge cases, like during timestop.
@@ -361,7 +378,9 @@ class DefaultActor(Actor):
         else:
             return check_protection and self.effects[turn_num]['Protection'] in [1, 2, 3, self.permanent_duration]
 
-    def affected_by_pshield_permanent(self, turn_num: int, check_pshield: bool=True, check_protection: bool=True) -> bool:
+    def affected_by_pshield_permanent(
+        self, turn_num: int, check_pshield: bool = True, check_protection: bool = True
+    ) -> bool:
         """Check if actor is affected by Protection permanently.
 
         Arguments:
@@ -463,8 +482,9 @@ class DefaultActor(Actor):
 class DefaultParticipant(DefaultActor, Participant):
     """Expands DefaultActor class with functions specific to participants (human players)."""
 
-    def __init__(self, player_id: int, player_gender: int, player_name: str, 
-                    team_id: int, turn_num: int, permanent_duration: int) -> None:
+    def __init__(
+        self, player_id: int, player_gender: int, player_name: str, team_id: int, turn_num: int, permanent_duration: int
+    ) -> None:
         """Init participant.
 
         Arguments:
@@ -485,10 +505,18 @@ class DefaultParticipant(DefaultActor, Participant):
         damage_type = self.DAMAGE_TYPE_PHYSICAL
         turn_created = 0
 
-        super().__init__(actor_type, player_gender,
-                              participant_starting_hp, participant_max_hp,
-                              turn_created, attack_all, attack_damage, damage_type,
-                              turn_num, permanent_duration)
+        super().__init__(
+            actor_type,
+            player_gender,
+            participant_starting_hp,
+            participant_max_hp,
+            turn_created,
+            attack_all,
+            attack_damage,
+            damage_type,
+            turn_num,
+            permanent_duration,
+        )
 
         # User ID, to link to website profile
         self.player_id = player_id
@@ -517,13 +545,11 @@ class DefaultParticipant(DefaultActor, Participant):
             'TimeStop': 0,
             'ResistHeat': 0,
             'ResistCold': 0,
-
             'Paralysis': 0,
             'Amnesia': 0,
             'Fear': 0,
             'Confusion': 0,
             'CharmPerson': 0,
-
             'Disease': 0,
             'Poison': 0,
             'Blindness': 0,
@@ -627,8 +653,18 @@ class DefaultParticipant(DefaultActor, Participant):
 class DefaultMonster(DefaultActor, Monster):
     """Expands DefaultActor class with functions specific to monsters."""
 
-    def __init__(self, monster_types: dict[int, dict], controller_id: int, monster_type: int, summoner_id: int,
-                 summoner_hand_id: int, summon_turn: int, gender: int, turn_num: int, permanent_duration: int) -> None:
+    def __init__(
+        self,
+        monster_types: dict[int, dict],
+        controller_id: int,
+        monster_type: int,
+        summoner_id: int,
+        summoner_hand_id: int,
+        summon_turn: int,
+        gender: int,
+        turn_num: int,
+        permanent_duration: int,
+    ) -> None:
         """Init Monster.
 
         Arguments:
@@ -648,11 +684,18 @@ class DefaultMonster(DefaultActor, Monster):
         attack_damage = monster_types[monster_type]['attack_damage']
         damage_type = monster_types[monster_type]['damage_type']
 
-        super().__init__(actor_type, gender,
-                              monster_types[monster_type]['start_hp'],
-                              monster_types[monster_type]['max_hp'],
-                              summon_turn, attack_all, attack_damage, damage_type,
-                              turn_num, permanent_duration)
+        super().__init__(
+            actor_type,
+            gender,
+            monster_types[monster_type]['start_hp'],
+            monster_types[monster_type]['max_hp'],
+            summon_turn,
+            attack_all,
+            attack_damage,
+            damage_type,
+            turn_num,
+            permanent_duration,
+        )
 
         self.summoner_id = summoner_id
         self.summoner_hand_id = summoner_hand_id
@@ -684,13 +727,11 @@ class DefaultMonster(DefaultActor, Monster):
             'TimeStop': 0,
             'ResistHeat': 0,
             'ResistCold': 0,
-
             'Paralysis': 0,
             'Amnesia': 0,
             'Fear': 0,
             'Confusion': 0,
             'CharmPerson': 0,
-
             'Disease': 0,
             'Poison': 0,
             'Blindness': 0,

@@ -27,8 +27,16 @@ check_untyped_defs = true
 target-version = "py312"
 line-length = 120
 
+[tool.ruff.format]
+quote-style = "preserve"
+exclude = [
+    "tests_*/*",  # tests are not formatted for now
+    "src/spellweavers/*/loc_*.py",  # text tables: hand layout and blank lines between groups
+]
+
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "B"]
+select = ["E4", "E7", "E9", "E501", "F", "I", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests_*/*" = ["F841"]  # unused actor lookups in tests
+"tests_*/*" = ["F841", "E501"]  # unused actor lookups in tests; tests are not formatted for now
+"src/spellweavers/*/loc_*.py" = ["E501"]  # text strings and rules texts: their line breaks are part of the text

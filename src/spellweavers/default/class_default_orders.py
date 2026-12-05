@@ -49,14 +49,14 @@ class DefaultOrders(Orders[DefaultOrder]):
         valid_participant_ids = match_data.get_ids_participants_active()
         missing_orders = []
         for p in valid_participant_ids:
-            order = self.search_orders(
-                match_data.match_id, match_data.current_turn, p)
+            order = self.search_orders(match_data.match_id, match_data.current_turn, p)
             if order is None:
                 missing_orders.append(p)
         return missing_orders
 
-    def parse_json_order(self, data: dict, hand_id_offset: int, valid_gestures: list[str], 
-                            valid_spell_ids: list[int]) -> DefaultOrder:
+    def parse_json_order(
+        self, data: dict, hand_id_offset: int, valid_gestures: list[str], valid_spell_ids: list[int]
+    ) -> DefaultOrder:
         """Parse JSON order.
 
         Arguments:
@@ -93,14 +93,14 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate requested LH and RH spell IDs
         tmp = None
-        if ('orderSpellLH' in data): 
+        if 'orderSpellLH' in data:
             tmp = self.validate_int(data['orderSpellLH'], valid_spell_ids, strict=strict_type_check)
         if tmp is None:
             new_order.order_spell_lh = default_spell_id
         else:
             new_order.order_spell_lh = tmp
         tmp = None
-        if ('orderSpellRH' in data): 
+        if 'orderSpellRH' in data:
             tmp = self.validate_int(data['orderSpellRH'], valid_spell_ids, strict=strict_type_check)
         if tmp is None:
             new_order.order_spell_rh = default_spell_id
@@ -109,14 +109,14 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate requested LH and RH targets
         tmp = None
-        if ('orderTargetLH' in data): 
+        if 'orderTargetLH' in data:
             tmp = self.validate_int(data['orderTargetLH'], strict=strict_type_check)
         if tmp is None:
             new_order.order_target_lh = default_target_id
         else:
             new_order.order_target_lh = tmp
         tmp = None
-        if ('orderTargetRH' in data): 
+        if 'orderTargetRH' in data:
             tmp = self.validate_int(data['orderTargetRH'], strict=strict_type_check)
         if tmp is None:
             new_order.order_target_rh = default_target_id
@@ -125,7 +125,7 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate special action - delay spell
         tmp = None
-        if ('delaySpell' in data): 
+        if 'delaySpell' in data:
             tmp = self.validate_int(data['delaySpell'], strict=strict_type_check)
         if tmp is None:
             new_order.delay_spell = 0
@@ -134,7 +134,7 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate special action - fire delayed spell
         tmp = None
-        if ('castDelayedSpell' in data): 
+        if 'castDelayedSpell' in data:
             tmp = self.validate_int(data['castDelayedSpell'], [1], strict=strict_type_check)
         if tmp is None:
             new_order.cast_delayed_spell = False
@@ -143,7 +143,7 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate special action - make spell permanent
         tmp = None
-        if ('makeSpellPermanent' in data): 
+        if 'makeSpellPermanent' in data:
             tmp = self.validate_int(data['makeSpellPermanent'], strict=strict_type_check)
         if tmp is None:
             new_order.make_spell_permanent = 0
@@ -152,7 +152,7 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate special action - commit suicide (if under a permanent mindspell)
         tmp = None
-        if ('commitSuicide' in data): 
+        if 'commitSuicide' in data:
             tmp = self.validate_int(data['commitSuicide'], [1], strict=strict_type_check)
         if tmp is None:
             new_order.commit_suicide = False
@@ -169,8 +169,7 @@ class DefaultOrders(Orders[DefaultOrder]):
         if ('charmOrders' in data) and isinstance(data['charmOrders'], dict):
             for i in data['charmOrders']:
                 if isinstance(i, str) and i.isdigit() and data['charmOrders'][i] in valid_gestures:
-                    new_order.charm_orders[int(
-                        i) // hand_id_offset] = (int(i), data['charmOrders'][i])
+                    new_order.charm_orders[int(i) // hand_id_offset] = (int(i), data['charmOrders'][i])
 
         # Get and validate attack orders
         if ('attackOrders' in data) and isinstance(data['attackOrders'], dict):

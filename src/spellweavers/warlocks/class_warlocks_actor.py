@@ -27,19 +27,22 @@ class WarlocksActor(DefaultActor):
         return self.effects[turn_num]['Maladroitness'] in [self.permanent_duration]
 
     def affected_by_confusion(self, turn_num: int) -> bool:
-        """Overrides DefaultActor.affected_by_confusion: not part of Warlocks rules (Maladroitness replaces Confusion)."""
+        """Overrides DefaultActor.affected_by_confusion:
+        not part of Warlocks rules (Maladroitness replaces Confusion)."""
         raise NotImplementedError('Confusion is not part of Warlocks rules')
 
     def affected_by_confusion_permanent(self, turn_num: int) -> bool:
-        """Overrides DefaultActor.affected_by_confusion_permanent: not part of Warlocks rules (Maladroitness replaces Confusion)."""
+        """Overrides DefaultActor.affected_by_confusion_permanent:
+        not part of Warlocks rules (Maladroitness replaces Confusion)."""
         raise NotImplementedError('Confusion is not part of Warlocks rules')
 
 
 class WarlocksParticipant(WarlocksActor, DefaultParticipant):
     """Thin Warlocks wrapper over Default Participant."""
 
-    def __init__(self, player_id: int, player_gender: int, player_name: str, 
-                    team_id: int, turn_num: int, permanent_duration: int) -> None:
+    def __init__(
+        self, player_id: int, player_gender: int, player_name: str, team_id: int, turn_num: int, permanent_duration: int
+    ) -> None:
         """Overrides DefaultParticipant.__init__: calls it, then sets max_hp at 16.
         Init participant.
 
@@ -55,7 +58,7 @@ class WarlocksParticipant(WarlocksActor, DefaultParticipant):
         self.max_hp = 16
 
     def get_effects_template(self) -> dict:
-        """Overrides DefaultParticipant.get_effects_template: 
+        """Overrides DefaultParticipant.get_effects_template:
         Maladroitness instead of Confusion.
         Return initial dictionary for participants effects.
 
@@ -71,13 +74,11 @@ class WarlocksParticipant(WarlocksActor, DefaultParticipant):
             'TimeStop': 0,
             'ResistHeat': 0,
             'ResistCold': 0,
-
             'Paralysis': 0,
             'Amnesia': 0,
             'Fear': 0,
             'Maladroitness': 0,
             'CharmPerson': 0,
-
             'Disease': 0,
             'Poison': 0,
             'Blindness': 0,
@@ -87,7 +88,7 @@ class WarlocksParticipant(WarlocksActor, DefaultParticipant):
         }
 
     def get_states_template(self) -> dict:
-        """Overrides DefaultParticipant.get_states_template: 
+        """Overrides DefaultParticipant.get_states_template:
         Maladroitness instead of Confusion.
         Return initial dictionary for participants states.
 
@@ -119,7 +120,7 @@ class WarlocksMonster(WarlocksActor, DefaultMonster):
     """Thin Warlocks wrapper over Default Monster."""
 
     def get_effects_template(self) -> dict:
-        """Overrides DefaultMonster.get_effects_template: 
+        """Overrides DefaultMonster.get_effects_template:
         Maladroitness instead of Confusion.
         Return initial dictionary for monsters effects.
 
@@ -135,13 +136,11 @@ class WarlocksMonster(WarlocksActor, DefaultMonster):
             'TimeStop': 0,
             'ResistHeat': 0,
             'ResistCold': 0,
-
             'Paralysis': 0,
             'Amnesia': 0,
             'Fear': 0,
             'Maladroitness': 0,
             'CharmPerson': 0,
-
             'Disease': 0,
             'Poison': 0,
             'Blindness': 0,
@@ -151,7 +150,7 @@ class WarlocksMonster(WarlocksActor, DefaultMonster):
         }
 
     def get_states_template(self) -> dict:
-        """Overrides DefaultMonster.get_states_template: 
+        """Overrides DefaultMonster.get_states_template:
         No 'risenfromdead' key.
         Return initial dictionary for monsters states.
 

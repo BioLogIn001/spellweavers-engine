@@ -8,7 +8,6 @@ class Actor:
     both participants and monsters.
     """
 
-
     ACTOR_TYPE_PLAYER: Final[int] = 1
     ACTOR_TYPE_MONSTER: Final[int] = 2
     PLAYER_NO_HAND_ID: Final[int] = 0
@@ -82,6 +81,7 @@ class Participant(Actor):
     def set_destroy_eot(self) -> None:
         """Set flag to destroy participant at the end of this turn."""
         raise NotImplementedError
+
 
 class Monster(Actor):
     """Contract for monsters: what core MatchData relies on.

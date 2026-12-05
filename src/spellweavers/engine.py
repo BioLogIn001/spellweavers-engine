@@ -1,7 +1,9 @@
 from spellweavers.tools_engine import import_name
 
 
-def match_process_json(match_id: int, spellbook_code: str, match_players_init: list[dict[str, str | int]], match_json_fname: str):
+def match_process_json(
+    match_id: int, spellbook_code: str, match_players_init: list[dict[str, str | int]], match_json_fname: str
+):
     """Initiate game variables and play a game using JSON file as a source of orders.
 
     Classes and variables are loaded dynamically from selected spellbook files.
@@ -30,14 +32,15 @@ def match_process_json(match_id: int, spellbook_code: str, match_players_init: l
     lib_name = 'spellweavers.' + spellbook_code.lower() + '.'
 
     # Init match data
-    match_data = import_name(lib_name + 'class_' + spellbook_code.lower() + '_matchdata',
-                             spellbook_code + 'MatchData')(match_id)
+    match_data = import_name(lib_name + 'class_' + spellbook_code.lower() + '_matchdata', spellbook_code + 'MatchData')(
+        match_id
+    )
     # Init spellbook
-    match_spellbook = import_name(lib_name + 'class_' + spellbook_code.lower() + '_spellbook',
-                                  spellbook_code + 'SpellBook')()
+    match_spellbook = import_name(
+        lib_name + 'class_' + spellbook_code.lower() + '_spellbook', spellbook_code + 'SpellBook'
+    )()
     # Init orders
-    match_orders = import_name(lib_name + 'class_' + spellbook_code.lower() + '_orders',
-                               spellbook_code + 'Orders')()
+    match_orders = import_name(lib_name + 'class_' + spellbook_code.lower() + '_orders', spellbook_code + 'Orders')()
 
     match_orders.set_filename(match_json_fname)
     # Init participants and start the match
@@ -46,18 +49,19 @@ def match_process_json(match_id: int, spellbook_code: str, match_players_init: l
 
     # Make turns while match is not over and turn orders are available
     while True:
-
         # Check if the match is still going
         if match_data.get_match_status_finished():
             break  # match finished
 
         # Request orders for all participants active during this turn
-        match_orders.get_turn_orders(match_data.match_id,
-                                     match_data.current_turn,
-                                     match_data.DATA_HAND_ID_OFFSET,
-                                     match_data.get_ids_participants_active(),
-                                     match_spellbook.valid_gestures,
-                                     match_spellbook.valid_spell_ids)
+        match_orders.get_turn_orders(
+            match_data.match_id,
+            match_data.current_turn,
+            match_data.DATA_HAND_ID_OFFSET,
+            match_data.get_ids_participants_active(),
+            match_spellbook.valid_gestures,
+            match_spellbook.valid_spell_ids,
+        )
 
         # Check if some orders are missing and stop processing the turn if some are
         missing_orders = match_orders.check_missing_orders(match_data)

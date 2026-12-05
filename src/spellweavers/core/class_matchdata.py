@@ -26,7 +26,6 @@ class MatchData(Generic[P, M]):
         spell_names, effect_names, monster_names, monster_classes: additional localized text for output
     """
 
-
     DATA_HAND_ID_OFFSET: Final[int] = 10
     DATA_MONSTER_ID_OFFSET: Final[int] = 100
 
@@ -51,7 +50,7 @@ class MatchData(Generic[P, M]):
     LOG_DAMAGE_AND_POISON: Final[int] = 9
     LOG_COUNTERS_AND_DEFLECTS: Final[int] = 10
     LOG_ACTOR_DEATH: Final[int] = 11
-    LOG_VICTORY_AND_DRAW: Final[int] = 12    
+    LOG_VICTORY_AND_DRAW: Final[int] = 12
 
     pronoun_codes = {
         1: 'pronounThey',
@@ -66,7 +65,7 @@ class MatchData(Generic[P, M]):
         22: 'pronounHim',
         23: 'pronounHis',
         24: 'pronounHis',
-        }
+    }
 
     def __init__(self, match_id: int) -> None:
         """Init MatchData.
@@ -102,8 +101,7 @@ class MatchData(Generic[P, M]):
         """
         for p in participants:
             # Create new Participant instance
-            new_participant = self.create_participant(
-                p['player_id'], p['gender'], p['player_name'], p['team_id'])
+            new_participant = self.create_participant(p['player_id'], p['gender'], p['player_name'], p['team_id'])
             # Set participant ID and hand IDs
             new_participant.set_actor_id(self.get_next_participant_id())
             new_participant.set_hands_ids(self.DATA_HAND_ID_OFFSET)
@@ -192,7 +190,7 @@ class MatchData(Generic[P, M]):
         # Debug
         # if code not in self.text_strings:
         #     raise NameError('Missing Loc String ' + code + '!')
-        return self.text_strings.get(code,'')
+        return self.text_strings.get(code, '')
 
     def get_gesture(self, participant_id: int, turn_num: int, hand: int) -> str:
         """Return the gesture for this participant and this turn and hand.
@@ -206,8 +204,7 @@ class MatchData(Generic[P, M]):
             string: gesture str(1) that was shown by this participant with this hand if any, empty string otherwise
         """
         g = ''
-        if ((participant_id in self.match_gestures)
-                and (turn_num in self.match_gestures[participant_id])):
+        if (participant_id in self.match_gestures) and (turn_num in self.match_gestures[participant_id]):
             if hand == Actor.PLAYER_LEFT_HAND_ID:
                 g = self.match_gestures[participant_id][turn_num]['gLH']
             elif hand == Actor.PLAYER_RIGHT_HAND_ID:
@@ -230,7 +227,7 @@ class MatchData(Generic[P, M]):
         """
         return self.DATA_MONSTER_ID_OFFSET + len(self.monster_list) + 1
 
-    def get_actor_by_id(self, actor_id: int, search_alive_only: bool=True) -> P | M | None:
+    def get_actor_by_id(self, actor_id: int, search_alive_only: bool = True) -> P | M | None:
         """Return an instance of SpellBook-specific subclass of Actor class.
 
         Arguments:
@@ -246,11 +243,10 @@ class MatchData(Generic[P, M]):
         elif actor_id in self.get_ids_monsters(search_alive_only):
             target = self.get_monster_by_id(actor_id, search_alive_only)
         elif actor_id in self.get_ids_hands(search_alive_only):
-            target = self.get_monster_by_turn_and_hand(
-                self.current_turn, actor_id, search_alive_only)
+            target = self.get_monster_by_turn_and_hand(self.current_turn, actor_id, search_alive_only)
         return target
 
-    def require_actor(self, actor_id: int, search_alive_only: bool=True) -> P | M:
+    def require_actor(self, actor_id: int, search_alive_only: bool = True) -> P | M:
         """Return an actor that must exist.
 
         Arguments:
@@ -266,7 +262,7 @@ class MatchData(Generic[P, M]):
             raise LookupError(f'No actor with ID {actor_id}')
         return actor
 
-    def get_ids_targets(self, search_alive_only: bool=True) -> list[int]:
+    def get_ids_targets(self, search_alive_only: bool = True) -> list[int]:
         """Return a list of all viable target IDs.
 
         Arguments:
@@ -275,11 +271,13 @@ class MatchData(Generic[P, M]):
         Returns:
             list: a list of integer IDs.
         """
-        return (self.get_ids_participants(search_alive_only)
-                + self.get_ids_hands(search_alive_only)
-                + self.get_ids_monsters(search_alive_only))
+        return (
+            self.get_ids_participants(search_alive_only)
+            + self.get_ids_hands(search_alive_only)
+            + self.get_ids_monsters(search_alive_only)
+        )
 
-    def get_ids_participants(self, search_alive_only: bool=True) -> list[int]:
+    def get_ids_participants(self, search_alive_only: bool = True) -> list[int]:
         """Return a list of all viable IDs of participants.
 
         Arguments:
@@ -294,7 +292,7 @@ class MatchData(Generic[P, M]):
                 plist.append(p.id)
         return plist
 
-    def get_ids_opponents(self, participant_id: int, search_alive_only: bool=True) -> list[int]:
+    def get_ids_opponents(self, participant_id: int, search_alive_only: bool = True) -> list[int]:
         """Return a list of all viable IDs of opponents.
 
         i.e. participants with different team number than submitted participant.
@@ -316,7 +314,7 @@ class MatchData(Generic[P, M]):
                         olist.append(p.id)
         return olist
 
-    def get_random_actor_id(self, participant_id: int, search_alive_only: bool=True) -> int:
+    def get_random_actor_id(self, participant_id: int, search_alive_only: bool = True) -> int:
         """Return an ID of a randomly-selected actor.
 
         Arguments:
@@ -328,7 +326,8 @@ class MatchData(Generic[P, M]):
         """
         # we can assume there are actors in the game, so the .choice() argument is never empty
         return random.Random(self.match_id + self.current_turn + participant_id).choice(
-            self.get_ids_participants(search_alive_only) + self.get_ids_monsters(search_alive_only))
+            self.get_ids_participants(search_alive_only) + self.get_ids_monsters(search_alive_only)
+        )
 
     def get_random_opponent_id(self, participant_id: int) -> int:
         """Return an ID of a randomly-selected opponent.
@@ -348,7 +347,7 @@ class MatchData(Generic[P, M]):
             # target Nobody
             return 0
 
-    def get_ids_hands(self, search_alive_only: bool=True) -> list[int]:
+    def get_ids_hands(self, search_alive_only: bool = True) -> list[int]:
         """Return a list of all viable IDs of participants' hands.
 
         Arguments:
@@ -364,7 +363,7 @@ class MatchData(Generic[P, M]):
                 hlist.append(p.rh_id)
         return hlist
 
-    def get_ids_monsters(self, search_alive_only: bool=True, monster_type: int=0) -> list[int]:
+    def get_ids_monsters(self, search_alive_only: bool = True, monster_type: int = 0) -> list[int]:
         """Return a list of all viable IDs of monsters.
 
         Arguments:
@@ -381,7 +380,7 @@ class MatchData(Generic[P, M]):
                     mlist.append(m.id)
         return mlist
 
-    def get_participant_by_id(self, participant_id: int, search_alive_only: bool=True) -> P | None:
+    def get_participant_by_id(self, participant_id: int, search_alive_only: bool = True) -> P | None:
         """Return an instance of SpellBook-specific subclass of Participant class.
 
         Arguments:
@@ -399,7 +398,7 @@ class MatchData(Generic[P, M]):
                     break
         return None
 
-    def require_participant(self, participant_id: int, search_alive_only: bool=True) -> P:
+    def require_participant(self, participant_id: int, search_alive_only: bool = True) -> P:
         """Return a participant that must exist (a caster, an ID taken from the participant list).
 
         Arguments:
@@ -414,7 +413,7 @@ class MatchData(Generic[P, M]):
             raise LookupError(f'No participant with ID {participant_id}')
         return participant
 
-    def get_monster_by_id(self, monster_id: int, search_alive_only: bool=True) -> M | None:
+    def get_monster_by_id(self, monster_id: int, search_alive_only: bool = True) -> M | None:
         """Return an instance of SpellBook-specific subclass of Monster object.
 
         Arguments:
@@ -432,7 +431,7 @@ class MatchData(Generic[P, M]):
                     break
         return None
 
-    def require_monster(self, monster_id: int, search_alive_only: bool=True) -> M:
+    def require_monster(self, monster_id: int, search_alive_only: bool = True) -> M:
         """Return an instance of SpellBook-specific subclass of Monster object.
 
         Arguments:
@@ -447,7 +446,7 @@ class MatchData(Generic[P, M]):
             raise LookupError(f'No monster with ID {monster_id}')
         return monster
 
-    def get_monster_by_turn_and_hand(self, turn_num: int, hand_id: int, search_alive_only: bool=True) -> M | None:
+    def get_monster_by_turn_and_hand(self, turn_num: int, hand_id: int, search_alive_only: bool = True) -> M | None:
         """Return a monster that must exist (an ID taken from the monster list).
 
         This is used if the monster is summoned this turn, and it was originally targeted by hand ID.
@@ -511,8 +510,7 @@ class MatchData(Generic[P, M]):
             if m is not None:
                 m.set_destroy_before_attack()
         elif monster_id in self.get_ids_hands():
-            m = self.get_monster_by_turn_and_hand(
-                self.current_turn, monster_id)
+            m = self.get_monster_by_turn_and_hand(self.current_turn, monster_id)
             if m is not None:
                 m.set_destroy_before_attack()
 
@@ -540,8 +538,7 @@ class MatchData(Generic[P, M]):
 
         for hand_id in self.get_ids_hands():
             if hand_id == actor_id:
-                m = self.get_monster_by_turn_and_hand(
-                    self.current_turn, hand_id)
+                m = self.get_monster_by_turn_and_hand(self.current_turn, hand_id)
                 if m is not None:
                     m.set_destroy_eot()
                 return
@@ -613,8 +610,7 @@ class MatchData(Generic[P, M]):
             if team_won >= 0:
                 for p in self.participant_list:
                     if p.team_id == team_won:
-                        self.add_log_entry(
-                            self.LOG_VICTORY_AND_DRAW, 'resultActorVictorious', actor_id=p.id)
+                        self.add_log_entry(self.LOG_VICTORY_AND_DRAW, 'resultActorVictorious', actor_id=p.id)
             self.set_match_status_finished()
 
         # If no teams left, declare a draw.
@@ -667,10 +663,13 @@ class MatchData(Generic[P, M]):
                 target_id = 0
             else:
                 target_id = target.id
-            self.add_log_entry(self.LOG_ATTACK_AND_SPECIALS, 'attackOrder',
-                               actor_id=m.controller_id,
-                               target_id=m.id,
-                               attack_id=target_id)
+            self.add_log_entry(
+                self.LOG_ATTACK_AND_SPECIALS,
+                'attackOrder',
+                actor_id=m.controller_id,
+                target_id=m.id,
+                attack_id=target_id,
+            )
 
     def give_attack_orders(self, match_orders: 'Orders') -> None:
         """Process portion of turn Orders related to attacks.
@@ -681,8 +680,7 @@ class MatchData(Generic[P, M]):
         search_alive_only = True
         # checking all attack orders for participants acting this turn
         for participant_id in self.get_ids_participants_active():
-            player_orders = match_orders.search_orders(self.match_id,
-                                                       self.current_turn, participant_id)
+            player_orders = match_orders.search_orders(self.match_id, self.current_turn, participant_id)
             if player_orders is None:
                 continue
             if player_orders.attack_orders:
@@ -693,8 +691,7 @@ class MatchData(Generic[P, M]):
                         m = self.get_monster_by_id(order_id)
                     # trying to locate the object this order belongs to among new summons
                     elif order_id in self.get_ids_hands(search_alive_only):
-                        m = self.get_monster_by_turn_and_hand(
-                            self.current_turn, order_id)
+                        m = self.get_monster_by_turn_and_hand(self.current_turn, order_id)
                     # if object found, check check if order source is correct
                     # ignore orders that do not come from anyone other than monster controller
                     if m and (m.controller_id == participant_id):
@@ -707,16 +704,36 @@ class MatchData(Generic[P, M]):
         Returns:
             dict: log entry dictionary template
         """
-        log_entry = {'log_id': 0, 'match_id': 0,
-                     'turn_num': 0, 'str_type': 0, 'str_code': '',
-                     'actor_id': 0, 'pronoun_owner_id': 0,
-                     'target_id': 0, 'spell_id': 0, 'attack_id': 0,
-                     'damage_amount': 0, 'hand_type': 0, 'tmpstr': ''}
+        log_entry = {
+            'log_id': 0,
+            'match_id': 0,
+            'turn_num': 0,
+            'str_type': 0,
+            'str_code': '',
+            'actor_id': 0,
+            'pronoun_owner_id': 0,
+            'target_id': 0,
+            'spell_id': 0,
+            'attack_id': 0,
+            'damage_amount': 0,
+            'hand_type': 0,
+            'tmpstr': '',
+        }
         return log_entry
 
-    def add_log_entry(self, str_type: int, str_code: str, actor_id: int=0, pronoun_owner_id: int=0,
-                      target_id: int=0, spell_id: int=0, attack_id: int=0, damage_amount: int=0, 
-                      hand_type: int=0, tmpstr: str='') -> None:
+    def add_log_entry(
+        self,
+        str_type: int,
+        str_code: str,
+        actor_id: int = 0,
+        pronoun_owner_id: int = 0,
+        target_id: int = 0,
+        spell_id: int = 0,
+        attack_id: int = 0,
+        damage_amount: int = 0,
+        hand_type: int = 0,
+        tmpstr: str = '',
+    ) -> None:
         """Log a game action.
 
         Arguments:
@@ -750,8 +767,14 @@ class MatchData(Generic[P, M]):
 
     # OUTPUT functions
 
-    def init_text_vars(self, text_strings_loc: dict, spell_names_loc: dict,
-                       effect_names_loc: dict, monster_names_loc: dict, monster_classes_loc: dict[int, str]) -> None:
+    def init_text_vars(
+        self,
+        text_strings_loc: dict,
+        spell_names_loc: dict,
+        effect_names_loc: dict,
+        monster_names_loc: dict,
+        monster_classes_loc: dict[int, str],
+    ) -> None:
         """Import localized text string patterns (for user's language).
 
         Patterns would later be formatted and used to display in-game messages.
@@ -774,8 +797,7 @@ class MatchData(Generic[P, M]):
         for monster_type in monster_names_loc:
             self.monster_names[monster_type] = monster_names_loc[monster_type]
             self.monster_name_codes[monster_type] = [*range(len(monster_names_loc[monster_type]))]
-            random.Random(self.match_id).shuffle(
-                self.monster_name_codes[monster_type])
+            random.Random(self.match_id).shuffle(self.monster_name_codes[monster_type])
 
         for monster_type in monster_classes_loc:
             self.monster_classes[monster_type] = monster_classes_loc[monster_type]
@@ -809,15 +831,21 @@ class MatchData(Generic[P, M]):
 
         module_name = lib_name + 'loc_' + spellbook_code.lower() + '_' + lang_code.lower()
         sb_code_l = spellbook_code.lower()
-        common_text_strings = import_name(core_name + 'loc_common_' + lang_code.lower(),
-                                          'common_text_strings_' + lang_code)
+        common_text_strings = import_name(
+            core_name + 'loc_common_' + lang_code.lower(), 'common_text_strings_' + lang_code
+        )
         spellbook_text_strings = import_name(module_name, sb_code_l + '_text_strings_' + lang_code)
         spellbook_spell_names = import_name(module_name, sb_code_l + '_spell_names_' + lang_code)
         spellbook_spell_effects = import_name(module_name, sb_code_l + '_spell_effects_' + lang_code)
         spellbook_monster_names = import_name(module_name, sb_code_l + '_monster_names_' + lang_code)
         spellbook_monster_classes = import_name(module_name, sb_code_l + '_monster_classes_' + lang_code)
-        self.init_text_vars(common_text_strings | spellbook_text_strings, spellbook_spell_names,
-                            spellbook_spell_effects, spellbook_monster_names, spellbook_monster_classes)
+        self.init_text_vars(
+            common_text_strings | spellbook_text_strings,
+            spellbook_spell_names,
+            spellbook_spell_effects,
+            spellbook_monster_names,
+            spellbook_monster_classes,
+        )
 
     def get_log_string_by_log_id(self, log_id: int, turn_num: int, pov_id: int) -> str:
         """Format and output a log entry.
@@ -835,8 +863,9 @@ class MatchData(Generic[P, M]):
         log_entry = self.match_log[log_id]
 
         # Non-gesture entries are always shown; gesture entries follow the ruleset's visibility rules
-        print_flag = (log_entry['str_type'] != 1
-                      or self.check_gesture_visibility(turn_num, log_entry['actor_id'], pov_id))
+        print_flag = log_entry['str_type'] != 1 or self.check_gesture_visibility(
+            turn_num, log_entry['actor_id'], pov_id
+        )
 
         if print_flag:
             strt = self.get_text_strings_by_code(log_entry['str_code'])
@@ -870,17 +899,19 @@ class MatchData(Generic[P, M]):
                     pronoun1form3_text = ''
                     pronoun1form4_text = ''
 
-                strf = strt.format(name=actor_name,
-                                   pronoun1form1=pronoun1form1_text,
-                                   pronoun1form2=pronoun1form2_text,
-                                   pronoun1form3=pronoun1form3_text,
-                                   pronoun1form4=pronoun1form4_text,
-                                   targetname=target_name,
-                                   spellname=spell_name,
-                                   attackname=attack_name,
-                                   damage=log_entry['damage_amount'],
-                                   handname=hand_name,
-                                   tmpstr=log_entry['tmpstr'])
+                strf = strt.format(
+                    name=actor_name,
+                    pronoun1form1=pronoun1form1_text,
+                    pronoun1form2=pronoun1form2_text,
+                    pronoun1form3=pronoun1form3_text,
+                    pronoun1form4=pronoun1form4_text,
+                    targetname=target_name,
+                    spellname=spell_name,
+                    attackname=attack_name,
+                    damage=log_entry['damage_amount'],
+                    handname=hand_name,
+                    tmpstr=log_entry['tmpstr'],
+                )
                 return strf
         return ''
 
@@ -912,12 +943,10 @@ class MatchData(Generic[P, M]):
             last_turn = self.current_turn
 
         for turn_num in range(0, last_turn):
-            self.log.append(self.get_text_strings_by_code(
-                'turnNum').format(tmpstr=turn_num))
+            self.log.append(self.get_text_strings_by_code('turnNum').format(tmpstr=turn_num))
             turn_log = self.get_log_entries_by_turn(turn_num)
             for entry in turn_log:
-                output_string = self.get_log_string_by_log_id(
-                    entry['log_id'], turn_num, pov_id)
+                output_string = self.get_log_string_by_log_id(entry['log_id'], turn_num, pov_id)
                 if output_string:
                     self.log.append(output_string)
             self.log.append('')
@@ -931,14 +960,20 @@ class MatchData(Generic[P, M]):
         tstr = ''
         for i in range(0, self.current_turn + 1):
             tstr += str(i % 10)
-        spaced_gesture_history = True       
+        spaced_gesture_history = True
         for participant_id in self.get_ids_participants(search_alive_only=False):
             self.log.append(self.get_status_string_actor_by_id(participant_id))
             self.log.append(self.get_text_strings_by_code('statusTurn') + tstr)
-            self.log.append(self.get_text_strings_by_code('statusLH') + 'B' +
-                  self.get_gesture_history(participant_id, Actor.PLAYER_LEFT_HAND_ID, spaced_gesture_history, pov_id))
-            self.log.append(self.get_text_strings_by_code('statusRH') + 'B' +
-                  self.get_gesture_history(participant_id, Actor.PLAYER_RIGHT_HAND_ID, spaced_gesture_history, pov_id))
+            self.log.append(
+                self.get_text_strings_by_code('statusLH')
+                + 'B'
+                + self.get_gesture_history(participant_id, Actor.PLAYER_LEFT_HAND_ID, spaced_gesture_history, pov_id)
+            )
+            self.log.append(
+                self.get_text_strings_by_code('statusRH')
+                + 'B'
+                + self.get_gesture_history(participant_id, Actor.PLAYER_RIGHT_HAND_ID, spaced_gesture_history, pov_id)
+            )
             self.log.append('')
 
         for monster_id in self.get_ids_monsters():
@@ -958,7 +993,7 @@ class MatchData(Generic[P, M]):
         """
         raise NotImplementedError
 
-    def get_name_by_id(self, actor_id: int, search_hands: bool=False) -> str:
+    def get_name_by_id(self, actor_id: int, search_hands: bool = False) -> str:
         """Return a string with actor's name for correct actor IDs.
 
         Arguments:
@@ -978,7 +1013,9 @@ class MatchData(Generic[P, M]):
         """
         raise NotImplementedError
 
-    def get_gesture_history(self, participant_id: int, hand: int, respect_spaces: bool=False, pov_id: int=-1) -> str:
+    def get_gesture_history(
+        self, participant_id: int, hand: int, respect_spaces: bool = False, pov_id: int = -1
+    ) -> str:
         """Return all gestures shown by this participant with this hand.
 
         Note that on some turns a participant might not have made any gestures,
@@ -992,12 +1029,14 @@ class MatchData(Generic[P, M]):
             pov_id (int, optional): ID of participant to output for
 
         Returns:
-            string: gesture history string that was shown by this participant with this hand if any, empty string otherwise
+            string: gesture history string that was shown by this participant with this hand if any, empty string
+                otherwise
         """
         raise NotImplementedError
 
-    def get_gesture_history_reversed_for_matching(self, participant_id: int, hand: int, 
-                                                    max_spell_length: int, pov_id: int=-1) -> str:
+    def get_gesture_history_reversed_for_matching(
+        self, participant_id: int, hand: int, max_spell_length: int, pov_id: int = -1
+    ) -> str:
         """Return all gestures shown by this participant with this hand.
 
         Note that on some turns a participant might not have made any gestures,
@@ -1011,11 +1050,12 @@ class MatchData(Generic[P, M]):
             pov_id (int, optional): ID of participant to output for
 
         Returns:
-            string: gesture history string that was shown by this participant with this hand if any, empty string otherwise
+            string: gesture history string that was shown by this participant with this hand if any, empty string
+                otherwise
         """
         raise NotImplementedError
 
-    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int=0) -> str:
+    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int = 0) -> str:
         """Return a string with actor status.
 
         Including name, HP, effects,

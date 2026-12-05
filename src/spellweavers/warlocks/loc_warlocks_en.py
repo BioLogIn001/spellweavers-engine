@@ -1,4 +1,4 @@
-"""English text strings for Warlocks spellbook. Monster names/classes alias the default; 
+"""English text strings for Warlocks spellbook. Monster names/classes alias the default;
 spell names, effects and text strings are Warlocks' own."""
 
 
