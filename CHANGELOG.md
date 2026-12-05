@@ -7,16 +7,34 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-05
+
+### Breaking
+- (#81) `Spell.caster_id` is no longer changed by Magic Mirror: it always holds the wizard who made the gestures. Who gives the orders for the effect is in the new `Spell.orders_by_id`.
+- (#87) A spell that misses (Blindness, Invisibility, a Magic Mirror that cannot send it back) now resolves at nobody: `make_precast_target_checks()` sets `spell.target_id` to 0 and always sets `spell.resolve`. `spell.resolve` is now cleared only by the Fire Storm / Ice Storm clash. In the log, the miss line is followed by the spell's nobody line.
+- (#90) Participant states have two new keys, `blindness_held` and `invisibility_held`. States stored by an older version do not have them: a client restoring such states must fill the missing keys from `get_states_template()`.
+- (#86) `DefaultActor.init_effects_and_states()` no longer takes `preserve_visibility`. Dispel Magic uses the new `remove_all_effects()` and leaves states untouched.
+- (#92) `DefaultMatchData.attack_action` no longer takes `check_mindspells`: monster mind-spell checks moved to the new `check_mindspells_preattack`, called once per monster per attack phase. `WarlocksMatchData` overrides `check_mindspells_preattack` instead of `attack_action`.
+- (#93) `kill_surrendered_participants()` and `revive_risen_participants()` no longer take `turn_num`.
+
 ### Rules
 - (#89) Monsters attack only on normal turns, and a hasted or time-stopped turn is part of the normal turn before it. Haste cast at a monster during such a turn gives double attacks only on the next two normal turns, and Time Stop or a mind spell cast then has no effect. The Haste and Time Stop descriptions now say that monsters attack only on normal turns. Both rulesets.
 - (#95) Elementals ignore Amnesia and Confusion and keep attacking everyone; before, Amnesia made an elemental attack nobody and Confusion made it attack one random target. The spells still clash with other mind spells. The Amnesia and Confusion descriptions now say so. Spellbinder.
 - (#96) Raise Dead at a live target heals 5 HP (up to max HP) like a Cure and changes nothing else; before, it restored full HP and removed all effects, including Disease and Poison. Raise Dead and Finger of Death at the same live target cancel each other: the target neither dies nor is healed (before, Raise Dead still took full effect). The Raise Dead description now says so. Spellbinder.
 
+### Added
+- (#81) `Spell.orders_by_id`: who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or the monster's controller (0 / a dead id if none).
+- (#90) Participant states `blindness_held` and `invisibility_held` hold a Blindness / Invisibility that waits for the next normal turn; Dispel Magic and Remove Enchantment clear them. While a value is held, `effects` shows no Blindness / Invisibility on the extra turns.
+- (#93) Cleanup step `resolve_surrenders_eot`: logs surrenders, or voids a surrender whose wizard wins; it runs after the sickness deaths and before the match-end check.
+- (#94) `DefaultMatchData.is_current_turn_normal()`.
+- (#95) Log entry `effectMindSpellElemental` ("… is unaffected by the enchantment.") for an elemental that ignores a mind spell. Spellbinder.
+- (#96) Cast-phase step `check_raise_dead_finger_of_death_clash`, after `check_elemental_spells_clash`.
+
 ### Fixed
 - (#81) A spell reflected by Magic Mirror kept the mirror owner as its caster: a reflected WDDc (Spellbinder) / Clap of Lightning (Warlocks) used up the mirror owner's once-per-game charge, and a reflected summon recorded the mirror owner as summoner (and their hand). Both rulesets.
 - (#81) Crash on summoning at a monster whose controller is dead, or at an elemental, and on a spell reflected off a mirrored monster with a dead controller. Both rulesets.
 - (#82) Paralysis or Charm Person cast on a normal turn by a hasted wizard at a wizard who is not hasted never took effect: it was lost on the hasted turn that followed. Both rulesets.
-- (#82) Paralysis delayed by an extra turn (a hasted victim with a caster who is not hasted, or a time-stopped turn) ignored the caster's hand order and always paralysed the right hand. Both rulesets.
+- (#82) Paralysis delayed by an extra turn (a hasted victim with a caster who is not hasted, or a time-stopped turn) ignored the caster's hand order and always paralyzed the right hand. Both rulesets.
 - (#82) After another wizard's extra turn, Paralysis, Amnesia and permanent Charm Person (Spellbinder) read the victim's "previous gesture" from that extra turn, where the victim made none: the affected hands showed no gesture, and the victim's gesture history came up a turn short. Both rulesets.
 - (#82) Permanent Confusion did not carry over an extra turn the victim sat out: on the next turn the victim showed no gesture in either hand instead of repeating the confused hand and gesture. The Confusion log line always named the right hand, whichever hand was confused. Spellbinder.
 - (#83) On a hasted turn, a wizard who was not hasted and did not act still got log lines for the mind spells on them (Paralysis, Charm Person, Amnesia, Fear, Confusion; Maladroitness in Warlocks), and for Disease/Poison. Both rulesets.
@@ -41,7 +59,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#92) Haste cast at a monster logged no "speeds up!" line. Both rulesets.
 - (#92) The Ice Storm log entry had no `actor_id`. Both rulesets.
 - (#92) The Charm Monster line and "Ice Elemental is destroyed by a Fireball spell" had no final period. Both rulesets.
-- (#93) A blind or invisible warlock's self-stab missed due to his own Blindness or Invisibility. Shields still stop it. Warlocks.
+- (#93) A blind or invisible warlock's self-stab missed due to their own Blindness or Invisibility. Shields still stop it. Warlocks.
 - (#93) A summon aimed at the hand of a monster summoned the same turn joined that monster's controller if it resolved after it. It now finds no master, as the summon descriptions say. Both rulesets.
 - (#93) The forfeit order was accepted under any permanent mind spell, not only under those that block surrender (Paralysis, Amnesia, Charm Person; in Spellbinder also Confusion). Both rulesets.
 - (#93) A wizard who surrenders on the turn all remaining opponents die now wins instead of getting a draw, as on RavenBlack; no surrender is logged. With teams, the team wins if all of that turn's surrenderers are on it; surrenders from two or more teams still give a draw, and a forfeit counts as dying. Both rulesets.
@@ -55,18 +73,10 @@ changes to game outcomes: matches replayed on a newer version may give different
 - The Magic Mirror description now says that reflected effects that need orders (Paralysis, Charm Person) do not take place when the mirrored monster has no living controller. Both rulesets.
 
 ### Changed
-- `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).
 - (#84) A wizard who surrenders on the last turn of a Disease or Poison countdown is now recorded as surrendered instead of dying of it. In Spellbinder, a later Raise Dead at that wizard now fails, as it does for any surrendered wizard. Both rulesets.
 - (#84) For the turn Disease or Poison is cast, the victim's `effects` and status string now show the countdown as 7 (rounds left, counting this one). Before, it first appeared on the next turn, as 6. `affected_by_disease()` / `affected_by_poison()` stay false at 7.
-- (#86) `DefaultActor.init_effects_and_states()` no longer takes `preserve_visibility`. Dispel Magic uses the new `remove_all_effects()` and leaves states untouched.
-- (#87) A spell that misses (Blindness, Invisibility, a Magic Mirror that cannot send it back) now resolves at nobody: `make_precast_target_checks()` sets `spell.target_id` to 0 and always sets `spell.resolve`. In the log, the miss line is followed by the spell's nobody line. `spell.resolve` is now cleared only by the Fire Storm / Ice Storm clash.
-- (#90) New participant states `blindness_held` and `invisibility_held` hold a Blindness / Invisibility that waits for the next normal turn; Dispel Magic and Remove Enchantment clear them. While a value is held, `effects` shows no Blindness / Invisibility on the extra turns. States stored by an older version do not have these keys.
-- (#92) Monster mind-spell checks moved from `DefaultMatchData.attack_action` to the new `check_mindspells_preattack`, called once per monster per attack phase. `attack_action` no longer takes `check_mindspells`. `WarlocksMatchData` no longer overrides `attack_action`; it overrides `check_mindspells_preattack`.
-- (#93) Surrenders are logged by the new cleanup step `resolve_surrenders_eot`, which runs after the sickness deaths and before the match-end check. `kill_surrendered_participants` only marks the surrender. A voided surrender (the surrenderer wins) resets `is_alive`, `turn_destroyed` and `turn_surrendered`.
-- (#93) `kill_surrendered_participants()` and `revive_risen_participants()` no longer take `turn_num`. `WarlocksMatchData` now overrides `kill_suicided_participants`.
-- (#94) New `DefaultMatchData.is_current_turn_normal()`.
-- (#95) New log entry `effectMindSpellElemental` ("… is unaffected by the enchantment.") for an elemental that ignores a mind spell. Spellbinder.
-- (#96) New cast-phase step `check_raise_dead_finger_of_death_clash`, after `check_elemental_spells_clash`. The heal for Raise Dead at a live target is applied in `resolve_spell_raise_dead` (before: at cast). `WarlocksSpellBook` no longer overrides `resolve_spell_finger_of_death`; it overrides the new step.
+- (#93) `kill_surrendered_participants` only marks the surrender; the new step `resolve_surrenders_eot` logs it. A voided surrender (the surrenderer wins) resets `is_alive`, `turn_destroyed` and `turn_surrendered`. `WarlocksMatchData` now overrides `kill_suicided_participants`.
+- (#96) The heal for Raise Dead at a live target is applied in `resolve_spell_raise_dead` (before: at cast). `WarlocksSpellBook` no longer overrides `resolve_spell_finger_of_death`; it overrides the new step `check_raise_dead_finger_of_death_clash`.
 
 ## [2026.10.2] - 2026-10-31
 
@@ -173,6 +183,7 @@ First tagged release.
 - `mypy.ini` replaced by `pyproject.toml`; dev tools installable with
   `pip install --group dev` (#71).
 
-[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.10.2...HEAD
+[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.1...HEAD
+[2026.12.1]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.1
 [2026.10.2]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.10.2
 [2026.10.1]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.10.1
