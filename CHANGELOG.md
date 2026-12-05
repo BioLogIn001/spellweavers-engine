@@ -7,6 +7,13 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Fixed
+- (#98) The Permanency line reads "a spell", so it makes sense when the cast line is hidden.
+
+### Changed
+- (#98) A viewer who cannot see a wizard's gestures that turn (blind viewer, invisible or time-stopped caster) no longer sees that wizard's cast lines either (`castGeneric*`, `castDelayed*`); the results stay visible. `get_log_string_by_log_id` returns an empty string for a hidden line. The Time Stop, Blindness and Invisibility descriptions say so.
+- (#98) Miss and reflect lines (`castMisses*`, `castReflected*`) moved from `LOG_SPELLCAST` (2) to `LOG_COUNTERS_AND_DEFLECTS` (10), so `LOG_SPELLCAST` now holds only cast lines.
+
 ## [2026.12.1] - 2026-12-05
 
 ### Breaking

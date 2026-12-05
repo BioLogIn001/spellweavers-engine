@@ -862,10 +862,12 @@ class MatchData(Generic[P, M]):
         """
         log_entry = self.match_log[log_id]
 
-        # Non-gesture entries are always shown; gesture entries follow the ruleset's visibility rules
-        print_flag = log_entry['str_type'] != 1 or self.check_gesture_visibility(
-            turn_num, log_entry['actor_id'], pov_id
-        )
+        # Gestures and cast lines follow the ruleset's visibility rules: a viewer who cannot see
+        # the actor's gestures this turn does not see their spells being cast either. Results are always shown.
+        if log_entry['str_type'] == self.LOG_GESTURE or log_entry['str_type'] == self.LOG_SPELLCAST:
+            print_flag = self.check_gesture_visibility(turn_num, log_entry['actor_id'], pov_id)
+        else:
+            print_flag = True
 
         if print_flag:
             strt = self.get_text_strings_by_code(log_entry['str_code'])

@@ -703,7 +703,7 @@ class DefaultSpellBook(SpellBook):
             and caster.affected_by_blindness(match_data.current_turn)
         ):
             match_data.add_log_entry(
-                match_data.LOG_SPELLCAST,
+                match_data.LOG_COUNTERS_AND_DEFLECTS,
                 'castMissesBlindness',
                 actor_id=caster.id,
                 spell_id=spell.id,
@@ -718,7 +718,7 @@ class DefaultSpellBook(SpellBook):
             and target.affected_by_invisibility(match_data.current_turn)
         ):
             match_data.add_log_entry(
-                match_data.LOG_SPELLCAST,
+                match_data.LOG_COUNTERS_AND_DEFLECTS,
                 'castMissesInvisibility',
                 actor_id=caster.id,
                 spell_id=spell.id,
@@ -734,7 +734,7 @@ class DefaultSpellBook(SpellBook):
         ):
             if target.affected_by_blindness(match_data.current_turn):
                 match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
+                    match_data.LOG_COUNTERS_AND_DEFLECTS,
                     'castReflectedBlindness',
                     actor_id=caster.id,
                     spell_id=spell.id,
@@ -743,7 +743,7 @@ class DefaultSpellBook(SpellBook):
                 spell.target_id = 0
             elif caster.affected_by_invisibility(match_data.current_turn):
                 match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
+                    match_data.LOG_COUNTERS_AND_DEFLECTS,
                     'castReflectedInvisibility',
                     actor_id=caster.id,
                     spell_id=spell.id,
@@ -755,7 +755,7 @@ class DefaultSpellBook(SpellBook):
                 # RavenBlack's Warlocks ignores the caster's mirror (the reflected spell lands).
                 # Here this is treated as endless reflection: the spell is cast at nobody in the end.
                 match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
+                    match_data.LOG_COUNTERS_AND_DEFLECTS,
                     'castReflectedInfinite',
                     actor_id=caster.id,
                     spell_id=spell.id,
@@ -773,7 +773,7 @@ class DefaultSpellBook(SpellBook):
                     spell.orders_by_id = target.controller_id
                 spell.target_id = caster.id
                 match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
+                    match_data.LOG_COUNTERS_AND_DEFLECTS,
                     'castReflected',
                     actor_id=caster.id,
                     spell_id=spell.id,

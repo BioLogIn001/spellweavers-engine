@@ -104,7 +104,7 @@ warlocks_text_strings_en = {
 
     'effectMindSpellCancel': '{targetname} shakes {pronoun1form3} head and regains control, as enchantments cancel each other out.',
 
-    'effectPermanency': '{name} attempts to make the spell permanent!',
+    'effectPermanency': '{name} attempts to make a spell permanent!',
     'effectDelaySpell': '{name} banks a spell for later.',
 
     # Resist elem attacks
@@ -187,8 +187,6 @@ warlocks_text_strings_en = {
     'castSummonMonsterNobody': 'A summoned creature, finding no master, returns from whence it came.',
     'castSummonMonsterCountered': "{name}'s {spellname} is absorbed into a Counterspell glow.",
     'castSummonMonsterResolved': "{attackname} is summoned to serve {targetname}.",
-    'castFireElementalResolved': "{name} casts Summon Fire Elemental at {targetname}.",
-    'castIceElementalResolved': "{name} casts Summon Ice Elemental at {targetname}.",
     'castFireElementalResolved2': "A Fire Elemental appears in a furious roar of flame!",
     'castIceElementalResolved2': "An Ice Elemental appears in a sudden rush of arctic wind!",
     'castHasteNobody': '',
