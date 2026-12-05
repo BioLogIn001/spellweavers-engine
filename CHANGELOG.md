@@ -51,6 +51,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#95) The Fear description said "has not effect" instead of "has no effect". Spellbinder.
 - (#96) A live wizard hit by Raise Dead was also revived at the end of the turn: the log said "has risen from the dead", and a wizard who died that turn came back. Spellbinder.
 - (#96) A wizard or monster revived by Raise Dead kept `turn_destroyed` from its death. Spellbinder.
+- A clash of new mind spells at a target with a permanent mind spell no longer logs that the target regains control. Both rulesets.
+- The Magic Mirror description now says that reflected effects that need orders (Paralysis, Charm Person) do not take place when the mirrored monster has no living controller. Both rulesets.
 
 ### Changed
 - `Spell.caster_id` is no longer changed by Magic Mirror; the new `Spell.orders_by_id` holds who gives the orders for the effect (Paralysis, Charm Person, Charm Monster): the caster, or for a reflected spell the mirrored wizard or monster's controller (0 / a dead id if none).

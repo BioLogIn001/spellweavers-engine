@@ -988,23 +988,31 @@ class DefaultSpellBook(SpellBook):
                     or p.states[match_data.current_turn]['mindspells_this_turn']
                     != p.states[match_data.current_turn - 1]['mindspells_this_turn']
                 ):
-                    match_data.add_log_entry(
-                        match_data.LOG_ATTACK_AND_SPECIALS,
-                        'effectMindSpellCancel',
-                        actor_id=p.id,
-                        target_id=p.id,
-                        pronoun_owner_id=p.id,
-                    )
+                    # A permanent mind spell from an earlier turn survives the clash: nobody regains control
+                    if p.affected_by_permanent_mindspell(match_data.current_turn):
+                        pass
+                    else:
+                        match_data.add_log_entry(
+                            match_data.LOG_ATTACK_AND_SPECIALS,
+                            'effectMindSpellCancel',
+                            actor_id=p.id,
+                            target_id=p.id,
+                            pronoun_owner_id=p.id,
+                        )
         for m in match_data.monster_list:
             if m.is_alive and m.states[match_data.current_turn]['mindspells_this_turn'] > 1:
                 m.remove_mindspell_effects(match_data.current_turn)
-                match_data.add_log_entry(
-                    match_data.LOG_ATTACK_AND_SPECIALS,
-                    'effectMindSpellCancel',
-                    actor_id=m.id,
-                    target_id=m.id,
-                    pronoun_owner_id=m.id,
-                )
+                # A permanent mind spell from an earlier turn survives the clash: nobody regains control
+                if m.affected_by_permanent_mindspell(match_data.current_turn):
+                    pass
+                else:
+                    match_data.add_log_entry(
+                        match_data.LOG_ATTACK_AND_SPECIALS,
+                        'effectMindSpellCancel',
+                        actor_id=m.id,
+                        target_id=m.id,
+                        pronoun_owner_id=m.id,
+                    )
 
     def check_elemental_spells_clash(self, match_data: 'DefaultMatchData') -> None:
         """Check elemental spells clashes.
