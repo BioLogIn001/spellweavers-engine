@@ -7,7 +7,10 @@ Run from anywhere, before a release and after bumping the engine version in pypr
 
 A game covers a key when some actor holds a non-default value for that state or effect key at some turn: that is
 when a client has to save the key, so the selection gives clients a round-trip test for every key. Only two-player
-games are considered for now.
+games are considered for the key coverage.
+
+Multi-player games are hand-picked (MULTIPLAYER below), one for each multi-player situation a client has to store.
+Their team layout comes from the engine tests' player setups in tests_core/players_init.py, by participant count.
 
 The selection is sticky: games picked last time are kept, games are added only for keys nobody covers, and a pick is
 dropped only when the other picks cover all its keys. So the manifest diff at release shows real changes only.
@@ -22,6 +25,10 @@ from pathlib import Path
 from spellweavers.engine import match_process_json
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from tests_core.players_init import PLAYERS_3, PLAYERS_4  # noqa: E402  (needs ROOT on the path)
+
 PACKAGE_DIR = ROOT / 'testgames' / 'spellweavers_testgames'
 MANIFEST = PACKAGE_DIR / 'manifest.json'
 PYPROJECT = ROOT / 'testgames' / 'pyproject.toml'
@@ -37,6 +44,18 @@ PLAYERS: list[dict[str, str | int]] = [
     {'player_id': 2, 'player_name': 'p2', 'gender': 0, 'team_id': 2, 'lang': 'en'},
 ]
 
+# Hand-picked games with more than two participants, outside the key-coverage selection
+MULTIPLAYER: dict[str, list[str]] = {
+    'warlocks': [],
+    'spellbinder': [
+        'test_action_02_surrender_C_two_teams.json',  # a melee ending in a three-way draw
+        'test_special_melee_summon_at_orphan.json',  # a participant destroyed mid-game, their monsters left behind
+        'test_special_seeded_random_targets.json',  # the 2v2: teams, random targets
+        'test_spell_10_haste_Q_monster_timestopped.json',  # monsters with Haste and Time Stop among three
+        'test_spell_22_poison_L_timestop_after_cast.json',  # a melee ending with a survivor and a tie for second
+    ],
+}
+
 
 def engine_version() -> str:
     version: str = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))['project']['version']
@@ -46,6 +65,26 @@ def engine_version() -> str:
 def is_two_player(path: Path) -> bool:
     records = json.loads(path.read_text(encoding='utf-8'))
     return {int(r['participantID']) for r in records.values()} == {1, 2}
+
+
+def team_layout(path: Path) -> list[int]:
+    """Team id per participant id, from the engine tests' player setup for the game's participant count."""
+    records = json.loads(path.read_text(encoding='utf-8'))
+    count = len({int(r['participantID']) for r in records.values()})
+    players: list[dict[str, object]]
+    if count == 3:
+        players = PLAYERS_3
+    elif count == 4:
+        players = PLAYERS_4
+    else:
+        raise SystemExit(f'{path.name}: no player setup for {count} participants in tests_core/players_init.py')
+    teams: list[int] = []
+    for player in players:
+        team_id = player['team_id']
+        if not isinstance(team_id, int):
+            raise SystemExit(f'{path.name}: team_id {team_id!r} in tests_core/players_init.py is not a number')
+        teams.append(team_id)
+    return teams
 
 
 def scan_actor(actor, prefix: str, covered: set[str], universe: set[str]) -> None:
@@ -120,11 +159,15 @@ def build() -> dict[Path, bytes]:
         for name in sorted(set(before) - set(chosen)):
             print(f'  - {name}')
 
+        multiplayer = {name: {'teams': team_layout(source_dir / name)} for name in MULTIPLAYER[ruleset]}
+        print(f'{ruleset}: {len(multiplayer)} multi-player games')
+
         manifest['rulesets'][ruleset] = {
             'games': {name: sorted(coverage[name]) for name in chosen},
+            'multiplayer': multiplayer,
             'uncovered': uncovered,
         }
-        for name in chosen:
+        for name in [*chosen, *multiplayer]:
             wanted[PACKAGE_DIR / ruleset / name] = (source_dir / name).read_bytes()
 
     wanted[MANIFEST] = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode('utf-8')

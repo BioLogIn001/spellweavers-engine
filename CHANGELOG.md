@@ -7,6 +7,11 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+## [2026.12.4] - 2026-12-06
+
+### Added
+- `spellweavers-testgames` also ships five hand-picked Spellbinder multi-player games (four three-player melees and the 2v2), listed in a new `multiplayer` entry of `manifest.json` with the team id of each participant, and served by `multiplayer_games(ruleset)`. They cover a melee ending in a three-way draw, a melee ending with a survivor and a tie for second, a participant destroyed mid-game with their monsters left behind, monsters under Haste and Time Stop, and team play with random targets. The two-player key-coverage selection is unchanged.
+
 ## [2026.12.3] - 2026-12-06
 
 ### Added

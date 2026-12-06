@@ -9,6 +9,8 @@ import json
 import tomllib
 from pathlib import Path
 
+from tests_core.players_init import PLAYERS_3, PLAYERS_4
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = ROOT / 'testgames' / 'spellweavers_testgames'
 
@@ -32,8 +34,19 @@ def test_testgames_version_matches_engine():
 def test_testgames_are_exact_copies_of_listed_games():
     for ruleset, entry in _manifest()['rulesets'].items():
         present = sorted(path.name for path in (PACKAGE_DIR / ruleset).glob('*.json'))
-        assert present == sorted(entry['games']), f'{ruleset}: package files differ from manifest.json'
+        listed = sorted([*entry['games'], *entry['multiplayer']])
+        assert present == listed, f'{ruleset}: package files differ from manifest.json'
         for name in present:
             copy = (PACKAGE_DIR / ruleset / name).read_bytes()
             source = (ROOT / ('tests_' + ruleset) / name).read_bytes()
             assert copy == source, f'{ruleset}/{name} differs from its source: run testgames/sync_testgames.py'
+
+
+def test_multiplayer_teams_match_the_player_setups():
+    """Each multi-player game lists the teams of the engine tests' player setup for its participant count."""
+    setups = {3: PLAYERS_3, 4: PLAYERS_4}
+    for ruleset, entry in _manifest()['rulesets'].items():
+        for name, game in entry['multiplayer'].items():
+            records = json.loads((ROOT / ('tests_' + ruleset) / name).read_text(encoding='utf-8'))
+            count = len({int(r['participantID']) for r in records.values()})
+            assert game['teams'] == [player['team_id'] for player in setups[count]], f'{ruleset}/{name}'

@@ -14,9 +14,15 @@ import spellweavers_testgames as tg
 for name in tg.game_names('warlocks'):
     orders = tg.load_game('warlocks', name)
 print(tg.manifest()['rulesets']['warlocks']['uncovered'])
+
+for name, teams in tg.multiplayer_games('spellbinder').items():
+    orders = tg.load_game('spellbinder', name)  # teams: e.g. [1, 2, 3] melee, [1, 2, 1, 2] 2v2
 ```
 
-The games are copies of two-player games in the engine's `tests_warlocks/` and `tests_spellbinder/`. Before each
+The games are copies of games in the engine's `tests_warlocks/` and `tests_spellbinder/`: two-player games picked for
+key coverage, plus a few hand-picked multi-player games (`MULTIPLAYER` in the sync script) with their team layout, the
+team id of each participant (from the engine tests' player setups). The first release with multi-player games is
+v2026.12.4. Before each
 release, after bumping the engine version, run `py testgames/sync_testgames.py`: it replays the games, updates the
 selection, the copies, `manifest.json` and this package's version. Review the manifest diff and commit it with the
 release. `tests_core/tests_testgames.py` fails if the copies or the version fall behind.

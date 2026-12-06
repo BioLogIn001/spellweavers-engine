@@ -1,5 +1,5 @@
 {
-  "engine_version": "2026.12.3",
+  "engine_version": "2026.12.4",
   "rulesets": {
     "spellbinder": {
       "games": {
@@ -204,6 +204,44 @@
           "p_state:is_alive"
         ]
       },
+      "multiplayer": {
+        "test_action_02_surrender_C_two_teams.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        },
+        "test_special_melee_summon_at_orphan.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        },
+        "test_special_seeded_random_targets.json": {
+          "teams": [
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        "test_spell_10_haste_Q_monster_timestopped.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        },
+        "test_spell_22_poison_L_timestop_after_cast.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
       "uncovered": [
         "m_effect:Amnesia",
         "m_effect:Blindness",
@@ -329,6 +367,7 @@
           "p_state:is_alive"
         ]
       },
+      "multiplayer": {},
       "uncovered": [
         "m_effect:Amnesia",
         "m_effect:Blindness",
