@@ -1,4 +1,3 @@
-import random
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -528,7 +527,7 @@ class DefaultSpellBook(SpellBook):
                     else:
                         # If participant is affected by Confusion,
                         # their random hand does a random gesture ['C', 'D', 'F', 'P', 'S', 'W']
-                        rng = random.Random(match_data.match_id + match_data.current_turn + p.id)
+                        rng = match_data.get_rng('confusion', match_data.match_id, match_data.current_turn, p.id)
                         p.states[match_data.current_turn]['confused_hand_id'] = rng.choice(
                             [Actor.PLAYER_LEFT_HAND_ID, Actor.PLAYER_RIGHT_HAND_ID]
                         )
@@ -1408,9 +1407,9 @@ class DefaultSpellBook(SpellBook):
         """
         # Get random pronouns and create a temporary monster.
         # Provide seed to select pronouns.
-        gender = random.Random(match_data.match_id + spell.cast_turn + spell.caster_id + spell.used_hand).choice(
-            [0, 1, 2]
-        )
+        gender = match_data.get_rng(
+            'gender', match_data.match_id, spell.cast_turn, spell.caster_id, spell.used_hand
+        ).choice([0, 1, 2])
         new_monster = match_data.create_monster(
             spell.caster_id,
             monster_type,

@@ -38,13 +38,14 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     monster_class = DefaultMonster
     spellbook_class = DefaultSpellBook
 
-    def __init__(self, match_id: int) -> None:
+    def __init__(self, match_id: int, match_seed: int | None = None) -> None:
         """Init match data.
 
         Arguments:
             match_id (int): match ID
+            match_seed (int | None, optional): secret per-match seed, see MatchData.get_rng()
         """
-        super().__init__(match_id)
+        super().__init__(match_id, match_seed)
 
         self.turns_info: dict[int, dict[str, int]] = {}
         self.turns_info[0] = self.get_turn_info_template()

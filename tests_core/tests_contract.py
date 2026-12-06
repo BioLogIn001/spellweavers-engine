@@ -8,7 +8,7 @@ import pytest
 from spellweavers.tools_engine import import_name
 
 MATCHDATA = [
-    'DATA_HAND_ID_OFFSET', 'match_id', 'current_turn', 'match_status', 'participant_list', 'monster_list',
+    'DATA_HAND_ID_OFFSET', 'match_id', 'match_seed', 'current_turn', 'match_status', 'participant_list', 'monster_list',
     'match_log', 'match_gestures', 'turns_info', 'spell_names',
     'create_participant', 'create_monster', 'process_match_start', 'process_match_turn', 'set_current_turn',
     'match_init_output', 'get_match_status_ongoing', 'get_match_status_finished',
@@ -51,7 +51,7 @@ def missing(obj, names: list[str]) -> list[str]:
 def test_client_contract(available_spellbooks, match_spellbook, match_id, lang_code):
 
     spellbook_code = available_spellbooks[match_spellbook]['code']
-    match_data = load(spellbook_code, 'matchdata')(match_id)
+    match_data = load(spellbook_code, 'matchdata')(match_id, match_seed=1)
     spellbook = load(spellbook_code, 'spellbook')()
     orders = load(spellbook_code, 'orders')()
     match_data.match_init_output(spellbook_code, lang_code)

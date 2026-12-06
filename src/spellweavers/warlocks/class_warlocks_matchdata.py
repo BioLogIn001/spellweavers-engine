@@ -19,14 +19,15 @@ class WarlocksMatchData(DefaultMatchData):
     monster_class = WarlocksMonster
     spellbook_class = WarlocksSpellBook
 
-    def __init__(self, match_id: int) -> None:
+    def __init__(self, match_id: int, match_seed: int | None = None) -> None:
         """Overrides DefaultMatchData.__init__: calls it, then replaces monster_types to set max_hp to start_hp + 1.
         Init match data.
 
         Arguments:
             match_id (int): match ID
+            match_seed (int | None, optional): secret per-match seed, see MatchData.get_rng()
         """
-        super().__init__(match_id)
+        super().__init__(match_id, match_seed)
 
         self.monster_types = {
             1: {

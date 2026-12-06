@@ -58,6 +58,11 @@ if __name__ == '__main__':
     else:
         match_id = DEFAULT_MATCH_ID
 
+    if '-seed' in args:
+        match_seed: int | None = int(args['-seed'])
+    else:
+        match_seed = None
+
     if '-s' in args and int(args['-s']) in available_spellbooks:
         match_spellbook = int(args['-s'])
         spellbook_code = available_spellbooks[match_spellbook]['code']
@@ -86,7 +91,7 @@ if __name__ == '__main__':
     else:
         stay_silent = False
 
-    match_data = match_process_json(match_id, spellbook_code, match_players_init, match_json_filename)
+    match_data = match_process_json(match_id, spellbook_code, match_players_init, match_json_filename, match_seed)
 
     match_data.match_init_output(spellbook_code, lang_code)
     match_data.log_match_history(pov_id)

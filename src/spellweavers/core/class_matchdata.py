@@ -67,13 +67,16 @@ class MatchData(Generic[P, M]):
         24: 'pronounHis',
     }
 
-    def __init__(self, match_id: int) -> None:
+    def __init__(self, match_id: int, match_seed: int | None = None) -> None:
         """Init MatchData.
 
         Arguments:
             match_id (int): match ID
+            match_seed (int | None, optional): secret per-match seed for random decisions, see get_rng().
+                None keeps the old formula, which anyone who knows match_id can recompute.
         """
         self.match_id: int = match_id
+        self.match_seed: int | None = match_seed
         self.match_status: int = self.MATCH_STATUS_CREATED
         self.current_turn: int = 0
 
@@ -314,6 +317,28 @@ class MatchData(Generic[P, M]):
                         olist.append(p.id)
         return olist
 
+    def get_rng(self, purpose: str, *parts: int) -> random.Random:
+        """Return a seeded random generator for one random decision.
+
+        The same match data and the same arguments always give the same generator,
+        so a match replays with the same results.
+
+        Arguments:
+            purpose (str): what the decision is for, f.e. 'confusion'; used only when match_seed is set
+            parts (int): values that tell this decision apart, f.e. match ID, turn number, participant ID
+
+        Returns:
+            object: random.Random instance
+        """
+        if self.match_seed is None:
+            # No seed: the old formula, the sum of the parts. Kept so that matches started
+            # without a seed replay with the same results.
+            return random.Random(sum(parts))
+        else:
+            # Seeded match: the seed, the purpose and every part as one string,
+            # so that each decision gets its own sequence. A str seed uses all of its bits.
+            return random.Random(str(self.match_seed) + ':' + purpose + ':' + ':'.join(str(p) for p in parts))
+
     def get_random_actor_id(self, participant_id: int, search_alive_only: bool = True) -> int:
         """Return an ID of a randomly-selected actor.
 
@@ -325,7 +350,7 @@ class MatchData(Generic[P, M]):
             integer: opponent's ID
         """
         # we can assume there are actors in the game, so the .choice() argument is never empty
-        return random.Random(self.match_id + self.current_turn + participant_id).choice(
+        return self.get_rng('actor', self.match_id, self.current_turn, participant_id).choice(
             self.get_ids_participants(search_alive_only) + self.get_ids_monsters(search_alive_only)
         )
 
@@ -342,7 +367,7 @@ class MatchData(Generic[P, M]):
         # most likely this is an unneccesary check, since if there are no opponents, the game is already over
         # but just to be on the the safe side let's keep it for now...
         if opp_list:
-            return random.Random(self.match_id + self.current_turn + participant_id).choice(opp_list)
+            return self.get_rng('opponent', self.match_id, self.current_turn, participant_id).choice(opp_list)
         else:
             # target Nobody
             return 0
@@ -779,7 +804,7 @@ class MatchData(Generic[P, M]):
 
         Patterns would later be formatted and used to display in-game messages.
 
-        It shuffle imported localized monster names using match_id
+        It shuffles imported localized monster names using match_id (and match_seed, if set)
         as a seed, so that for each match order of names is different,
         but it is always the same if loading the same match data.
 
@@ -797,7 +822,7 @@ class MatchData(Generic[P, M]):
         for monster_type in monster_names_loc:
             self.monster_names[monster_type] = monster_names_loc[monster_type]
             self.monster_name_codes[monster_type] = [*range(len(monster_names_loc[monster_type]))]
-            random.Random(self.match_id).shuffle(self.monster_name_codes[monster_type])
+            self.get_rng('names', self.match_id).shuffle(self.monster_name_codes[monster_type])
 
         for monster_type in monster_classes_loc:
             self.monster_classes[monster_type] = monster_classes_loc[monster_type]

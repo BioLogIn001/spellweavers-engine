@@ -14,6 +14,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 - (#98) A viewer who cannot see a wizard's gestures that turn (blind viewer, invisible or time-stopped caster) no longer sees that wizard's cast lines either (`castGeneric*`, `castDelayed*`); the results stay visible. `get_log_string_by_log_id` returns an empty string for a hidden line. The Time Stop, Blindness and Invisibility descriptions say so.
 - (#98) Miss and reflect lines (`castMisses*`, `castReflected*`) moved from `LOG_SPELLCAST` (2) to `LOG_COUNTERS_AND_DEFLECTS` (10), so `LOG_SPELLCAST` now holds only cast lines.
 
+### Added
+- (#67) `MatchData(match_id, match_seed=None)` and `match_process_json(..., match_seed=None)`: a secret per-match seed for random decisions (Confusion, random targets, monster pronouns, the order of monster names). Clients should pass one for new matches and store it with the match. Without a seed the engine keeps the old formula, so existing matches replay with the same results, but anyone who knows the match ID can recompute them. `docs/client-contract.md` has a new "Random results" section; `spellweavers_rungame.py` takes `-seed=N`.
+
 ## [2026.12.1] - 2026-12-05
 
 ### Breaking

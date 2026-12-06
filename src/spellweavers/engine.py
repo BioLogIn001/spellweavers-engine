@@ -2,7 +2,11 @@ from spellweavers.tools_engine import import_name
 
 
 def match_process_json(
-    match_id: int, spellbook_code: str, match_players_init: list[dict[str, str | int]], match_json_fname: str
+    match_id: int,
+    spellbook_code: str,
+    match_players_init: list[dict[str, str | int]],
+    match_json_fname: str,
+    match_seed: int | None = None,
 ):
     """Initiate game variables and play a game using JSON file as a source of orders.
 
@@ -25,6 +29,7 @@ def match_process_json(
         spellbook_code (str): selected spellbook code, f.e. "Warlocks"
         match_players_init (list): a list with basic participant info (usernames, etc.)
         match_json_fname (str): name of the json file to parse orders from
+        match_seed (int | None, optional): secret per-match seed for random decisions, see MatchData.get_rng()
 
     Returns:
         object: instance of spellbook-specific MatchData-inherited object
@@ -33,7 +38,7 @@ def match_process_json(
 
     # Init match data
     match_data = import_name(lib_name + 'class_' + spellbook_code.lower() + '_matchdata', spellbook_code + 'MatchData')(
-        match_id
+        match_id, match_seed
     )
     # Init spellbook
     match_spellbook = import_name(

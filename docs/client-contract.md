@@ -23,7 +23,8 @@ Clients load classes by name from the ruleset code (`Warlocks`, `Spellbinder`, â
 
 ## Running a match
 
-1. `match_data = <Code>MatchData(match_id)`, `spellbook = <Code>SpellBook()`, `orders = <Code>Orders()`.
+1. `match_data = <Code>MatchData(match_id, match_seed=seed)` (see [Random results](#random-results)),
+   `spellbook = <Code>SpellBook()`, `orders = <Code>Orders()`.
 2. `match_data.match_init_output(code, lang)` loads the text tables.
 3. Create actors **only** through `match_data.create_participant(...)` / `create_monster(...)`, then append them to
    `participant_list` / `monster_list`. These methods give actors what the ruleset needs (e.g. `mindspell_effects`);
@@ -35,9 +36,17 @@ Clients load classes by name from the ruleset code (`Warlocks`, `Spellbinder`, â
 6. Read results: `match_log`, `get_log_entries_by_turn`, `get_log_string_by_log_id`, `get_status_string_actor_by_id`,
    `turns_info`, `match_gestures`.
 
+## Random results
+
+Random decisions (Confusion, random targets, monster pronouns, the order of monster names) are seeded, so a match
+replays with the same results. Pass a secret `match_seed` (an int) when creating `MatchData`, store it with the match,
+pass the same value every time the match data is rebuilt, and do not show it to players until the match is over. Without
+a seed (`None`, the default) the engine uses its old formula, which anyone who knows the match ID can recompute; use
+it only for matches created before seeds existed.
+
 ## Objects
 
-**MatchData:** `DATA_HAND_ID_OFFSET`, `match_id`, `current_turn`, `match_status`, `participant_list`,
+**MatchData:** `DATA_HAND_ID_OFFSET`, `match_id`, `match_seed`, `current_turn`, `match_status`, `participant_list`,
 `monster_list`, `match_log`, `match_gestures`, `turns_info`, `spell_names`; `create_participant`, `create_monster`,
 `process_match_start`, `process_match_turn`, `set_current_turn`, `match_init_output`, `get_match_status_ongoing`,
 `get_match_status_finished`, `get_ids_participants`, `get_ids_participants_active`, `get_ids_monsters`,
