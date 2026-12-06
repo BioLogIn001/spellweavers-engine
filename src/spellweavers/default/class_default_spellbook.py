@@ -555,10 +555,16 @@ class DefaultSpellBook(SpellBook):
                         match_data.current_turn
                     ) and p.affected_by_charm_person_permanent(prev_turn):
                         p.states[match_data.current_turn]['charmed_hand_id'] = p.states[prev_turn]['charmed_hand_id']
+                        # Anti-Spell does not erase the repeated gesture, as with Paralysis and Amnesia
+                        respect_antispell = False
                         if p.states[match_data.current_turn]['charmed_hand_id'] == p.lh_id:
-                            gesture_lh = match_data.get_gesture_filtered(p.id, prev_turn, Actor.PLAYER_LEFT_HAND_ID)
+                            gesture_lh = match_data.get_gesture_filtered(
+                                p.id, prev_turn, Actor.PLAYER_LEFT_HAND_ID, respect_antispell
+                            )
                         else:
-                            gesture_rh = match_data.get_gesture_filtered(p.id, prev_turn, Actor.PLAYER_RIGHT_HAND_ID)
+                            gesture_rh = match_data.get_gesture_filtered(
+                                p.id, prev_turn, Actor.PLAYER_RIGHT_HAND_ID, respect_antispell
+                            )
                     else:
                         # If participant is affected by Charm Person, use gesture
                         # selected by charmer for selected hand

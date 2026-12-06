@@ -3836,6 +3836,18 @@ def test_spell_28_permanency_R_confusemonster(available_spellbooks, match_spellb
     assert (m1.states[8]['attack_id'] == m1.states[9]['attack_id'] == m1.states[10]['attack_id'])
 
 
+def test_spell_28_permanency_S_charmperson_antispell(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """Permanent Charm Person repeats the first charmed gesture; an Anti-Spell does not turn it into '-'."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_28_permanency_S_charmperson_antispell.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p2.affected_by_charm_person_permanent(match_data.current_turn) == 1)
+    assert (p2.states[11]['antispelled'])
+    assert (match_data.get_gesture(p2.id, 9, 1) == 'D')
+    assert (match_data.get_gesture(p2.id, 12, 1) == 'D')
+    assert (match_data.get_gesture(p2.id, 13, 1) == 'D')
+
+
 # Delay Effect
 
 
