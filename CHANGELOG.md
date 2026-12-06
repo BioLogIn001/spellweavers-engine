@@ -7,6 +7,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-06
+
 ### Rules
 - (#99) A permanent Charm Person keeps repeating the charmed gesture after the charmed wizard is hit by Anti-Spell; before, the charmed hand showed "-" for the rest of the match. Spellbinder.
 
@@ -197,7 +199,8 @@ First tagged release.
 - `mypy.ini` replaced by `pyproject.toml`; dev tools installable with
   `pip install --group dev` (#71).
 
-[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.1...HEAD
+[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.2...HEAD
+[2026.12.2]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.2
 [2026.12.1]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.1
 [2026.10.2]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.10.2
 [2026.10.1]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.10.1
