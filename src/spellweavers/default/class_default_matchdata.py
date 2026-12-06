@@ -547,7 +547,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         respect_spaces: bool = False,
         pov_id: int = -1,
     ) -> str:
-        """Return the gesture for this participant and this turn and hand.
+        """Return the gesture for this participant and this turn and hand, as a viewer sees it.
 
         Arguments:
             participant_id (int): ID of the participant who made the gesture
@@ -558,7 +558,8 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             pov_id (int, optional): ID of participant to output for
 
         Returns:
-            string: gesture str(1) that was shown by this participant with this hand if any, empty string otherwise
+            string: the gesture str(1); '?' if pov_id cannot see it; '-' on an antispelled turn if respect_antispell;
+                for a turn without gestures '' (' ' if respect_spaces, '-' if also antispelled and respect_antispell)
         """
         g = ''
         if turn_num in self.match_gestures[participant_id]:

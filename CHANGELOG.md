@@ -12,6 +12,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ### Added
 - (#67) `MatchData(match_id, match_seed=None)` and `match_process_json(..., match_seed=None)`: a secret per-match seed for random decisions (Confusion, random targets, monster pronouns, the order of monster names). Clients should pass one for new matches and store it with the match. Without a seed the engine keeps the old formula, so existing matches replay with the same results, but anyone who knows the match ID can recompute them. `docs/client-contract.md` has a new "Random results" section; `spellweavers_rungame.py` takes `-seed=N`.
+- `get_gesture_filtered` is part of the client contract (and declared in core): one gesture as a viewer sees it, with antispelled turns shown as `-` or not (`respect_antispell`). The contract's new "Gestures" entry explains the gesture methods and which reading each ruleset's rules use.
 
 ### Fixed
 - (#98) The Permanency line reads "a spell", so it makes sense when the cast line is hidden.

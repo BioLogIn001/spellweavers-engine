@@ -52,8 +52,8 @@ it only for matches created before seeds existed.
 `get_match_status_finished`, `get_ids_participants`, `get_ids_participants_active`, `get_ids_monsters`,
 `get_ids_targets`, `get_participant_by_id`, `get_monster_by_id`, `get_name_by_id`,
 `get_participant_turn_active_status`, `get_status_string_actor_by_id`, `get_text_strings_by_code`,
-`get_turn_info_template`, `get_gesture`, `get_gesture_history`, `get_log_entry_template`, `get_log_entries_by_turn`,
-`get_log_string_by_log_id`.
+`get_turn_info_template`, `get_gesture`, `get_gesture_filtered`, `get_gesture_history`, `get_log_entry_template`,
+`get_log_entries_by_turn`, `get_log_string_by_log_id`.
 
 **SpellBook:** `spellbook_code`, `valid_gestures`, `valid_gestures_feared`, `valid_spell_ids`, `spell_definitions`,
 `get_new_spell_by_id`, `match_spell_pattern_monsters`.
@@ -79,6 +79,14 @@ it only for matches created before seeds existed.
 - **Effects and states:** per turn, `actor.effects[turn]` / `actor.states[turn]` hold exactly the keys of
   `get_effects_template()` / `get_states_template()`. The keys differ between rulesets; store and restore them by key.
 - **Log entries:** dicts with the keys of `get_log_entry_template()`.
+- **Gestures** (hand 1 = left, 2 = right): `get_gesture(participant_id, turn, hand)` returns the gesture as made, `''`
+  if none. `get_gesture_filtered(participant_id, turn, hand, respect_antispell=True, respect_spaces=False, pov_id=-1)`
+  returns it as a viewer sees it: `pov_id` -1 sees everything, 0 is the common view, a participant ID is that wizard's
+  view; a hidden gesture is `?`; with `respect_antispell`, an antispelled turn (`states[turn]['antispelled']`) reads
+  `-`. `get_gesture_history` joins `get_gesture_filtered` over all turns with `respect_antispell` always on. Rulesets
+  differ in which reading their rules use: where Paralysis or Amnesia (and in Spellbinder a permanent Charm Person)
+  read the previous turn's gesture, Spellbinder reads the real one (`respect_antispell=False`) and Warlocks reads `-`
+  (`respect_antispell=True`).
 - **Orders JSON:** the keys `parse_json_order` reads (`matchID`, `turnNum`, `participantID`, `gestureLH`, …).
 
 ## Not in the contract

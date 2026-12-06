@@ -15,7 +15,7 @@ MATCHDATA = [
     'get_ids_participants', 'get_ids_participants_active', 'get_ids_monsters', 'get_ids_targets',
     'get_participant_by_id', 'get_monster_by_id', 'get_name_by_id', 'get_participant_turn_active_status',
     'get_status_string_actor_by_id', 'get_text_strings_by_code', 'get_turn_info_template',
-    'get_gesture', 'get_gesture_history', 'get_log_entry_template', 'get_log_entries_by_turn',
+    'get_gesture', 'get_gesture_filtered', 'get_gesture_history', 'get_log_entry_template', 'get_log_entries_by_turn',
     'get_log_string_by_log_id',
 ]
 ORDERS = ['orders', 'parse_json_order', 'validate_json_order', 'check_missing_orders']

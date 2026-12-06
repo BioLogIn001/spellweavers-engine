@@ -1040,6 +1040,31 @@ class MatchData(Generic[P, M]):
         """
         raise NotImplementedError
 
+    def get_gesture_filtered(
+        self,
+        participant_id: int,
+        turn_num: int,
+        hand: int,
+        respect_antispell: bool = True,
+        respect_spaces: bool = False,
+        pov_id: int = -1,
+    ) -> str:
+        """Return the gesture for this participant and this turn and hand, as a viewer sees it.
+
+        Arguments:
+            participant_id (int): ID of the participant who made the gesture
+            turn_num (int): the number of the turn
+            hand (int): {1: left hand, 2: right hand}
+            respect_antispell (bool, optional): flag to replace AntiSpelled gestures with '-'
+            respect_spaces (bool, optional): flag for using spaces instead of missing gestures
+            pov_id (int, optional): ID of participant to output for
+
+        Returns:
+            string: the gesture str(1); '?' if pov_id cannot see it; '-' on an antispelled turn if respect_antispell;
+                for a turn without gestures '' (' ' if respect_spaces, '-' if also antispelled and respect_antispell)
+        """
+        raise NotImplementedError
+
     def get_gesture_history(
         self, participant_id: int, hand: int, respect_spaces: bool = False, pov_id: int = -1
     ) -> str:
