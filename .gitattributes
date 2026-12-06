@@ -1,0 +1,4 @@
+# testgames/sync_testgames.py writes these with LF endings: keep them LF in every checkout, so its --check
+# compares like with like on Windows too (core.autocrlf=true would turn them into CRLF)
+testgames/spellweavers_testgames/manifest.json text eol=lf
+testgames/pyproject.toml text eol=lf
