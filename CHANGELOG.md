@@ -7,6 +7,11 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-06
+
+### Added
+- `spellweavers-testgames`, a companion package in `testgames/`, released with the engine under the same tag: two-player test games picked so that together they cover every state and effect key a client has to save, with a manifest of the keys each game covers. Install it with `pip install "spellweavers-testgames @ git+https://github.com/BioLogIn001/spellweavers-engine@vYYYY.M.N#subdirectory=testgames"`. Before each release, run `py testgames/sync_testgames.py`; `tests_core/tests_testgames.py` fails when the copies or the version fall behind.
+
 ## [2026.12.2] - 2026-12-06
 
 ### Rules
@@ -199,7 +204,8 @@ First tagged release.
 - `mypy.ini` replaced by `pyproject.toml`; dev tools installable with
   `pip install --group dev` (#71).
 
-[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.2...HEAD
+[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.3...HEAD
+[2026.12.3]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.3
 [2026.12.2]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.2
 [2026.12.1]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.1
 [2026.10.2]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.10.2

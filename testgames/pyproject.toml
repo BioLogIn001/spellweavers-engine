@@ -1,0 +1,12 @@
+[build-system]
+requires = ["flit_core>=4,<5"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "spellweavers-testgames"
+# Must equal the engine's version: testgames/sync_testgames.py sets it, tests_core/tests_testgames.py checks it.
+version = "2026.12.3"
+description = "Selected spellweavers engine test games, for testing clients that store matches"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "CC-BY-NC-SA-4.0"
