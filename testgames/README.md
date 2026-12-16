@@ -29,7 +29,7 @@ Warlocks borrows Spellbinder games for the keys its own tests never drive (they 
 for its multi-player games. The ruleset's own games are picked first; borrowed games only add the keys they leave
 uncovered. The manifest's `borrowed` entry lists each borrowed game with the ruleset it comes from. No engine test
 asserts how a borrowed game ends under the borrowing ruleset: these games are storage round-trips for clients. The
-first release with borrowed games is the next one after v2026.12.4.
+first release with borrowed games is v2026.12.5.
 
 Before each
 release, after bumping the engine version, run `py testgames/sync_testgames.py`: it replays the games, updates the
