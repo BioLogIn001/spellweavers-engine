@@ -12,6 +12,11 @@ games are considered for the key coverage.
 Multi-player games are hand-picked (MULTIPLAYER below), one for each multi-player situation a client has to store.
 Their team layout comes from the engine tests' player setups in tests_core/players_init.py, by participant count.
 
+A ruleset may also borrow games from another ruleset's tests (BORROWED below), played under its own rules: for keys
+its own tests never drive (tests_warlocks covers only what Warlocks changes) and for multi-player games. Borrowed
+two-player games join the key-coverage selection; the manifest lists where each borrowed game comes from. No test
+asserts how a borrowed game ends under the borrowing ruleset: it serves clients as a storage round-trip only.
+
 The selection is sticky: games picked last time are kept, games are added only for keys nobody covers, and a pick is
 dropped only when the other picks cover all its keys. So the manifest diff at release shows real changes only.
 """
@@ -44,9 +49,40 @@ PLAYERS: list[dict[str, str | int]] = [
     {'player_id': 2, 'player_name': 'p2', 'gender': 0, 'team_id': 2, 'lang': 'en'},
 ]
 
+# Games a ruleset takes from another ruleset's tests: name -> source ruleset
+BORROWED: dict[str, dict[str, str]] = {
+    'warlocks': {
+        # two-player, for participant keys tests_warlocks never drives
+        'test_spell_16_amnesia_A_deftarget.json': 'spellbinder',  # p_effect Amnesia
+        'test_spell_26_blindness_Q_hasted_timestopped.json': 'spellbinder',  # p_state blindness_held
+        'test_spell_27_invisibility_J_hasted_turn.json': 'spellbinder',  # p_state invisibility_held
+        'test_spell_28_permanency_A_deftarget.json': 'spellbinder',  # p_effect Permanency
+        'test_spell_40_icestorm_M_fireball.json': 'spellbinder',  # p_state and m_state fireballed
+        # two-player, for monster keys tests_warlocks never drives
+        'test_spell_02_counterspell_K_monster_hasted.json': 'spellbinder',  # m_effect MShield, PShield
+        'test_spell_10_haste_P_monster_hasted.json': 'spellbinder',  # m_effect Haste, Protection
+        'test_spell_21_disease_F_newsummon.json': 'spellbinder',  # m_effect Disease
+        'test_spell_22_poison_F_newsummon.json': 'spellbinder',  # m_effect Poison
+        'test_spell_28_permanency_R_confusemonster.json': 'spellbinder',  # m_effect Maladroitness (DSF in Warlocks)
+        # multi-player: the Spellbinder picks below, which end the same under Warlocks rules
+        'test_action_02_surrender_C_two_teams.json': 'spellbinder',
+        'test_special_melee_summon_at_orphan.json': 'spellbinder',
+        'test_special_seeded_random_targets.json': 'spellbinder',
+        'test_spell_10_haste_Q_monster_timestopped.json': 'spellbinder',
+        'test_spell_22_poison_L_timestop_after_cast.json': 'spellbinder',
+    },
+    'spellbinder': {},
+}
+
 # Hand-picked games with more than two participants, outside the key-coverage selection
 MULTIPLAYER: dict[str, list[str]] = {
-    'warlocks': [],
+    'warlocks': [
+        'test_action_02_surrender_C_two_teams.json',  # a melee ending in a three-way draw
+        'test_special_melee_summon_at_orphan.json',  # a participant destroyed mid-game, their monsters left behind
+        'test_special_seeded_random_targets.json',  # the 2v2: teams, random targets
+        'test_spell_10_haste_Q_monster_timestopped.json',  # monsters with Haste and Time Stop among three
+        'test_spell_22_poison_L_timestop_after_cast.json',  # a melee ending with a survivor and a tie for second
+    ],
     'spellbinder': [
         'test_action_02_surrender_C_two_teams.json',  # a melee ending in a three-way draw
         'test_special_melee_summon_at_orphan.json',  # a participant destroyed mid-game, their monsters left behind
@@ -60,6 +96,23 @@ MULTIPLAYER: dict[str, list[str]] = {
 def engine_version() -> str:
     version: str = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))['project']['version']
     return version
+
+
+def source_path(ruleset: str, name: str) -> Path:
+    """Where a game of the ruleset's selection comes from: its own tests, or the tests it borrows the game from."""
+    return ROOT / ('tests_' + BORROWED[ruleset].get(name, ruleset)) / name
+
+
+def check_borrowed() -> None:
+    """A borrowed game must exist at its source and must not shadow a game of the ruleset's own tests."""
+    for ruleset, games in BORROWED.items():
+        for name, source in games.items():
+            if source == ruleset or source not in RULESETS:
+                raise SystemExit(f'BORROWED[{ruleset!r}][{name!r}]: {source!r} is not another ruleset')
+            if not source_path(ruleset, name).exists():
+                raise SystemExit(f'BORROWED[{ruleset!r}][{name!r}]: no such game in tests_{source}/')
+            if (ROOT / ('tests_' + ruleset) / name).exists():
+                raise SystemExit(f'BORROWED[{ruleset!r}][{name!r}]: tests_{ruleset}/ has a game of that name')
 
 
 def is_two_player(path: Path) -> bool:
@@ -136,19 +189,26 @@ def build() -> dict[Path, bytes]:
     wanted: dict[Path, bytes] = {}
     manifest: dict = {'engine_version': version, 'rulesets': {}}
 
+    check_borrowed()
     for ruleset, spellbook_code in RULESETS.items():
-        source_dir = ROOT / ('tests_' + ruleset)
+        names = sorted({path.name for path in (ROOT / ('tests_' + ruleset)).glob('*.json')} | set(BORROWED[ruleset]))
         coverage: dict[str, set[str]] = {}
         universe: set[str] = set()
-        for path in sorted(source_dir.glob('*.json')):
+        for name in names:
+            path = source_path(ruleset, name)
             if not is_two_player(path):
                 continue
             covered, seen = scan_game(path, spellbook_code)
-            coverage[path.name] = covered
+            coverage[name] = covered
             universe |= seen
 
         before = sorted(previous.get(ruleset, {}).get('games', {}))
-        chosen = select(coverage, before)
+        # The ruleset's own games first; borrowed games only for the keys no own game drives
+        own = {name: keys for name, keys in coverage.items() if name not in BORROWED[ruleset]}
+        chosen_own = select(own, before)
+        own_covered = set().union(*own.values())
+        borrowed = {name: keys - own_covered for name, keys in coverage.items() if name in BORROWED[ruleset]}
+        chosen = sorted([*chosen_own, *select(borrowed, before)])
         uncovered = sorted(universe - set().union(*coverage.values()))
         print(
             f'{ruleset}: {len(coverage)} two-player games, {len(universe)} keys, '
@@ -159,16 +219,20 @@ def build() -> dict[Path, bytes]:
         for name in sorted(set(before) - set(chosen)):
             print(f'  - {name}')
 
-        multiplayer = {name: {'teams': team_layout(source_dir / name)} for name in MULTIPLAYER[ruleset]}
+        multiplayer = {name: {'teams': team_layout(source_path(ruleset, name))} for name in MULTIPLAYER[ruleset]}
         print(f'{ruleset}: {len(multiplayer)} multi-player games')
+        shipped = [*chosen, *multiplayer]
+        for name in sorted(set(BORROWED[ruleset]) - set(shipped)):
+            print(f'  borrowed but not picked: {name}')
 
         manifest['rulesets'][ruleset] = {
+            'borrowed': {name: BORROWED[ruleset][name] for name in sorted(shipped) if name in BORROWED[ruleset]},
             'games': {name: sorted(coverage[name]) for name in chosen},
             'multiplayer': multiplayer,
             'uncovered': uncovered,
         }
-        for name in [*chosen, *multiplayer]:
-            wanted[PACKAGE_DIR / ruleset / name] = (source_dir / name).read_bytes()
+        for name in shipped:
+            wanted[PACKAGE_DIR / ruleset / name] = source_path(ruleset, name).read_bytes()
 
     wanted[MANIFEST] = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode('utf-8')
     pyproject = PYPROJECT.read_text(encoding='utf-8')

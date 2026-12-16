@@ -2,8 +2,10 @@
 
 The games are copies of games from the engine's tests_<ruleset>/ folders. testgames/sync_testgames.py picks two-player
 games so that together they drive every state and effect key a client has to save off its default value at least
-once, and adds a few hand-picked multi-player games (a melee, a team game). manifest.json lists the two-player games
-with the keys each one covers, the keys no two-player game covers, and the multi-player games with their teams.
+once, and adds a few hand-picked multi-player games (a melee, a team game). A ruleset may borrow games from the other
+ruleset's tests, played under its own rules. manifest.json lists the two-player games with the keys each one covers,
+the keys no two-player game covers, the multi-player games with their teams, and the borrowed games with the ruleset
+each one comes from.
 """
 
 import json

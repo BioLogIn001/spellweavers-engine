@@ -22,7 +22,16 @@ for name, teams in tg.multiplayer_games('spellbinder').items():
 The games are copies of games in the engine's `tests_warlocks/` and `tests_spellbinder/`: two-player games picked for
 key coverage, plus a few hand-picked multi-player games (`MULTIPLAYER` in the sync script) with their team layout, the
 team id of each participant (from the engine tests' player setups). The first release with multi-player games is
-v2026.12.4. Before each
+v2026.12.4.
+
+A ruleset may borrow games from the other ruleset's tests (`BORROWED` in the sync script), played under its own rules:
+Warlocks borrows Spellbinder games for the keys its own tests never drive (they cover only what Warlocks changes) and
+for its multi-player games. The ruleset's own games are picked first; borrowed games only add the keys they leave
+uncovered. The manifest's `borrowed` entry lists each borrowed game with the ruleset it comes from. No engine test
+asserts how a borrowed game ends under the borrowing ruleset: these games are storage round-trips for clients. The
+first release with borrowed games is the next one after v2026.12.4.
+
+Before each
 release, after bumping the engine version, run `py testgames/sync_testgames.py`: it replays the games, updates the
 selection, the copies, `manifest.json` and this package's version. Review the manifest diff and commit it with the
 release. `tests_core/tests_testgames.py` fails if the copies or the version fall behind.

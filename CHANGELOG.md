@@ -7,6 +7,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Added
+- `spellweavers-testgames` ships Warlocks games borrowed from the Spellbinder tests and played under Warlocks rules, listed in a new `borrowed` entry of `manifest.json` with the ruleset each one comes from. Ten two-player games cover the keys no Warlocks test drives: `p_effect` `Amnesia`, `Permanency`; `p_state` `fireballed`, `blindness_held`, `invisibility_held`; `m_effect` `Haste`, `Protection`, `MShield`, `PShield`, `Disease`, `Poison`, `Maladroitness`; `m_state` `fireballed`. The five Spellbinder multi-player games are now Warlocks multi-player games too; they end the same under both rulesets. The Warlocks selection keeps its own games: borrowed games only add the keys those leave uncovered. No engine test asserts how a borrowed game ends under Warlocks; they serve clients as storage round-trips.
+
 ## [2026.12.4] - 2026-12-06
 
 ### Added

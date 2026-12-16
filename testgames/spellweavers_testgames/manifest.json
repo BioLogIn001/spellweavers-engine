@@ -2,6 +2,7 @@
   "engine_version": "2026.12.4",
   "rulesets": {
     "spellbinder": {
+      "borrowed": {},
       "games": {
         "test_action_03_suicide_B_permanent_fear.json": [
           "p_effect:Fear",
@@ -259,6 +260,23 @@
       ]
     },
     "warlocks": {
+      "borrowed": {
+        "test_action_02_surrender_C_two_teams.json": "spellbinder",
+        "test_special_melee_summon_at_orphan.json": "spellbinder",
+        "test_special_seeded_random_targets.json": "spellbinder",
+        "test_spell_02_counterspell_K_monster_hasted.json": "spellbinder",
+        "test_spell_10_haste_P_monster_hasted.json": "spellbinder",
+        "test_spell_10_haste_Q_monster_timestopped.json": "spellbinder",
+        "test_spell_16_amnesia_A_deftarget.json": "spellbinder",
+        "test_spell_21_disease_F_newsummon.json": "spellbinder",
+        "test_spell_22_poison_F_newsummon.json": "spellbinder",
+        "test_spell_22_poison_L_timestop_after_cast.json": "spellbinder",
+        "test_spell_26_blindness_Q_hasted_timestopped.json": "spellbinder",
+        "test_spell_27_invisibility_J_hasted_turn.json": "spellbinder",
+        "test_spell_28_permanency_A_deftarget.json": "spellbinder",
+        "test_spell_28_permanency_R_confusemonster.json": "spellbinder",
+        "test_spell_40_icestorm_M_fireball.json": "spellbinder"
+      },
       "games": {
         "test_action_03_suicide_B_maladroitness.json": [
           "p_effect:Maladroitness",
@@ -277,6 +295,18 @@
           "p_effect:DelayEffect",
           "p_effect:PShield",
           "p_state:delayed_spell",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
+        "test_spell_02_counterspell_K_monster_hasted.json": [
+          "m_effect:MShield",
+          "m_effect:PShield",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "p_effect:Haste",
+          "p_effect:PShield",
           "p_state:hp",
           "p_state:is_alive"
         ],
@@ -307,6 +337,20 @@
           "p_state:paralyzed_by_id",
           "p_state:paralyzed_hand_id"
         ],
+        "test_spell_10_haste_P_monster_hasted.json": [
+          "m_effect:Haste",
+          "m_effect:Protection",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "p_effect:Haste",
+          "p_effect:PShield",
+          "p_effect:Protection",
+          "p_state:delayed_spell",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
         "test_spell_11_timestop_G_monster.json": [
           "m_state:attack_id",
           "m_state:controller_id",
@@ -329,6 +373,13 @@
           "p_state:is_alive",
           "p_state:outatime"
         ],
+        "test_spell_16_amnesia_A_deftarget.json": [
+          "p_effect:Amnesia",
+          "p_effect:PShield",
+          "p_state:hp",
+          "p_state:is_alive",
+          "p_state:mindspells_this_turn"
+        ],
         "test_spell_17_fear_A_deftarget.json": [
           "p_effect:Fear",
           "p_state:hp",
@@ -350,8 +401,24 @@
           "p_state:hp",
           "p_state:is_alive"
         ],
+        "test_spell_21_disease_F_newsummon.json": [
+          "m_effect:Disease",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
         "test_spell_22_poison_A_deftarget.json": [
           "p_effect:Poison",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
+        "test_spell_22_poison_F_newsummon.json": [
+          "m_effect:Poison",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
           "p_state:hp",
           "p_state:is_alive"
         ],
@@ -361,39 +428,114 @@
           "p_state:hp",
           "p_state:is_alive"
         ],
+        "test_spell_26_blindness_Q_hasted_timestopped.json": [
+          "p_effect:Blindness",
+          "p_effect:Haste",
+          "p_effect:PShield",
+          "p_effect:TimeStop",
+          "p_state:blind",
+          "p_state:blindness_held",
+          "p_state:hp",
+          "p_state:is_alive",
+          "p_state:outatime"
+        ],
+        "test_spell_27_invisibility_J_hasted_turn.json": [
+          "p_effect:Haste",
+          "p_effect:Invisibility",
+          "p_effect:PShield",
+          "p_state:hp",
+          "p_state:invisibility_held",
+          "p_state:invisible",
+          "p_state:is_alive"
+        ],
+        "test_spell_28_permanency_A_deftarget.json": [
+          "p_effect:PShield",
+          "p_effect:Permanency",
+          "p_effect:Protection",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
+        "test_spell_28_permanency_R_confusemonster.json": [
+          "m_effect:Maladroitness",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "m_state:mindspells_this_turn",
+          "p_effect:Maladroitness",
+          "p_effect:PShield",
+          "p_state:antispelled",
+          "p_state:hp",
+          "p_state:is_alive",
+          "p_state:mindspells_this_turn"
+        ],
         "test_spell_37_clapoflightning_A_deftarget.json": [
           "p_state:clap_of_lightning",
           "p_state:hp",
           "p_state:is_alive"
+        ],
+        "test_spell_40_icestorm_M_fireball.json": [
+          "m_state:controller_id",
+          "m_state:fireballed",
+          "m_state:hp",
+          "m_state:is_alive",
+          "p_effect:ResistHeat",
+          "p_state:fireballed",
+          "p_state:hp",
+          "p_state:is_alive"
         ]
       },
-      "multiplayer": {},
+      "multiplayer": {
+        "test_action_02_surrender_C_two_teams.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        },
+        "test_special_melee_summon_at_orphan.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        },
+        "test_special_seeded_random_targets.json": {
+          "teams": [
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        "test_spell_10_haste_Q_monster_timestopped.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        },
+        "test_spell_22_poison_L_timestop_after_cast.json": {
+          "teams": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
       "uncovered": [
         "m_effect:Amnesia",
         "m_effect:Blindness",
         "m_effect:CharmPerson",
         "m_effect:DelayEffect",
-        "m_effect:Disease",
         "m_effect:Fear",
-        "m_effect:Haste",
         "m_effect:Invisibility",
-        "m_effect:MShield",
         "m_effect:MagicMirror",
-        "m_effect:Maladroitness",
-        "m_effect:PShield",
         "m_effect:Permanency",
-        "m_effect:Poison",
-        "m_effect:Protection",
         "m_effect:TimeStop",
         "m_state:blind",
-        "m_state:fireballed",
         "m_state:invisible",
-        "m_state:outatime",
-        "p_effect:Amnesia",
-        "p_effect:Permanency",
-        "p_state:blindness_held",
-        "p_state:fireballed",
-        "p_state:invisibility_held"
+        "m_state:outatime"
       ]
     }
   }
