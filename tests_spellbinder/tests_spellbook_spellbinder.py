@@ -4141,6 +4141,9 @@ def test_spell_31_shield_G_monster(available_spellbooks, match_spellbook, match_
     assert (p2.hp == 15)
     assert (m1.hp == 1)
     assert (m1.is_alive == 1)
+    # The shielded turn keeps its value once it ends; only the next turn gets the ticked-down one
+    assert (m1.effects[10]['PShield'] == 1)
+    assert (m1.effects[11]['PShield'] == 0)
 
 
 def test_spell_31_shield_H_countered(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

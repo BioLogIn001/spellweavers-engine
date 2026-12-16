@@ -807,29 +807,34 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         once per normal turn and its extra turns (on participants, mind spells tick only at the end of a normal turn).
         """
         for m in self.monster_list:
-            if m.is_alive:
-                for s in m.effects[self.current_turn]:
+            for s in m.effects[self.current_turn]:
+                # The turn keeps its own values; only the next turn gets the ticked-down ones
+                decrease_this_effect = 0
+                if m.is_alive:
                     if s in ['PShield', 'MShield']:
                         # PShield and MShield always expire in 1 turn, unless next turn is hasted
                         if self.get_turn_type(self.current_turn + 1) in [
                             self.TURN_TYPE_NORMAL,
                             self.TURN_TYPE_TIMESTOPPED,
                         ]:
-                            m.decrease_effect(s, self.current_turn)
+                            decrease_this_effect = 1
                     elif s == 'MagicMirror':
                         # Magic Mirror ends with its turn, even when the next turn is hasted
-                        m.decrease_effect(s, self.current_turn)
+                        decrease_this_effect = 1
                     elif self.get_turn_type(self.current_turn + 1) == self.TURN_TYPE_NORMAL:
                         # Hasted and timestopped turns extend the normal turn before them, so other effects
                         # tick down only when the next turn is normal (once per normal turn and its extra turns).
-                        # Mind spells too: monsters attack only on normal turns, so a one-turn effect cast at a monster
-                        # during an extra turn (Paralysis, Time Stop) ends before its next attack and does nothing
-                        m.decrease_effect(s, self.current_turn)
+                        # Mind spells too: monsters attack only on normal turns, so a one-turn effect cast at a
+                        # monster during an extra turn (Paralysis, Time Stop) ends before its next attack and does
+                        # nothing
+                        decrease_this_effect = 1
+                if m.effects[self.current_turn][s] in [0, self.DATA_PERMANENT_DURATION]:
+                    # Nothing to tick down, or permanent
+                    decrease_this_effect = 0
 
-            # Pass remaining effects to the next turn
-            for s in m.effects[self.current_turn]:
-                if m.effects[self.current_turn][s] > m.effects[self.current_turn + 1][s]:
-                    m.effects[self.current_turn + 1][s] = m.effects[self.current_turn][s]
+                # Pass remaining effects to the next turn
+                if m.effects[self.current_turn][s] - decrease_this_effect > m.effects[self.current_turn + 1][s]:
+                    m.effects[self.current_turn + 1][s] = m.effects[self.current_turn][s] - decrease_this_effect
             # Store hp and is_alive
             m.states[self.current_turn]['hp'] = m.hp
             m.states[self.current_turn]['is_alive'] = m.is_alive

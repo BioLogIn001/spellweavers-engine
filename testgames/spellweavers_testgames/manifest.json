@@ -36,6 +36,18 @@
           "p_state:paralyzed_by_id",
           "p_state:paralyzed_hand_id"
         ],
+        "test_special_mirror_para_monster.json": [
+          "m_effect:MagicMirror",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "p_effect:Paralysis",
+          "p_state:hp",
+          "p_state:is_alive",
+          "p_state:mindspells_this_turn",
+          "p_state:paralyzed_by_id",
+          "p_state:paralyzed_hand_id"
+        ],
         "test_spell_01_dispelmagic_K_col.json": [
           "p_effect:PShield",
           "p_state:clap_of_lightning",
@@ -54,10 +66,22 @@
           "p_state:hp",
           "p_state:is_alive"
         ],
-        "test_spell_04_summongoblin_J_at_elem.json": [
+        "test_spell_08_fireelemental_K_fear_log.json": [
+          "m_effect:Fear",
           "m_effect:ResistHeat",
           "m_state:hp",
           "m_state:is_alive",
+          "m_state:mindspells_this_turn",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
+        "test_spell_08_fireelemental_N_amnesia.json": [
+          "m_effect:Amnesia",
+          "m_effect:ResistHeat",
+          "m_state:hp",
+          "m_state:is_alive",
+          "m_state:mindspells_this_turn",
+          "p_effect:PShield",
           "p_state:hp",
           "p_state:is_alive"
         ],
@@ -80,6 +104,18 @@
           "p_effect:PShield",
           "p_effect:Protection",
           "p_state:delayed_spell",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
+        "test_spell_11_timestop_F_newsummon.json": [
+          "m_effect:TimeStop",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "p_effect:PShield",
+          "p_effect:Protection",
+          "p_effect:ResistHeat",
           "p_state:hp",
           "p_state:is_alive"
         ],
@@ -244,15 +280,11 @@
         }
       },
       "uncovered": [
-        "m_effect:Amnesia",
         "m_effect:Blindness",
         "m_effect:CharmPerson",
         "m_effect:DelayEffect",
-        "m_effect:Fear",
         "m_effect:Invisibility",
-        "m_effect:MagicMirror",
         "m_effect:Permanency",
-        "m_effect:TimeStop",
         "m_state:blind",
         "m_state:invisible",
         "m_state:outatime",
@@ -274,7 +306,6 @@
         "test_spell_26_blindness_Q_hasted_timestopped.json": "spellbinder",
         "test_spell_27_invisibility_J_hasted_turn.json": "spellbinder",
         "test_spell_28_permanency_A_deftarget.json": "spellbinder",
-        "test_spell_28_permanency_R_confusemonster.json": "spellbinder",
         "test_spell_40_icestorm_M_fireball.json": "spellbinder"
       },
       "games": {
@@ -297,6 +328,18 @@
           "p_state:delayed_spell",
           "p_state:hp",
           "p_state:is_alive"
+        ],
+        "test_special_mirror_para_monster.json": [
+          "m_effect:MagicMirror",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "p_effect:Paralysis",
+          "p_state:hp",
+          "p_state:is_alive",
+          "p_state:mindspells_this_turn",
+          "p_state:paralyzed_by_id",
+          "p_state:paralyzed_hand_id"
         ],
         "test_spell_02_counterspell_K_monster_hasted.json": [
           "m_effect:MShield",
@@ -327,6 +370,15 @@
           "p_state:hp",
           "p_state:is_alive"
         ],
+        "test_spell_09_iceelemental_K_fear_log.json": [
+          "m_effect:Fear",
+          "m_effect:ResistCold",
+          "m_state:hp",
+          "m_state:is_alive",
+          "m_state:mindspells_this_turn",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
         "test_spell_10_haste_J_mindspells.json": [
           "p_effect:Haste",
           "p_effect:PShield",
@@ -352,6 +404,7 @@
           "p_state:is_alive"
         ],
         "test_spell_11_timestop_G_monster.json": [
+          "m_effect:TimeStop",
           "m_state:attack_id",
           "m_state:controller_id",
           "m_state:hp",
@@ -380,11 +433,33 @@
           "p_state:is_alive",
           "p_state:mindspells_this_turn"
         ],
+        "test_spell_16_amnesia_F_newsummon.json": [
+          "m_effect:Amnesia",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "m_state:mindspells_this_turn",
+          "p_effect:PShield",
+          "p_state:hp",
+          "p_state:is_alive"
+        ],
         "test_spell_17_fear_A_deftarget.json": [
           "p_effect:Fear",
           "p_state:hp",
           "p_state:is_alive",
           "p_state:mindspells_this_turn"
+        ],
+        "test_spell_18_maladroitness_F_newsummon.json": [
+          "m_effect:Maladroitness",
+          "m_state:attack_id",
+          "m_state:controller_id",
+          "m_state:hp",
+          "m_state:is_alive",
+          "m_state:mindspells_this_turn",
+          "p_effect:PShield",
+          "p_state:hp",
+          "p_state:is_alive"
         ],
         "test_spell_20_charmperson_J_samegestures.json": [
           "p_effect:CharmPerson",
@@ -455,20 +530,6 @@
           "p_state:hp",
           "p_state:is_alive"
         ],
-        "test_spell_28_permanency_R_confusemonster.json": [
-          "m_effect:Maladroitness",
-          "m_state:attack_id",
-          "m_state:controller_id",
-          "m_state:hp",
-          "m_state:is_alive",
-          "m_state:mindspells_this_turn",
-          "p_effect:Maladroitness",
-          "p_effect:PShield",
-          "p_state:antispelled",
-          "p_state:hp",
-          "p_state:is_alive",
-          "p_state:mindspells_this_turn"
-        ],
         "test_spell_37_clapoflightning_A_deftarget.json": [
           "p_state:clap_of_lightning",
           "p_state:hp",
@@ -524,15 +585,11 @@
         }
       },
       "uncovered": [
-        "m_effect:Amnesia",
         "m_effect:Blindness",
         "m_effect:CharmPerson",
         "m_effect:DelayEffect",
-        "m_effect:Fear",
         "m_effect:Invisibility",
-        "m_effect:MagicMirror",
         "m_effect:Permanency",
-        "m_effect:TimeStop",
         "m_state:blind",
         "m_state:invisible",
         "m_state:outatime"

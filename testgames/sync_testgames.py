@@ -63,7 +63,6 @@ BORROWED: dict[str, dict[str, str]] = {
         'test_spell_10_haste_P_monster_hasted.json': 'spellbinder',  # m_effect Haste, Protection
         'test_spell_21_disease_F_newsummon.json': 'spellbinder',  # m_effect Disease
         'test_spell_22_poison_F_newsummon.json': 'spellbinder',  # m_effect Poison
-        'test_spell_28_permanency_R_confusemonster.json': 'spellbinder',  # m_effect Maladroitness (DSF in Warlocks)
         # multi-player: the Spellbinder picks below, which end the same under Warlocks rules
         'test_action_02_surrender_C_two_teams.json': 'spellbinder',
         'test_special_melee_summon_at_orphan.json': 'spellbinder',
