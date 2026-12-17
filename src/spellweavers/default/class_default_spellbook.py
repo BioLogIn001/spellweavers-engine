@@ -662,10 +662,11 @@ class DefaultSpellBook(SpellBook):
                     target_id=target.id,
                 )
         elif spell.target_id in match_data.get_ids_hands():
-            # target is a hand
-            if spell.target_id % 2 == 1:
+            # target is a hand: its ID is the owner's ID x DATA_HAND_ID_OFFSET + the hand type (see set_hands_ids)
+            hand_type = Actor.PLAYER_NO_HAND_ID
+            if spell.target_id % match_data.DATA_HAND_ID_OFFSET == Actor.PLAYER_LEFT_HAND_ID:
                 hand_type = Actor.PLAYER_LEFT_HAND_ID
-            else:
+            elif spell.target_id % match_data.DATA_HAND_ID_OFFSET == Actor.PLAYER_RIGHT_HAND_ID:
                 hand_type = Actor.PLAYER_RIGHT_HAND_ID
             handowner = match_data.require_participant(spell.target_id // match_data.DATA_HAND_ID_OFFSET)
             if not spell.flags['delayed']:

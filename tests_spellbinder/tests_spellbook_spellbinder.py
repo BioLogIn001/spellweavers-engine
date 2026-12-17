@@ -65,6 +65,12 @@ def test_spell_01_dispelmagic_E_hand(available_spellbooks, match_spellbook, matc
     assert (p1.hp == 14)
     assert (p2.hp == 15)
     assert (m1.is_alive == 0)
+    # Dispel Magic at TestFoe's LH (21) on turn 10: the cast line names the hand owner and the hand (1 = LH)
+    log_cast = [e for e in match_data.match_log
+                if e['str_code'] == 'castGenericHand' and e['turn_num'] == 10 and e['actor_id'] == 1]
+    assert (len(log_cast) == 1)
+    assert (log_cast[0]['target_id'] == 2)
+    assert (log_cast[0]['hand_type'] == 1)
 
 
 def test_spell_01_dispelmagic_G_monster(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -1443,6 +1449,12 @@ def test_spell_12_protection_E_hand(available_spellbooks, match_spellbook, match
     assert (p2.hp == 15)
     assert (p1.affected_by_pshield(match_data.current_turn) == 0)
     assert (p2.affected_by_pshield(match_data.current_turn) == 0)
+    # Protection at TestWarlock's own RH (12) on turn 10: the cast line names the hand owner and the hand (2 = RH)
+    log_cast = [e for e in match_data.match_log
+                if e['str_code'] == 'castGenericHand' and e['turn_num'] == 10 and e['actor_id'] == 1]
+    assert (len(log_cast) == 1)
+    assert (log_cast[0]['target_id'] == 1)
+    assert (log_cast[0]['hand_type'] == 2)
 
 
 def test_spell_12_protection_F_newsummon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

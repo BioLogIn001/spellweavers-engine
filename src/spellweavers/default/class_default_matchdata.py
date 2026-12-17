@@ -263,9 +263,10 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             target = self.get_participant_by_id(actor_id // self.DATA_HAND_ID_OFFSET)
             if target is None:
                 return ''
-            if actor_id % 2:
+            # A hand ID is its owner's ID x DATA_HAND_ID_OFFSET + the hand type (see set_hands_ids)
+            if actor_id % self.DATA_HAND_ID_OFFSET == Actor.PLAYER_LEFT_HAND_ID:
                 name = target.name + ' ' + self.get_text_strings_by_code('nameLH')
-            else:
+            elif actor_id % self.DATA_HAND_ID_OFFSET == Actor.PLAYER_RIGHT_HAND_ID:
                 name = target.name + ' ' + self.get_text_strings_by_code('nameRH')
         elif actor_id in self.get_ids_monsters(search_alive_only):
             target = self.get_monster_by_id(actor_id, search_alive_only)

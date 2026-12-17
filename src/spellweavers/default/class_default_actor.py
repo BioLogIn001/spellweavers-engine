@@ -597,8 +597,8 @@ class DefaultParticipant(DefaultActor, Participant):
         Arguments:
             offset (int): offset for hand IDs (MatchData.DATA_HAND_ID_OFFSET, 10)
         """
-        self.lh_id = self.id * offset + 1
-        self.rh_id = self.id * offset + 2
+        self.lh_id = self.id * offset + Actor.PLAYER_LEFT_HAND_ID
+        self.rh_id = self.id * offset + Actor.PLAYER_RIGHT_HAND_ID
 
     def get_lh_id(self) -> int:
         """Get ID of participant's LH.
