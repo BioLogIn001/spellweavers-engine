@@ -7,6 +7,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Rules
+- (#101) An order to make a spell permanent uses Permanency up, and logs the attempt, whenever the selected hand casts a spell, even one that can't be made permanent; before, such an order did nothing and Permanency stayed for a later spell. An order for a hand that casts no spell is still ignored, as for Delay Effect; the Permanency and Delay Effect rules texts now say so. Both rulesets.
+
 ## [2026.12.5] - 2026-12-17
 
 ### Added

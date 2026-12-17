@@ -860,13 +860,15 @@ class DefaultSpellBook(SpellBook):
                 cast_spell_lh.caster_id = player_orders.participant_id
                 cast_spell_lh.cast_turn = match_data.current_turn
                 caster = match_data.require_participant(cast_spell_lh.caster_id)
-                # Check if it should be made permanent
-                if (
-                    (cast_spell_lh.id in self.get_ids_spells_permanentable())
-                    and (caster.affected_by_permanency(match_data.current_turn))
-                    and (player_orders.make_spell_permanent == caster.lh_id)
+                # Check if it should be made permanent.
+                # Permanency rule: one attempt. The order uses Permanency up once the hand casts a spell, even a spell
+                # that can't be made permanent. An order for a hand that casts no spell is ignored (it never gets here).
+                if (caster.affected_by_permanency(match_data.current_turn)) and (
+                    player_orders.make_spell_permanent == caster.lh_id
                 ):
-                    cast_spell_lh.duration = match_data.DATA_PERMANENT_DURATION
+                    # Only some spells can be made permanent; the attempt is used up either way
+                    if cast_spell_lh.id in self.get_ids_spells_permanentable():
+                        cast_spell_lh.duration = match_data.DATA_PERMANENT_DURATION
                     caster.effects[match_data.current_turn]['Permanency'] = 0
                     match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
                 # Check if it should be made delayed
@@ -893,12 +895,12 @@ class DefaultSpellBook(SpellBook):
                 cast_spell_rh.caster_id = player_orders.participant_id
                 cast_spell_rh.cast_turn = match_data.current_turn
                 caster = match_data.require_participant(cast_spell_rh.caster_id)
-                if (
-                    (cast_spell_rh.id in self.get_ids_spells_permanentable())
-                    and (caster.affected_by_permanency(match_data.current_turn))
-                    and (player_orders.make_spell_permanent == caster.rh_id)
+                if (caster.affected_by_permanency(match_data.current_turn)) and (
+                    player_orders.make_spell_permanent == caster.rh_id
                 ):
-                    cast_spell_rh.duration = match_data.DATA_PERMANENT_DURATION
+                    # Only some spells can be made permanent; the attempt is used up either way
+                    if cast_spell_rh.id in self.get_ids_spells_permanentable():
+                        cast_spell_rh.duration = match_data.DATA_PERMANENT_DURATION
                     caster.effects[match_data.current_turn]['Permanency'] = 0
                     match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
                 if (caster.affected_by_delay_effect(match_data.current_turn)) and (
@@ -925,15 +927,13 @@ class DefaultSpellBook(SpellBook):
                     match_data,
                     search_alive_only=self.SPELL_TARGET_ALIVE_ONLY,
                 )
-                if (
-                    (cast_spell_bh.id in self.get_ids_spells_permanentable())
-                    and (caster.affected_by_permanency(match_data.current_turn))
-                    and (
-                        player_orders.make_spell_permanent == caster.rh_id
-                        or player_orders.make_spell_permanent == caster.lh_id
-                    )
+                if (caster.affected_by_permanency(match_data.current_turn)) and (
+                    player_orders.make_spell_permanent == caster.rh_id
+                    or player_orders.make_spell_permanent == caster.lh_id
                 ):
-                    cast_spell_bh.duration = match_data.DATA_PERMANENT_DURATION
+                    # Only some spells can be made permanent; the attempt is used up either way
+                    if cast_spell_bh.id in self.get_ids_spells_permanentable():
+                        cast_spell_bh.duration = match_data.DATA_PERMANENT_DURATION
                     caster.effects[match_data.current_turn]['Permanency'] = 0
                     match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
                 cast_spell_bh.caster_id = player_orders.participant_id

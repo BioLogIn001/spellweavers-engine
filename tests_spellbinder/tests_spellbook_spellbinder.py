@@ -3848,6 +3848,30 @@ def test_spell_28_permanency_S_charmperson_antispell(available_spellbooks, match
     assert (match_data.get_gesture(p2.id, 13, 1) == 'D')
 
 
+def test_spell_28_permanency_T_unpermanentable(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """An order for a hand casting a spell that can't be made permanent (Poison) uses Permanency up and logs the
+    attempt; the spell keeps its normal duration."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_28_permanency_T_unpermanentable.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    assert (p1.affected_by_permanency(match_data.current_turn) == 0)
+    log_attempt = [e for e in match_data.match_log
+                   if e['str_code'] == 'effectPermanency' and e['turn_num'] == 8]
+    assert (len(log_attempt) == 1)
+    # Poison's 6 turns plus the cast turn, not a permanent duration
+    assert (p2.effects[8]['Poison'] == 7)
+
+
+def test_spell_28_permanency_U_nospell(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """An order for a hand that casts no spell is ignored: Permanency stays and makes the next turn's Protection
+    permanent."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_28_permanency_U_nospell.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    assert (p1.affected_by_pshield_permanent(match_data.current_turn) == 1)
+
+
 # Delay Effect
 
 
@@ -3963,6 +3987,14 @@ def test_spell_29_delayeffect_K_dualhand(available_spellbooks, match_spellbook, 
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.hp == 15)
     assert (p2.hp == 14)
+
+
+def test_spell_29_delayeffect_L_nospell(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """An order for a hand that casts no spell is ignored: Delay Effect stays and banks the next turn's Shield."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_L_nospell.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    assert (p1.get_delayed_spell(match_data.current_turn) is not None)
 
 # Remove Enchantment
 
