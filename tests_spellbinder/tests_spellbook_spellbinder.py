@@ -4149,6 +4149,22 @@ def test_spell_29_delayeffect_U_bankedatbankedsummon(available_spellbooks, match
     assert (m1.is_alive == 0)
     assert (p2.hp == 12)
 
+
+def test_spell_29_delayeffect_V_banked_raisedead_dead(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A banked Raise Dead at a dead target reaches it when fired, as a Raise Dead cast directly does."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_V_banked_raisedead_dead.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # TestFoe's goblin, killed by TestFoe's Magic Missile on turn 5; TestWarlock's Raise Dead at it, banked on turn 7,
+    # fired on turn 8: the goblin rises and joins TestWarlock
+    log_risen = [e for e in match_data.match_log
+                 if e['str_code'] == 'castRaiseDeadActorRisen' and e['turn_num'] == 8 and e['actor_id'] == 1]
+    assert (len(log_risen) == 1)
+    assert (log_risen[0]['target_id'] == 101)
+    assert (m1.is_alive == 1)
+    assert (m1.hp == 1)
+    assert (m1.controller_id == 1)
+
 # Remove Enchantment
 
 

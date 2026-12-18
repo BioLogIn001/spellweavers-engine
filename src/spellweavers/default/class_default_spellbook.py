@@ -970,8 +970,12 @@ class DefaultSpellBook(SpellBook):
                 delayed_spell = caster.get_delayed_spell(match_data.current_turn)
                 if delayed_spell is not None:
                     # The target was set on the turn the spell was banked (a hand or a banked summon ID became
-                    # the monster summoned with it, see check_delayed_spell_target); if it is gone, nobody
-                    target = match_data.get_actor_by_id(delayed_spell.target_id)
+                    # the monster summoned with it, see check_delayed_spell_target). It is looked up as at selection:
+                    # where the spellbook lets spells target the dead, a dead target stays (Raise Dead reaches it,
+                    # other spells go to nobody in their precast checks); otherwise a dead target means nobody.
+                    target = match_data.get_actor_by_id(
+                        delayed_spell.target_id, search_alive_only=self.SPELL_TARGET_ALIVE_ONLY
+                    )
                     if target is None:
                         delayed_spell.target_id = 0
                     self.add_spell_to_stack(delayed_spell)
