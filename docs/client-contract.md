@@ -82,8 +82,9 @@ it only for matches created before seeds existed.
 - **Target IDs** (`get_ids_targets`): participants, their hands (`lh_id`, `rh_id`: participant ID x
   `DATA_HAND_ID_OFFSET` + 1 or + 2), their banked summons (`banked_summon_id`: + 4), and monsters. A hand ID reaches
   the monster that hand summons this turn; a banked summon ID reaches the monster the participant's banked summon
-  spell (Delay Effect) makes this turn; with no such monster, nobody. A monster's `summoner_hand_id` is the hand ID it
-  was summoned with, or its summoner's `banked_summon_id` for a fired banked summon.
+  spell (Delay Effect) makes this turn; with no such monster, nobody. A spell banked at either holds that monster's
+  ID, or 0, as its `target_id` once the turn's spells are cast. A monster's `summoner_hand_id` is the hand ID it was
+  summoned with, or its summoner's `banked_summon_id` for a fired banked summon.
 - **Gestures** (hand 1 = left, 2 = right): `get_gesture(participant_id, turn, hand)` returns the gesture as made, `''`
   if none. `get_gesture_filtered(participant_id, turn, hand, respect_antispell=True, respect_spaces=False, pov_id=-1)`
   returns it as a viewer sees it: `pov_id` -1 sees everything, 0 is the common view, a participant ID is that wizard's

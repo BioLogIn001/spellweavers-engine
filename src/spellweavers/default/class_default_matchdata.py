@@ -1340,9 +1340,10 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         # Step 1.7 - cast spells in queue
         match_spellbook.cast_spells(self)
 
-        # Step 1.8 - pre-resolution checks (elem, Raise Dead vs Finger of Death)
+        # Step 1.8 - pre-resolution checks (elem, Raise Dead vs Finger of Death, target of a spell banked this turn)
         match_spellbook.check_elemental_spells_clash(self)
         match_spellbook.check_raise_dead_finger_of_death_clash(self)
+        match_spellbook.check_delayed_spell_target(self)
 
         # Step 1.9 - resolve spells
         match_spellbook.resolve_spells(self)

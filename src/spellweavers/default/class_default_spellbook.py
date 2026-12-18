@@ -662,54 +662,35 @@ class DefaultSpellBook(SpellBook):
                     target_id=target.id,
                 )
         elif spell.target_id in match_data.get_ids_hands():
-            # target is a hand: its ID is the owner's ID x DATA_HAND_ID_OFFSET + the hand type (see set_hands_ids)
+            # target is a hand: its ID is the owner's ID x DATA_HAND_ID_OFFSET + the hand type (see set_hands_ids).
+            # A fired banked spell never comes here (see check_delayed_spell_target).
             hand_type = Actor.PLAYER_NO_HAND_ID
             if spell.target_id % match_data.DATA_HAND_ID_OFFSET == Actor.PLAYER_LEFT_HAND_ID:
                 hand_type = Actor.PLAYER_LEFT_HAND_ID
             elif spell.target_id % match_data.DATA_HAND_ID_OFFSET == Actor.PLAYER_RIGHT_HAND_ID:
                 hand_type = Actor.PLAYER_RIGHT_HAND_ID
             handowner = match_data.require_participant(spell.target_id // match_data.DATA_HAND_ID_OFFSET)
-            if not spell.flags['delayed']:
-                match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
-                    'castGenericHand',
-                    actor_id=caster.id,
-                    spell_id=spell.id,
-                    target_id=handowner.id,
-                    pronoun_owner_id=handowner.id,
-                    hand_type=hand_type,
-                )
-            else:
-                match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
-                    'castDelayedHand',
-                    actor_id=caster.id,
-                    spell_id=spell.id,
-                    target_id=handowner.id,
-                    pronoun_owner_id=handowner.id,
-                    hand_type=hand_type,
-                )
+            match_data.add_log_entry(
+                match_data.LOG_SPELLCAST,
+                'castGenericHand',
+                actor_id=caster.id,
+                spell_id=spell.id,
+                target_id=handowner.id,
+                pronoun_owner_id=handowner.id,
+                hand_type=hand_type,
+            )
         elif spell.target_id in match_data.get_ids_banked_summons():
-            # Delay Effect: target is the monster the owner's banked summon makes this turn (see set_hands_ids)
+            # Delay Effect: target is the monster the owner's banked summon makes this turn (see set_hands_ids).
+            # A fired banked spell never comes here either.
             summoner = match_data.require_participant(spell.target_id // match_data.DATA_HAND_ID_OFFSET)
-            if not spell.flags['delayed']:
-                match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
-                    'castGenericBankedSummon',
-                    actor_id=caster.id,
-                    spell_id=spell.id,
-                    target_id=summoner.id,
-                    pronoun_owner_id=summoner.id,
-                )
-            else:
-                match_data.add_log_entry(
-                    match_data.LOG_SPELLCAST,
-                    'castDelayedBankedSummon',
-                    actor_id=caster.id,
-                    spell_id=spell.id,
-                    target_id=summoner.id,
-                    pronoun_owner_id=summoner.id,
-                )
+            match_data.add_log_entry(
+                match_data.LOG_SPELLCAST,
+                'castGenericBankedSummon',
+                actor_id=caster.id,
+                spell_id=spell.id,
+                target_id=summoner.id,
+                pronoun_owner_id=summoner.id,
+            )
         else:
             # target is incorrect or nobody
             spell.target_id = 0
@@ -988,11 +969,49 @@ class DefaultSpellBook(SpellBook):
                 caster = match_data.require_participant(participant_id)
                 delayed_spell = caster.get_delayed_spell(match_data.current_turn)
                 if delayed_spell is not None:
+                    # The target was set on the turn the spell was banked (a hand or a banked summon ID became
+                    # the monster summoned with it, see check_delayed_spell_target); if it is gone, nobody
                     target = match_data.get_actor_by_id(delayed_spell.target_id)
                     if target is None:
                         delayed_spell.target_id = 0
                     self.add_spell_to_stack(delayed_spell)
                     caster.clear_delayed_spell(match_data.current_turn)
+
+    def check_delayed_spell_target(self, match_data: 'DefaultMatchData') -> None:
+        """Aim a spell banked this turn at a hand or a banked summon ID at the monster summoned with it.
+
+        Delay Effect: a banked spell keeps the targets set when it was cast. A hand or a banked summon ID stands for
+        the monster summoned with it this turn, so once this turn's spells are cast, the banked spell is aimed at that
+        monster, or at nobody if none was summoned. When fired, it hits that monster if it is still there
+        (see check_delayed_spell_cast). To be called after cast_spells.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+        """
+        for participant_id in match_data.get_ids_participants_active():
+            caster = match_data.require_participant(participant_id)
+            delayed_spell = caster.get_delayed_spell(match_data.current_turn)
+            if delayed_spell is not None:
+                # Only a spell banked this turn: an older one got its target on the turn it was banked
+                if delayed_spell.cast_turn == match_data.current_turn:
+                    if delayed_spell.target_id in match_data.get_ids_hands(search_alive_only=False):
+                        # A hand: the monster summoned with it this turn
+                        monster = match_data.get_monster_by_turn_and_hand(
+                            match_data.current_turn, delayed_spell.target_id
+                        )
+                        if monster is None:
+                            delayed_spell.target_id = 0
+                        else:
+                            delayed_spell.target_id = monster.id
+                    elif delayed_spell.target_id in match_data.get_ids_banked_summons(search_alive_only=False):
+                        # A banked summon ID: the monster the participant's banked summon made this turn
+                        monster = match_data.get_monster_by_turn_and_hand(
+                            match_data.current_turn, delayed_spell.target_id
+                        )
+                        if monster is None:
+                            delayed_spell.target_id = 0
+                        else:
+                            delayed_spell.target_id = monster.id
 
     def check_mindspells_clash(self, match_data: 'DefaultMatchData') -> None:
         """Check mind spells clashes.

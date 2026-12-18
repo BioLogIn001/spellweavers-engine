@@ -203,8 +203,6 @@ default_text_strings_en = {
     'castGenericBankedSummon': "{name} casts {spellname} at the monster {targetname} is summoning with {pronoun1form3} banked spell.",
     'castDelayedNobody': "{name} casts banked {spellname} at nobody.",
     'castDelayedPoM': "{name} casts banked {spellname} at {targetname}.",
-    'castDelayedHand': "{name} casts banked {spellname} at the monster {targetname} is summoning with {pronoun1form3} {handname}.",
-    'castDelayedBankedSummon': "{name} casts banked {spellname} at the monster {targetname} is summoning with {pronoun1form3} banked spell.",
     'castMissesInvisibility': "{spellname} misses {targetname} due to Invisibility.",
     'castMissesBlindness': "{spellname} misses {targetname} due to Blindness.",
     'castReflected': "{spellname} is reflected from {targetname}'s Magic Mirror back at {name}.",

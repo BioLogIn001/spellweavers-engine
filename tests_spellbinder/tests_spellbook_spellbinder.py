@@ -4098,6 +4098,57 @@ def test_spell_29_delayeffect_R_banked_removeench(available_spellbooks, match_sp
     assert (m1.is_alive == 0)
     assert (p2.hp == 14)
 
+
+def test_spell_29_delayeffect_S_bankedathand(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A spell banked at a hand stays aimed at the monster that hand summoned on the turn the spell was banked."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_S_bankedathand.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # TestWarlock's Magic Missile, banked on turn 7 at TestFoe's RH (22) as it summons the goblin, fired on turn 9:
+    # the cast line names the goblin
+    log_cast = [e for e in match_data.match_log
+                if e['str_code'] == 'castDelayedPoM' and e['turn_num'] == 9 and e['actor_id'] == 1]
+    assert (len(log_cast) == 1)
+    assert (log_cast[0]['target_id'] == 101)
+    # The missile kills the goblin: it attacks TestWarlock on turns 7-9, not on turn 10
+    assert (m1.is_alive == 0)
+    assert (p1.hp == 12)
+
+
+def test_spell_29_delayeffect_T_bankedathand_nosummon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A spell banked at a hand that summons nothing that turn goes to nobody, even if the hand summons a monster on
+    the turn the spell is fired."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_T_bankedathand_nosummon.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # TestWarlock's Magic Missile, banked on turn 7 at TestFoe's RH, fired on turn 9 as that hand summons a goblin
+    log_cast = [e for e in match_data.match_log
+                if e['str_code'] == 'castDelayedNobody' and e['turn_num'] == 9 and e['actor_id'] == 1]
+    assert (len(log_cast) == 1)
+    # The goblin lives and attacks TestWarlock on turns 9 and 10
+    assert (m1.is_alive == 1)
+    assert (p1.hp == 13)
+
+
+def test_spell_29_delayeffect_U_bankedatbankedsummon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A spell banked at a banked summon ID stays aimed at the monster that banked summon made on the turn the spell
+    was banked."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_U_bankedatbankedsummon.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # TestFoe's Magic Missile, banked on turn 10 at TestWarlock's banked summon ID (14) as her banked goblin appears,
+    # fired on turn 12: the cast line names the goblin
+    log_cast = [e for e in match_data.match_log
+                if e['str_code'] == 'castDelayedPoM' and e['turn_num'] == 12 and e['actor_id'] == 2]
+    assert (len(log_cast) == 1)
+    assert (log_cast[0]['target_id'] == 101)
+    # The missile kills the goblin: it attacks TestFoe on turns 10-12, not on turn 13
+    assert (m1.is_alive == 0)
+    assert (p2.hp == 12)
+
 # Remove Enchantment
 
 
