@@ -15,6 +15,7 @@ common_text_strings_en = {
     'nameRightHand': 'right hand',
     'nameLH': 'LH',
     'nameRH': 'RH',
+    'nameBankedSummon': 'banked summon',
     'nameNobody': 'nobody',
     'nameMonsterExtra': 'Very',
 

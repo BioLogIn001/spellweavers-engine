@@ -590,15 +590,17 @@ class DefaultParticipant(DefaultActor, Participant):
         }
 
     def set_hands_ids(self, offset: int) -> None:
-        """Set IDs for participant's hands.
+        """Set IDs for participant's hands and banked summon.
 
-        Current implementation would set IDs to 21 and 22 for participant with ID 2, etc.
+        Current implementation would set IDs to 21 and 22 for participant with ID 2, etc., and 24 for the monster
+        their banked summon makes on the turn it is fired.
 
         Arguments:
             offset (int): offset for hand IDs (MatchData.DATA_HAND_ID_OFFSET, 10)
         """
         self.lh_id = self.id * offset + Actor.PLAYER_LEFT_HAND_ID
         self.rh_id = self.id * offset + Actor.PLAYER_RIGHT_HAND_ID
+        self.banked_summon_id = self.id * offset + Actor.PLAYER_BANKED_SUMMON_ID
 
     def get_lh_id(self) -> int:
         """Get ID of participant's LH.

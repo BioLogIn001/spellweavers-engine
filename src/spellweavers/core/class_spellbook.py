@@ -204,7 +204,7 @@ class SpellBook:
             # Target nobody
             target_id = 0
         elif (order_target_id > 0) and (order_target_id in match_data.get_ids_targets(search_alive_only)):
-            # target existing actor or hand
+            # target existing actor, hand or banked summon ID
             target_id = order_target_id
         elif spell_default_target == 'self':
             # target caster

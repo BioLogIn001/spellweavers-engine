@@ -9,6 +9,13 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ### Rules
 - (#101) An order to make a spell permanent uses Permanency up, and logs the attempt, whenever the selected hand casts a spell, even one that can't be made permanent; before, such an order did nothing and Permanency stayed for a later spell. An order for a hand that casts no spell is still ignored, as for Delay Effect; the Permanency and Delay Effect rules texts now say so. Both rulesets.
+- (#97) The monster of a fired banked summon (Delay Effect) can be targeted and directed on the turn it appears, through its summoner's banked summon ID (participant ID x 10 + 4). That turn, spells and attacks aimed at the ID reach the monster, and its controller directs it with an attack order for the ID; on other turns, whatever is aimed at the ID goes to nobody. A hand still reaches only the monster it summons this turn, even when a banked summon fires on the same turn, and an attack order given on the turn the spell was banked is still dropped. Before, nothing could be aimed at the fired monster on its first turn, and it attacked a random opponent of its controller. The Delay Effect rules texts explain the new target. Both rulesets.
+
+### Added
+- (#97) Client contract: Participant `banked_summon_id`, set by `set_hands_ids`. `get_ids_targets` includes it, `get_name_by_id(..., search_hands=True)` names it ("*name* banked summon"), and spells aimed at it log the new cast lines `castGenericBankedSummon` / `castDelayedBankedSummon`. A new "Target IDs" entry in `docs/client-contract.md` explains participant, hand, banked summon and monster IDs.
+
+### Changed
+- (#97) The monster of a fired banked summon records the turn it was fired as `turn_created` (before: the turn the spell was banked, so its `states` and `effects` began on turns when it didn't exist yet), and its summoner's `banked_summon_id` as `summoner_hand_id` (before: the hand that cast the banked spell). Its pronouns still come from the turn the spell was cast, so replayed matches keep them.
 
 ## [2026.12.5] - 2026-12-17
 

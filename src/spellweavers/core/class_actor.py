@@ -13,6 +13,9 @@ class Actor:
     PLAYER_NO_HAND_ID: Final[int] = 0
     PLAYER_LEFT_HAND_ID: Final[int] = 1
     PLAYER_RIGHT_HAND_ID: Final[int] = 2
+    # The monster a participant's banked summon spell (Delay Effect) makes on the turn it is fired.
+    # 3 stays free for a possible both-hands ID.
+    PLAYER_BANKED_SUMMON_ID: Final[int] = 4
 
     def __init__(self, actor_type: int, hp: int, max_hp: int) -> None:
         """Init Actor."""
@@ -65,13 +68,15 @@ class Participant(Actor):
     # Hand IDs, set by set_hands_ids()
     lh_id: int
     rh_id: int
+    # ID of the monster the participant's banked summon makes on the turn it is fired, set by set_hands_ids()
+    banked_summon_id: int
     # Turn the participant was destroyed on, -1 while alive
     turn_destroyed: int
     # Flag to destroy the participant at the end of this turn
     destroy_eot: bool
 
     def set_hands_ids(self, offset: int) -> None:
-        """Set IDs for participant's hands.
+        """Set IDs for participant's hands and banked summon.
 
         Arguments:
             offset (int): offset for hand IDs (MatchData.DATA_HAND_ID_OFFSET, 10)
@@ -97,7 +102,7 @@ class Monster(Actor):
     controller_id: int
     # Attack target ID
     attack_id: int
-    # ID of hand from which the monster was summoned
+    # ID of hand from which the monster was summoned, or the summoner's banked_summon_id for a fired banked summon
     summoner_hand_id: int
     # Turn num on which the monster was created
     turn_created: int

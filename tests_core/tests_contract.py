@@ -31,7 +31,7 @@ SPELLBOOK = [
 SPELL = ['id', 'caster_id', 'target_id', 'used_hand', 'used_pattern', 'cast_turn', 'resolve', 'flags']
 ACTOR = ['id', 'hp', 'is_alive', 'effects', 'states', 'get_effects_template', 'get_states_template',
          'set_actor_id', 'turn_created', 'turn_destroyed']
-PARTICIPANT = ACTOR + ['player_id', 'team_id', 'lh_id', 'rh_id', 'set_hands_ids', 'turn_surrendered']
+PARTICIPANT = ACTOR + ['player_id', 'team_id', 'lh_id', 'rh_id', 'banked_summon_id', 'set_hands_ids', 'turn_surrendered']
 MONSTER = ACTOR + ['monster_type', 'controller_id', 'attack_id', 'summoner_id', 'summoner_hand_id']
 SPELL_DEFINITION = ['id', 'priority', 'patterns', 'default_target', 'duration', 'code', 'tags']
 

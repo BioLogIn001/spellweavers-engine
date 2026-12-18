@@ -246,7 +246,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
         Arguments:
             actor_id (int): actor ID, can be participant_id or monster_id.
-            search_hands (bool): flag to include hands IDs to search.
+            search_hands (bool): flag to include hand IDs and banked summon IDs to search.
 
         Returns:
             string: actor's name or 'nobody' in appropriate locale
@@ -268,6 +268,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                 name = target.name + ' ' + self.get_text_strings_by_code('nameLH')
             elif actor_id % self.DATA_HAND_ID_OFFSET == Actor.PLAYER_RIGHT_HAND_ID:
                 name = target.name + ' ' + self.get_text_strings_by_code('nameRH')
+        # Delay Effect: the monster a participant's banked summon makes on the turn it is fired
+        elif search_hands and actor_id in self.get_ids_banked_summons(search_alive_only):
+            target = self.get_participant_by_id(actor_id // self.DATA_HAND_ID_OFFSET)
+            if target is None:
+                return ''
+            name = target.name + ' ' + self.get_text_strings_by_code('nameBankedSummon')
         elif actor_id in self.get_ids_monsters(search_alive_only):
             target = self.get_monster_by_id(actor_id, search_alive_only)
             if target is None:

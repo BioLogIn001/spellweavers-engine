@@ -4008,6 +4008,96 @@ def test_spell_29_delayeffect_L_nospell(available_spellbooks, match_spellbook, m
     p1 = match_data.get_participant_by_id(1, 0)
     assert (p1.get_delayed_spell(match_data.current_turn) is not None)
 
+
+def test_spell_29_delayeffect_M_banked_order(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """The monster of a fired banked summon appears at its summoner's banked summon ID (x 10 + 4), and its controller
+    directs it with an attack order for that ID."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_M_banked_order.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # Summon Goblin banked on turn 7 and fired on turn 10: created on turn 10, at TestWarlock's banked summon ID
+    assert (m1.turn_created == 10)
+    assert (m1.summoner_hand_id == 14)
+    # Ordered to attack nobody
+    assert (m1.attack_id == 0)
+    assert (p2.hp == 15)
+
+
+def test_spell_29_delayeffect_N_banked_target(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A spell at a banked summon ID reaches the monster the banked summon makes that turn."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_N_banked_target.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # TestFoe's Magic Missile at TestWarlock's banked summon ID (14) on turn 10: the cast line names the summoner
+    log_cast = [e for e in match_data.match_log
+                if e['str_code'] == 'castGenericBankedSummon' and e['turn_num'] == 10 and e['actor_id'] == 2]
+    assert (len(log_cast) == 1)
+    assert (log_cast[0]['target_id'] == 1)
+    # The missile kills the fired goblin, not TestWarlock
+    assert (m1.is_alive == 0)
+    assert (p1.hp == 15)
+
+
+def test_spell_29_delayeffect_O_banked_samehand(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A hand reaches only the monster it summons this turn, not the monster of a banked summon it cast earlier.
+
+    TestWarlock's RH banks Summon Goblin on turn 7 and casts it again on turn 10, the turn she fires the banked one.
+    """
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_O_banked_samehand.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    m2 = match_data.get_monster_by_id(102, 0)
+    # The fired goblin is created first, at the banked summon ID; the new one at the RH
+    assert (m1.summoner_hand_id == 14)
+    assert (m2.summoner_hand_id == 12)
+    # TestFoe's Magic Missile at TestWarlock's RH kills the new goblin only
+    assert (m1.is_alive == 1)
+    assert (m2.is_alive == 0)
+    # The turn-10 RH order (attack nobody) reaches the new goblin only, and the bank-turn RH order (attack TestWarlock)
+    # is dropped: the fired goblin attacks its default target, TestFoe
+    assert (m2.attack_id == 0)
+    assert (m1.attack_id == 2)
+    assert (p1.hp == 15)
+    assert (p2.hp == 14)
+
+
+def test_spell_29_delayeffect_P_banked_firedbefore(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """A banked summon ID reaches only a monster made this turn: the goblin fired on turn 9 is out of its reach on turn 10."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_P_banked_firedbefore.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1, 0)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    # TestFoe's Magic Missile at TestWarlock's banked summon ID on turn 10 hits nobody
+    assert (m1.is_alive == 1)
+    assert (p1.hp == 15)
+    # The goblin attacks TestFoe on turns 9 and 10
+    assert (p2.hp == 13)
+
+
+def test_spell_29_delayeffect_Q_banked_blindness(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """Blindness at a banked summon ID destroys the fired monster before it attacks."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_Q_banked_blindness.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.is_alive == 0)
+    assert (p2.hp == 15)
+
+
+def test_spell_29_delayeffect_R_banked_removeench(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """Remove Enchantment at a banked summon ID destroys the fired monster at the end of the turn, after it attacks."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_R_banked_removeench.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    m1 = match_data.get_monster_by_id(101, 0)
+    assert (m1.is_alive == 0)
+    assert (p2.hp == 14)
+
 # Remove Enchantment
 
 

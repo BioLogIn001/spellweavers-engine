@@ -689,6 +689,27 @@ class DefaultSpellBook(SpellBook):
                     pronoun_owner_id=handowner.id,
                     hand_type=hand_type,
                 )
+        elif spell.target_id in match_data.get_ids_banked_summons():
+            # Delay Effect: target is the monster the owner's banked summon makes this turn (see set_hands_ids)
+            summoner = match_data.require_participant(spell.target_id // match_data.DATA_HAND_ID_OFFSET)
+            if not spell.flags['delayed']:
+                match_data.add_log_entry(
+                    match_data.LOG_SPELLCAST,
+                    'castGenericBankedSummon',
+                    actor_id=caster.id,
+                    spell_id=spell.id,
+                    target_id=summoner.id,
+                    pronoun_owner_id=summoner.id,
+                )
+            else:
+                match_data.add_log_entry(
+                    match_data.LOG_SPELLCAST,
+                    'castDelayedBankedSummon',
+                    actor_id=caster.id,
+                    spell_id=spell.id,
+                    target_id=summoner.id,
+                    pronoun_owner_id=summoner.id,
+                )
         else:
             # target is incorrect or nobody
             spell.target_id = 0
@@ -701,7 +722,7 @@ class DefaultSpellBook(SpellBook):
                     match_data.LOG_SPELLCAST, 'castDelayedNobody', actor_id=caster.id, spell_id=spell.id
                 )
 
-        # Blindness checked for participants, monsters and hands
+        # Blindness checked for participants, monsters, hands and banked summons
         if (
             spell.target_id != 0
             and (spell.caster_id != spell.target_id)
@@ -1289,8 +1310,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster
-        # this turn
+        # A monster cast at a hand or a banked summon ID is the same as a monster cast at nobody, even if that hand or
+        # banked summon made another monster this turn
         if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
@@ -1313,8 +1334,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster
-        # this turn
+        # A monster cast at a hand or a banked summon ID is the same as a monster cast at nobody, even if that hand or
+        # banked summon made another monster this turn
         if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
@@ -1337,8 +1358,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster
-        # this turn
+        # A monster cast at a hand or a banked summon ID is the same as a monster cast at nobody, even if that hand or
+        # banked summon made another monster this turn
         if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
@@ -1361,8 +1382,8 @@ class DefaultSpellBook(SpellBook):
         self.make_precast_target_checks(spell, match_data, True, True, True)
 
         target = match_data.get_actor_by_id(spell.target_id)
-        # A monster cast at a hand is the same as a monster cast at nobody even if the hand summoned another monster
-        # this turn
+        # A monster cast at a hand or a banked summon ID is the same as a monster cast at nobody, even if that hand or
+        # banked summon made another monster this turn
         if target is None or (isinstance(target, DefaultMonster) and target.turn_created == match_data.current_turn):
             match_data.add_log_entry(match_data.LOG_TARGET_NOBODY, 'castSummonMonsterNobody', actor_id=spell.caster_id)
         elif target.affected_by_mshield(match_data.current_turn):
@@ -1413,16 +1434,25 @@ class DefaultSpellBook(SpellBook):
             match_data (object): DefaultMatchData instance, match data
         """
         # Get random pronouns and create a temporary monster.
-        # Provide seed to select pronouns.
+        # Provide seed to select pronouns. A banked summon keeps the turn it was cast on in the seed,
+        # so replayed matches keep its monster's pronouns.
         gender = match_data.get_rng(
             'gender', match_data.match_id, spell.cast_turn, spell.caster_id, spell.used_hand
         ).choice([0, 1, 2])
+        # Delay Effect: a fired banked summon makes its monster this turn, at the summoner's banked summon ID,
+        # not at the hand that cast it (that hand may summon again this turn)
+        if spell.flags['delayed']:
+            summoner_hand_id = spell.caster_id * match_data.DATA_HAND_ID_OFFSET + Actor.PLAYER_BANKED_SUMMON_ID
+            summon_turn = match_data.current_turn
+        else:
+            summoner_hand_id = spell.caster_id * match_data.DATA_HAND_ID_OFFSET + spell.used_hand
+            summon_turn = spell.cast_turn
         new_monster = match_data.create_monster(
             spell.caster_id,
             monster_type,
             spell.caster_id,
-            spell.caster_id * match_data.DATA_HAND_ID_OFFSET + spell.used_hand,
-            spell.cast_turn,
+            summoner_hand_id,
+            summon_turn,
             gender,
         )
 

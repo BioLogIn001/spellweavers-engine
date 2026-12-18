@@ -234,7 +234,7 @@ class MatchData(Generic[P, M]):
         """Return an instance of SpellBook-specific subclass of Actor class.
 
         Arguments:
-            actor_id (int): actor ID, can be participant_id, hand_id or monster_id.
+            actor_id (int): actor ID, can be participant_id, hand_id, banked summon ID or monster_id.
             search_alive_only (bool, optional): flag to search only for alive actors or for all actors.
 
         Returns:
@@ -247,14 +247,18 @@ class MatchData(Generic[P, M]):
             target = self.get_monster_by_id(actor_id, search_alive_only)
         elif actor_id in self.get_ids_hands(search_alive_only):
             target = self.get_monster_by_turn_and_hand(self.current_turn, actor_id, search_alive_only)
+        # Delay Effect: a banked summon ID is the monster the participant's banked summon makes this turn
+        elif actor_id in self.get_ids_banked_summons(search_alive_only):
+            target = self.get_monster_by_turn_and_hand(self.current_turn, actor_id, search_alive_only)
         return target
 
     def require_actor(self, actor_id: int, search_alive_only: bool = True) -> P | M:
         """Return an actor that must exist.
 
         Arguments:
-            actor_id (int): actor ID, can be participant_id, hand_id or monster_id
-            (a hand ID resolves to the monster summoned from that hand this turn).
+            actor_id (int): actor ID, can be participant_id, hand_id, banked summon ID or monster_id
+            (a hand ID resolves to the monster summoned from that hand this turn, a banked summon ID to the
+            monster the participant's banked summon makes this turn).
             search_alive_only (bool, optional): flag to search only for alive actors or for all actors.
 
         Returns:
@@ -277,6 +281,7 @@ class MatchData(Generic[P, M]):
         return (
             self.get_ids_participants(search_alive_only)
             + self.get_ids_hands(search_alive_only)
+            + self.get_ids_banked_summons(search_alive_only)
             + self.get_ids_monsters(search_alive_only)
         )
 
@@ -388,6 +393,24 @@ class MatchData(Generic[P, M]):
                 hlist.append(p.rh_id)
         return hlist
 
+    def get_ids_banked_summons(self, search_alive_only: bool = True) -> list[int]:
+        """Return a list of the banked summon IDs of participants.
+
+        A banked summon ID is the target for the monster that the participant's banked summon spell (Delay Effect)
+        makes on the turn it is fired. On any other turn nothing answers to it.
+
+        Arguments:
+            search_alive_only (bool, optional): flag to search only for alive actors or for all actors.
+
+        Returns:
+            list: a list of integer IDs.
+        """
+        blist = []
+        for p in self.participant_list:
+            if (not search_alive_only) or (search_alive_only and p.is_alive):
+                blist.append(p.banked_summon_id)
+        return blist
+
     def get_ids_monsters(self, search_alive_only: bool = True, monster_type: int = 0) -> list[int]:
         """Return a list of all viable IDs of monsters.
 
@@ -474,11 +497,12 @@ class MatchData(Generic[P, M]):
     def get_monster_by_turn_and_hand(self, turn_num: int, hand_id: int, search_alive_only: bool = True) -> M | None:
         """Return a monster that must exist (an ID taken from the monster list).
 
-        This is used if the monster is summoned this turn, and it was originally targeted by hand ID.
+        This is used if the monster is summoned this turn, and it was originally targeted by hand ID
+        (or by banked summon ID, for the monster a fired banked summon makes).
 
         Arguments:
             turn_num (int): the number of the turn
-            hand_id (int): id of the hand used to summon
+            hand_id (int): id of the hand used to summon, or the summoner's banked summon ID
             search_alive_only (bool, optional): flag to search only for alive actors or for all actors.
 
         Returns:
@@ -538,6 +562,10 @@ class MatchData(Generic[P, M]):
             m = self.get_monster_by_turn_and_hand(self.current_turn, monster_id)
             if m is not None:
                 m.set_destroy_before_attack()
+        elif monster_id in self.get_ids_banked_summons():
+            m = self.get_monster_by_turn_and_hand(self.current_turn, monster_id)
+            if m is not None:
+                m.set_destroy_before_attack()
 
     def set_destroy_actor_eot_by_id(self, actor_id: int) -> None:
         """Flag actor to die in the end of the turn.
@@ -564,6 +592,13 @@ class MatchData(Generic[P, M]):
         for hand_id in self.get_ids_hands():
             if hand_id == actor_id:
                 m = self.get_monster_by_turn_and_hand(self.current_turn, hand_id)
+                if m is not None:
+                    m.set_destroy_eot()
+                return
+
+        for banked_summon_id in self.get_ids_banked_summons():
+            if banked_summon_id == actor_id:
+                m = self.get_monster_by_turn_and_hand(self.current_turn, banked_summon_id)
                 if m is not None:
                     m.set_destroy_eot()
                 return
@@ -716,6 +751,9 @@ class MatchData(Generic[P, M]):
                         m = self.get_monster_by_id(order_id)
                     # trying to locate the object this order belongs to among new summons
                     elif order_id in self.get_ids_hands(search_alive_only):
+                        m = self.get_monster_by_turn_and_hand(self.current_turn, order_id)
+                    # ... or among monsters made by a banked summon fired this turn
+                    elif order_id in self.get_ids_banked_summons(search_alive_only):
                         m = self.get_monster_by_turn_and_hand(self.current_turn, order_id)
                     # if object found, check check if order source is correct
                     # ignore orders that do not come from anyone other than monster controller
