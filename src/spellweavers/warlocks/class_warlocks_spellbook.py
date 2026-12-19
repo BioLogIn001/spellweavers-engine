@@ -332,6 +332,10 @@ class WarlocksSpellBook(DefaultSpellBook):
                         else:
                             p.states[match_data.current_turn]['charmed_hand_id'] = p.rh_id
                             gesture_rh = '-'
+                    else:
+                        # No charm order for this victim: as for an unknown hand, the right hand makes no gesture
+                        p.states[match_data.current_turn]['charmed_hand_id'] = p.rh_id
+                        gesture_rh = '-'
             # Save updated gestures
             match_data.add_gestures(participant_id, match_data.current_turn, gesture_lh, gesture_rh)
 

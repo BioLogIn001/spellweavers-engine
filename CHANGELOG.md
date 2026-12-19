@@ -7,6 +7,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Rules
+- Charm Person: when the charmer gives no charm order for the victim, the victim's right hand makes no gesture, as with an order for a hand that isn't the victim's (and as Paralysis picks the right hand when no hand is ordered). Before, the victim's gestures were left as they ordered them, while the log said the right hand was charmed; in Spellbinder, a permanent Charm Person with no order on its first turn then repeated the victim's own right-hand gesture on every later turn and ignored the charmer's orders. Both rulesets.
+
 ### Added
 - Client contract: Participant `affected_by_delay_effect`, `affected_by_permanency` and `get_delayed_spell`, the checks the turn itself uses for the Delay Effect, Permanency and fire-the-banked-spell orders. A new "Order options" section in `docs/client-contract.md` says what an order form should offer and which engine member answers each question, read as the turn opens.
 - Client contract: `MatchData.may_commit_suicide(participant_id)`, the suicide rule (permanent Paralysis, Amnesia, Charm Person, and in Spellbinder Confusion). The clean-up phase now calls it too, so clients and the turn read one rule.

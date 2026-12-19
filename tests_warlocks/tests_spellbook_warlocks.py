@@ -623,6 +623,21 @@ def test_spell_20_charmperson_J_samegestures(available_spellbooks, match_spellbo
     assert (p2gRH == 'W')
 
 
+def test_spell_20_charmperson_K_noorder(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """With no charm order for the victim, the charmer is taken to have chosen no gesture for the right hand.
+
+    TestWarlock's permanent Charm Person on TestFoe acts from turn 9; TestWarlock gives no charm order on turn 9.
+    TestFoe orders W/W.
+    """
+    match_json_filename = os.path.join('tests_warlocks', 'test_spell_20_charmperson_K_noorder.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    # Turn 9: the right hand is charmed into no gesture
+    assert (p2.states[9]['charmed_hand_id'] == p2.rh_id)
+    assert (match_data.get_gesture(p2.id, 9, 1) == 'W')
+    assert (match_data.get_gesture(p2.id, 9, 2) == '-')
+
+
 def test_spell_21_disease_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
 
     match_json_filename = os.path.join('tests_warlocks', 'test_spell_21_disease_A_deftarget.json')
