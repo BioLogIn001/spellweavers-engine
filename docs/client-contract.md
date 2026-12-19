@@ -53,6 +53,14 @@ What to offer in an order form, read as the turn opens (match data processed up 
   `affected_by_permanency(current_turn)` is true. **Fire the banked spell:** while
   `participant.get_delayed_spell(current_turn)` returns a Spell (None: nothing banked).
 - **Suicide:** while `match_data.may_commit_suicide(participant_id)` is true.
+- **Gestures:** `spellbook.get_gesture_options(match_data, participant_id)` returns the gestures whose choice can
+  count, as a pair of lists (left hand, right hand), or None when the participant makes no gestures this turn (dead,
+  or sitting out a hasted or time-stopped turn). A list with one gesture: an effect sets the hand to it (Amnesia,
+  Paralysis kept by the same caster, a repeated permanent Confusion or Charm Person; Fear applies to it). An empty
+  list: the hand copies the other hand (Maladroitness, Warlocks). Otherwise `valid_gestures`, or
+  `valid_gestures_feared` under Fear. Effects whose hand or gesture is not known when the turn opens (Paralysis or
+  Charm Person when their caster picks, a new Confusion) leave the options as they are. No effects act on a
+  time-stopped turn.
 - **Paralysis, Charm Person orders:** `spellbook.get_paralysis_victims(match_data, participant_id)` /
   `get_charm_person_victims(match_data, participant_id)` list the victims whose hand the participant sets this turn,
   each mapped to a hand ID or 0. With 0, the participant picks: the hand to paralyze (`paralyzeOrders`), or the hand
@@ -84,7 +92,7 @@ What to offer in an order form, read as the turn opens (match data processed up 
 
 **SpellBook:** `spellbook_code`, `SPELL_TARGET_ALIVE_ONLY`, `valid_gestures`, `valid_gestures_feared`,
 `valid_spell_ids`, `spell_definitions`, `get_new_spell_by_id`, `match_spell_pattern_monsters`,
-`get_ids_banked_summon_targets`, `get_paralysis_victims`, `get_charm_person_victims`.
+`get_ids_banked_summon_targets`, `get_paralysis_victims`, `get_charm_person_victims`, `get_gesture_options`.
 
 **Orders:** `orders`, `parse_json_order`, `validate_json_order`, `check_missing_orders`.
 **Order** fields: `match_id`, `turn_num`, `participant_id`, `gesture_lh`, `gesture_rh`, `order_spell_lh`,

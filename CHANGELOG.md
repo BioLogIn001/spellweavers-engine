@@ -17,9 +17,11 @@ changes to game outcomes: matches replayed on a newer version may give different
 - Client contract: `SpellBook.SPELL_TARGET_ALIVE_ONLY` (whether spells may target the dead) and the new `SpellBook.get_ids_banked_summon_targets(match_data)`: the banked summon IDs of living participants who hold a banked summon as the turn opens, worth offering as spell and attack targets.
 - Client contract: `MatchData.ATTACK_TARGET_ALIVE_ONLY`, true in both rulesets: monsters attack only the living, and an attack order at a dead target sends the monster at nobody. The attack phase reads it.
 - Client contract: `SpellBook.get_paralysis_victims(match_data, caster_id)` and `SpellBook.get_charm_person_victims(match_data, caster_id)`: the victims whose hand the caster sets this turn, each mapped to the hand the effect repeats, or to 0 when the caster picks (`paralyzeOrders`, `charmOrders`). The "Order options" section in `docs/client-contract.md` explains them.
+- Client contract: `SpellBook.get_gesture_options(match_data, participant_id)`: for each hand, the gestures whose choice can count as the turn opens: one gesture when an effect sets it (Amnesia, Paralysis kept by the same caster, a repeated permanent Confusion or Charm Person; after Fear), an empty list when the hand copies the other hand (Maladroitness), otherwise `valid_gestures` or, under Fear, `valid_gestures_feared`; None when the participant makes no gestures this turn.
 
 ### Changed
 - The gesture step reads Paralysis and Charm Person through the same per-victim checks as the new contract functions (whether the effect acts this turn, whether it repeats a hand), so the turn and the order options follow one rule. Game results and log lines are unchanged.
+- The gesture step also reads the gestures that Paralysis, Amnesia and a permanent Charm Person repeat, and whether a permanent Confusion repeats, through the helpers `get_gesture_options` uses. Game results and log lines are unchanged.
 
 ## [2026.12.6] - 2026-12-18
 

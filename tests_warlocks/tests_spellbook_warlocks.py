@@ -985,6 +985,9 @@ def test_spell_28_permanency_M_maladroitness(available_spellbooks, match_spellbo
     assert (match_data.get_gesture_filtered(p2.id, 10, 2, respect_antispell) == 'S')
     assert (match_data.get_gesture_filtered(p2.id, 11, 1, respect_antispell) == 'F')
     assert (match_data.get_gesture_filtered(p2.id, 11, 2, respect_antispell) == 'F')
+    # Turn 12: TestFoe's left hand copies the right hand ([]); the right hand is free
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_gesture_options(match_data, p2.id) == ([], spellbook.valid_gestures))
 
 
 def test_spell_28_permanency_N_charm_person(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

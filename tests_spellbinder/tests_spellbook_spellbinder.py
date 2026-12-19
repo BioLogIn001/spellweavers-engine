@@ -1163,6 +1163,10 @@ def test_spell_10_haste_O_perm_confusion(available_spellbooks, match_spellbook, 
                 if e['str_code'] == 'effectConfusion1' and e['turn_num'] == 9 and e['actor_id'] == 2]
     assert (len(log_conf) == 1)
     assert (log_conf[0]['hand_type'] == p2.states[9]['confused_hand_id'])
+    # Turn 18 is hasted for TestWarlock only: TestFoe makes no gestures
+    spellbook = match_data.spellbook_class()
+    assert (p2.id not in match_data.get_ids_participants_active())
+    assert (spellbook.get_gesture_options(match_data, p2.id) is None)
 
 
 def test_spell_10_haste_P_monster_hasted(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -1382,6 +1386,25 @@ def test_spell_11_timestop_O_mindclash_log(available_spellbooks, match_spellbook
     log_clash = [e for e in match_data.match_log
                 if e['str_code'] == 'effectMindSpellCancel' and e['turn_num'] == 7]
     assert (len(log_clash) == 0)
+
+
+def test_spell_11_timestop_P_permfear(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """No effects act on a time-stopped turn, so its gesture options are free (get_gesture_options).
+
+    TestFoe is under permanent Fear from turn 9 (permanency L_fear); TestWarlock casts Time Stop at TestFoe on turn 15.
+    """
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_11_timestop_P_permfear.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p1 = match_data.get_participant_by_id(1)
+    p2 = match_data.get_participant_by_id(2)
+    spellbook = match_data.spellbook_class()
+    # Turn 16 is time-stopped for TestFoe only, still under permanent Fear
+    assert (match_data.current_turn == 16)
+    assert (match_data.is_current_turn_timestopped())
+    assert (p2.affected_by_fear_permanent(match_data.current_turn) == 1)
+    # TestFoe's hands are free; TestWarlock makes no gestures
+    assert (spellbook.get_gesture_options(match_data, p2.id) == (spellbook.valid_gestures, spellbook.valid_gestures))
+    assert (spellbook.get_gesture_options(match_data, p1.id) is None)
 
 # Protection
 
@@ -1862,6 +1885,8 @@ def test_spell_15_paralysis_D_oppo(available_spellbooks, match_spellbook, match_
     # TestWarlock's Paralysis, cast again on turn 10, keeps TestFoe's left hand on turn 11
     spellbook = match_data.spellbook_class()
     assert (spellbook.get_paralysis_victims(match_data, 1) == {2: 21})
+    # So TestFoe's left hand shows the Paralysis outcome of its last gesture P; the right hand is free
+    assert (spellbook.get_gesture_options(match_data, 2) == (['P'], spellbook.valid_gestures))
 
 
 def test_spell_15_paralysis_E_hand(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -2621,6 +2646,8 @@ def test_spell_20_charmperson_K_noorder(available_spellbooks, match_spellbook, m
     # Turn 12 opens with the right hand repeated
     spellbook = match_data.spellbook_class()
     assert (spellbook.get_charm_person_victims(match_data, 1) == {2: 22})
+    # So TestFoe's right hand repeats its last gesture '-'; the left hand is free
+    assert (spellbook.get_gesture_options(match_data, p2.id) == (spellbook.valid_gestures, ['-']))
 
 # Disease
 
@@ -3777,6 +3804,10 @@ def test_spell_28_permanency_K_amnesia(available_spellbooks, match_spellbook, ma
     assert (match_data.get_gesture_filtered(p2.id, 10, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 11, 1) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 11, 2) == 'W')
+    # Turn 12: both of TestFoe's hands repeat their last gestures; TestWarlock's hands are free
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_gesture_options(match_data, p2.id) == (['W'], ['W']))
+    assert (spellbook.get_gesture_options(match_data, p1.id) == (spellbook.valid_gestures, spellbook.valid_gestures))
 
 
 def test_spell_28_permanency_L_fear(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3794,6 +3825,10 @@ def test_spell_28_permanency_L_fear(available_spellbooks, match_spellbook, match
     assert (match_data.get_gesture_filtered(p2.id, 10, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 11, 1) == '>')
     assert (match_data.get_gesture_filtered(p2.id, 11, 2) == 'P')
+    # Turn 12: both of TestFoe's hands offer only the gestures a participant under Fear can make
+    spellbook = match_data.spellbook_class()
+    feared = spellbook.valid_gestures_feared
+    assert (spellbook.get_gesture_options(match_data, p2.id) == (feared, feared))
 
 
 def test_spell_28_permanency_M_confusion(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3811,6 +3846,9 @@ def test_spell_28_permanency_M_confusion(available_spellbooks, match_spellbook, 
     assert (match_data.get_gesture_filtered(p2.id, 10, 2) == 'C')
     assert (match_data.get_gesture_filtered(p2.id, 11, 1) == 'S')
     assert (match_data.get_gesture_filtered(p2.id, 11, 2) == 'C')
+    # Turn 12: the permanent Confusion repeats S on TestFoe's left hand; the right hand is free
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_gesture_options(match_data, p2.id) == (['S'], spellbook.valid_gestures))
 
 
 def test_spell_28_permanency_N_charm_person(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3826,6 +3864,8 @@ def test_spell_28_permanency_N_charm_person(available_spellbooks, match_spellboo
     spellbook = match_data.spellbook_class()
     assert (spellbook.get_charm_person_victims(match_data, 1) == {2: 21})
     assert (spellbook.get_charm_person_victims(match_data, 2) == {})
+    # So TestFoe's left hand repeats its last gesture '-'; the right hand is free
+    assert (spellbook.get_gesture_options(match_data, p2.id) == (['-'], spellbook.valid_gestures))
     assert (match_data.get_gesture_filtered(p2.id, 8, 1) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 8, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 9, 1) == '-')
