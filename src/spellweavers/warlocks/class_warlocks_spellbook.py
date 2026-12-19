@@ -172,7 +172,7 @@ class WarlocksSpellBook(DefaultSpellBook):
                 if self.is_paralysis_acting(match_data, p):
                     if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
-                    # Default to RH para if for some reasons there were no clear order
+                    # Otherwise the right hand, as in determine_gestures (also for a hand that isn't the victim's)
                     else:
                         hand_type = Actor.PLAYER_RIGHT_HAND_ID
                     match_data.add_log_entry(
@@ -193,7 +193,7 @@ class WarlocksSpellBook(DefaultSpellBook):
                 if self.is_charm_person_acting(match_data, p):
                     if p.states[match_data.current_turn]['charmed_hand_id'] == p.get_lh_id():
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
-                    # Default to RH para if for some reasons there were no clear order
+                    # Otherwise the right hand (determine_gestures stores one of the victim's hands)
                     else:
                         hand_type = Actor.PLAYER_RIGHT_HAND_ID
                     if p.states[match_data.current_turn]['charmed_same_gestures']:
