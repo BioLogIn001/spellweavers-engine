@@ -108,35 +108,30 @@ class WarlocksMatchData(DefaultMatchData):
             attack_flag = True
         return (attack_flag, replace_flag, d)
 
-    def kill_suicided_participants(self, match_orders: 'DefaultOrders') -> None:
-        """Overrides DefaultMatchData.kill_suicided_participants:
+    def may_commit_suicide(self, participant_id: int) -> bool:
+        """Overrides DefaultMatchData.may_commit_suicide:
         no Confusion (Warlocks rule: Paralysis, Amnesia, Charm Person).
-        Kill suicided participants.
-
-        Set is_alive to False for participants that are affected by perm mindspell (see below) and that gave the suicide
-        order.
+        Return whether a suicide order from the participant counts this turn, as of the turn's state so far.
 
         Arguments:
-            match_orders (object): DefaultOrders instance, orders for this turn
+            participant_id (int): participant ID
+
+        Returns:
+            bool: True if the order counts; False otherwise, and for a dead or unknown participant
         """
-        for participant_id in self.get_ids_participants():
-            order = match_orders.search_orders(self.match_id, self.current_turn, participant_id)
-            if order is None:
-                continue
-            p = self.get_participant_by_id(participant_id)
-            # Paralysis, Amnesia, CharmPerson allowed as a reason for suicide in Warlocks
-            if (
-                p is not None
-                and (
-                    p.affected_by_paralysis_permanent(self.current_turn)
-                    or p.affected_by_amnesia_permanent(self.current_turn)
-                    or p.affected_by_charm_person_permanent(self.current_turn)
-                )
-                and order.commit_suicide
-            ):
-                p.is_alive = False
-                p.turn_destroyed = self.current_turn
-                self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides', actor_id=p.id, pronoun_owner_id=p.id)
+        p = self.get_participant_by_id(participant_id)
+        if p is None:
+            return False
+        # Permanent Paralysis allows suicide
+        if p.affected_by_paralysis_permanent(self.current_turn):
+            return True
+        # Permanent Amnesia allows suicide
+        if p.affected_by_amnesia_permanent(self.current_turn):
+            return True
+        # Permanent Charm Person allows suicide
+        if p.affected_by_charm_person_permanent(self.current_turn):
+            return True
+        return False
 
     def process_turn_phase_cleanup(self, match_orders: 'DefaultOrders') -> None:
         """Overrides DefaultMatchData.process_turn_phase_cleanup:

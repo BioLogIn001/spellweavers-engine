@@ -52,6 +52,9 @@ class MatchData(Generic[P, M]):
     LOG_ACTOR_DEATH: Final[int] = 11
     LOG_VICTORY_AND_DRAW: Final[int] = 12
 
+    # Monsters attack only the living: an attack order at a dead target sends the monster at nobody (both rulesets)
+    ATTACK_TARGET_ALIVE_ONLY = True
+
     pronoun_codes = {
         1: 'pronounThey',
         2: 'pronounThem',
@@ -699,14 +702,14 @@ class MatchData(Generic[P, M]):
             # else take orders from previous turn.
             else:
                 attack_id = attack_id_prev
-                target = self.get_actor_by_id(attack_id)
+                target = self.get_actor_by_id(attack_id, search_alive_only=self.ATTACK_TARGET_ALIVE_ONLY)
         # else (if there are orders this turn)
         else:
             # Try to find requested target among valid targets
             if attack_id == 0:
                 order_counted = True
             else:
-                target = self.get_actor_by_id(attack_id)
+                target = self.get_actor_by_id(attack_id, search_alive_only=self.ATTACK_TARGET_ALIVE_ONLY)
                 if target is not None:
                     # Update attack_id (useful if target was hand)
                     attack_id = target.id

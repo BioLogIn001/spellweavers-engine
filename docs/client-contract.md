@@ -44,19 +44,39 @@ pass the same value every time the match data is rebuilt, and do not show it to 
 a seed (`None`, the default) the engine uses its old formula, which anyone who knows the match ID can recompute; use
 it only for matches created before seeds existed.
 
+## Order options
+
+What to offer in an order form, read as the turn opens (match data processed up to the turn before,
+`current_turn` = the open turn). The engine does not refuse other values: it ignores or replaces them during the turn.
+
+- **Delay Effect, Permanency:** offer the order while `participant.affected_by_delay_effect(current_turn)` /
+  `affected_by_permanency(current_turn)` is true. **Fire the banked spell:** while
+  `participant.get_delayed_spell(current_turn)` returns a Spell (None: nothing banked).
+- **Suicide:** while `match_data.may_commit_suicide(participant_id)` is true.
+- **Spell targets:** nobody (0), participants and monsters from `get_ids_participants(SPELL_TARGET_ALIVE_ONLY)` /
+  `get_ids_monsters(SPELL_TARGET_ALIVE_ONLY)` (the spellbook's flag: whether spells may target the dead), the hands
+  in `spellbook.match_spell_pattern_monsters(match_data, pov_id)` (hands that may summon this turn), and
+  `spellbook.get_ids_banked_summon_targets(match_data)` (banked summons that may be fired this turn).
+- **Attack orders:** an order counts if the player controls the monster when monsters attack, and control can
+  change during the turn (Charm Monster, Raise Dead, a summon aimed at another participant). Offer the monsters, the
+  summoning hands and the banked summon targets listed for spell targets. Attack targets: nobody (0), and
+  participants, monsters, summoning hands and banked summon targets, living only while `ATTACK_TARGET_ALIVE_ONLY`
+  is true (an order at a dead target sends the monster at nobody).
+
 ## Objects
 
-**MatchData:** `DATA_HAND_ID_OFFSET`, `match_id`, `match_seed`, `current_turn`, `match_status`, `participant_list`,
-`monster_list`, `match_log`, `match_gestures`, `turns_info`, `spell_names`; `create_participant`, `create_monster`,
-`process_match_start`, `process_match_turn`, `set_current_turn`, `match_init_output`, `get_match_status_ongoing`,
-`get_match_status_finished`, `get_ids_participants`, `get_ids_participants_active`, `get_ids_monsters`,
-`get_ids_targets`, `get_participant_by_id`, `get_monster_by_id`, `get_name_by_id`,
-`get_participant_turn_active_status`, `get_status_string_actor_by_id`, `get_text_strings_by_code`,
-`get_turn_info_template`, `get_gesture`, `get_gesture_filtered`, `get_gesture_history`, `get_log_entry_template`,
-`get_log_entries_by_turn`, `get_log_string_by_log_id`.
+**MatchData:** `DATA_HAND_ID_OFFSET`, `ATTACK_TARGET_ALIVE_ONLY`, `match_id`, `match_seed`, `current_turn`,
+`match_status`, `participant_list`, `monster_list`, `match_log`, `match_gestures`, `turns_info`, `spell_names`;
+`create_participant`, `create_monster`, `process_match_start`, `process_match_turn`, `set_current_turn`,
+`match_init_output`, `get_match_status_ongoing`, `get_match_status_finished`, `get_ids_participants`,
+`get_ids_participants_active`, `get_ids_monsters`, `get_ids_targets`, `get_participant_by_id`, `get_monster_by_id`,
+`get_name_by_id`, `get_participant_turn_active_status`, `may_commit_suicide`, `get_status_string_actor_by_id`,
+`get_text_strings_by_code`, `get_turn_info_template`, `get_gesture`, `get_gesture_filtered`, `get_gesture_history`,
+`get_log_entry_template`, `get_log_entries_by_turn`, `get_log_string_by_log_id`.
 
-**SpellBook:** `spellbook_code`, `valid_gestures`, `valid_gestures_feared`, `valid_spell_ids`, `spell_definitions`,
-`get_new_spell_by_id`, `match_spell_pattern_monsters`.
+**SpellBook:** `spellbook_code`, `SPELL_TARGET_ALIVE_ONLY`, `valid_gestures`, `valid_gestures_feared`,
+`valid_spell_ids`, `spell_definitions`, `get_new_spell_by_id`, `match_spell_pattern_monsters`,
+`get_ids_banked_summon_targets`.
 
 **Orders:** `orders`, `parse_json_order`, `validate_json_order`, `check_missing_orders`.
 **Order** fields: `match_id`, `turn_num`, `participant_id`, `gesture_lh`, `gesture_rh`, `order_spell_lh`,
@@ -65,7 +85,7 @@ it only for matches created before seeds existed.
 
 **Participant:** `id`, `player_id`, `team_id`, `hp`, `is_alive`, `lh_id`, `rh_id`, `banked_summon_id`, `effects`,
 `states`, `turn_created`, `turn_destroyed`, `turn_surrendered`, `get_effects_template`, `get_states_template`,
-`set_actor_id`, `set_hands_ids`.
+`set_actor_id`, `set_hands_ids`, `affected_by_delay_effect`, `affected_by_permanency`, `get_delayed_spell`.
 **Monster:** `id`, `monster_type`, `controller_id`, `attack_id`, `summoner_id`, `summoner_hand_id`, `hp`, `is_alive`,
 `effects`, `states`, `turn_created`, `turn_destroyed`, `get_effects_template`, `get_states_template`, `set_actor_id`.
 

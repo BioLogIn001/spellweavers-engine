@@ -209,6 +209,34 @@ class DefaultSpellBook(SpellBook):
         """
         return self.get_ids_spells_by_tag('summon')
 
+    def get_ids_banked_summon_targets(self, match_data: 'DefaultMatchData') -> list[int]:
+        """Return the banked summon IDs worth offering as targets this turn.
+
+        A banked summon ID reaches the monster its participant's banked summon spell makes on the turn it is fired.
+        Any living participant holding a banked summon as the turn opens may fire it this turn, so their banked summon
+        ID is listed (for spell targets and attack orders); the holder decides, so the list is the same for every
+        viewer. A summon banked this turn is not held yet when the turn opens, so it is not listed.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+
+        Returns:
+            list: banked summon IDs, in participant order
+        """
+        ids = []
+        for p in match_data.participant_list:
+            # The dead fire nothing
+            if not p.is_alive:
+                continue
+            delayed_spell = p.get_delayed_spell(match_data.current_turn)
+            # Nothing banked
+            if delayed_spell is None:
+                continue
+            # A banked summon (elementals included)
+            if delayed_spell.id in self.get_ids_summons():
+                ids.append(p.banked_summon_id)
+        return ids
+
     def get_ids_mindspells(self) -> list[int]:
         """Return a list of spell IDs that are considered mind spells.
 

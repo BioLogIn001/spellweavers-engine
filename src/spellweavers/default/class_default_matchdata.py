@@ -728,11 +728,41 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                     self.add_log_entry(self.LOG_DAMAGE_AND_POISON, 'effectPoisonFatal', actor_id=p.id)
                     p.destroy_eot = True
 
+    def may_commit_suicide(self, participant_id: int) -> bool:
+        """Return whether a suicide order from the participant counts this turn, as of the turn's state so far.
+
+        Suicide rule: a wizard under a permanent Paralysis, Amnesia, Charm Person or Confusion may kill themselves.
+        Read when the turn opens, it tells a client whether to offer the order; the clean-up phase reads it again, so
+        an effect removed during the turn (Dispel Magic) voids the order.
+
+        Arguments:
+            participant_id (int): participant ID
+
+        Returns:
+            bool: True if the order counts; False otherwise, and for a dead or unknown participant
+        """
+        p = self.get_participant_by_id(participant_id)
+        if p is None:
+            return False
+        # Permanent Paralysis allows suicide
+        if p.affected_by_paralysis_permanent(self.current_turn):
+            return True
+        # Permanent Amnesia allows suicide
+        if p.affected_by_amnesia_permanent(self.current_turn):
+            return True
+        # Permanent Charm Person allows suicide
+        if p.affected_by_charm_person_permanent(self.current_turn):
+            return True
+        # Permanent Confusion allows suicide
+        if p.affected_by_confusion_permanent(self.current_turn):
+            return True
+        return False
+
     def kill_suicided_participants(self, match_orders: 'DefaultOrders') -> None:
         """Kill suicided participants.
 
-        Set is_alive to False for participants that are affected by perm mindspell (see below) and that gave the suicide
-        order.
+        Set is_alive to False for participants that gave the suicide order and may commit suicide
+        (see may_commit_suicide).
 
         Arguments:
             match_orders (object): DefaultOrders instance, orders for this turn
@@ -741,18 +771,8 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             order = match_orders.search_orders(self.match_id, self.current_turn, participant_id)
             if order is None:
                 continue
-            p = self.get_participant_by_id(participant_id)
-            # Paralysis, Amnesia, CharmPerson, Confusion allowed as a reason for suicide in Default ruleset
-            if (
-                p is not None
-                and (
-                    p.affected_by_paralysis_permanent(self.current_turn)
-                    or p.affected_by_amnesia_permanent(self.current_turn)
-                    or p.affected_by_charm_person_permanent(self.current_turn)
-                    or p.affected_by_confusion_permanent(self.current_turn)
-                )
-                and order.commit_suicide
-            ):
+            if order.commit_suicide and self.may_commit_suicide(participant_id):
+                p = self.require_participant(participant_id)
                 p.is_alive = False
                 p.turn_destroyed = self.current_turn
                 self.add_log_entry(self.LOG_ACTOR_DEATH, 'resultActorSuicides', actor_id=p.id, pronoun_owner_id=p.id)

@@ -7,6 +7,12 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Added
+- Client contract: Participant `affected_by_delay_effect`, `affected_by_permanency` and `get_delayed_spell`, the checks the turn itself uses for the Delay Effect, Permanency and fire-the-banked-spell orders. A new "Order options" section in `docs/client-contract.md` says what an order form should offer and which engine member answers each question, read as the turn opens.
+- Client contract: `MatchData.may_commit_suicide(participant_id)`, the suicide rule (permanent Paralysis, Amnesia, Charm Person, and in Spellbinder Confusion). The clean-up phase now calls it too, so clients and the turn read one rule.
+- Client contract: `SpellBook.SPELL_TARGET_ALIVE_ONLY` (whether spells may target the dead) and the new `SpellBook.get_ids_banked_summon_targets(match_data)`: the banked summon IDs of living participants who hold a banked summon as the turn opens, worth offering as spell and attack targets.
+- Client contract: `MatchData.ATTACK_TARGET_ALIVE_ONLY`, true in both rulesets: monsters attack only the living, and an attack order at a dead target sends the monster at nobody. The attack phase reads it.
+
 ## [2026.12.6] - 2026-12-18
 
 ### Rules

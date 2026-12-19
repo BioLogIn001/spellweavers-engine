@@ -8,13 +8,13 @@ import pytest
 from spellweavers.tools_engine import import_name
 
 MATCHDATA = [
-    'DATA_HAND_ID_OFFSET', 'match_id', 'match_seed', 'current_turn', 'match_status', 'participant_list', 'monster_list',
-    'match_log', 'match_gestures', 'turns_info', 'spell_names',
+    'DATA_HAND_ID_OFFSET', 'ATTACK_TARGET_ALIVE_ONLY', 'match_id', 'match_seed', 'current_turn', 'match_status',
+    'participant_list', 'monster_list', 'match_log', 'match_gestures', 'turns_info', 'spell_names',
     'create_participant', 'create_monster', 'process_match_start', 'process_match_turn', 'set_current_turn',
     'match_init_output', 'get_match_status_ongoing', 'get_match_status_finished',
     'get_ids_participants', 'get_ids_participants_active', 'get_ids_monsters', 'get_ids_targets',
     'get_participant_by_id', 'get_monster_by_id', 'get_name_by_id', 'get_participant_turn_active_status',
-    'get_status_string_actor_by_id', 'get_text_strings_by_code', 'get_turn_info_template',
+    'may_commit_suicide', 'get_status_string_actor_by_id', 'get_text_strings_by_code', 'get_turn_info_template',
     'get_gesture', 'get_gesture_filtered', 'get_gesture_history', 'get_log_entry_template', 'get_log_entries_by_turn',
     'get_log_string_by_log_id',
 ]
@@ -25,13 +25,14 @@ ORDER = [
     'commit_suicide', 'paralyze_orders', 'charm_orders', 'attack_orders',
 ]
 SPELLBOOK = [
-    'spellbook_code', 'valid_gestures', 'valid_gestures_feared', 'valid_spell_ids', 'spell_definitions',
-    'get_new_spell_by_id', 'match_spell_pattern_monsters',
+    'spellbook_code', 'SPELL_TARGET_ALIVE_ONLY', 'valid_gestures', 'valid_gestures_feared', 'valid_spell_ids',
+    'spell_definitions', 'get_new_spell_by_id', 'match_spell_pattern_monsters', 'get_ids_banked_summon_targets',
 ]
 SPELL = ['id', 'caster_id', 'target_id', 'used_hand', 'used_pattern', 'cast_turn', 'resolve', 'flags']
 ACTOR = ['id', 'hp', 'is_alive', 'effects', 'states', 'get_effects_template', 'get_states_template',
          'set_actor_id', 'turn_created', 'turn_destroyed']
-PARTICIPANT = ACTOR + ['player_id', 'team_id', 'lh_id', 'rh_id', 'banked_summon_id', 'set_hands_ids', 'turn_surrendered']
+PARTICIPANT = ACTOR + ['player_id', 'team_id', 'lh_id', 'rh_id', 'banked_summon_id', 'set_hands_ids', 'turn_surrendered',
+                       'affected_by_delay_effect', 'affected_by_permanency', 'get_delayed_spell']
 MONSTER = ACTOR + ['monster_type', 'controller_id', 'attack_id', 'summoner_id', 'summoner_hand_id']
 SPELL_DEFINITION = ['id', 'priority', 'patterns', 'default_target', 'duration', 'code', 'tags']
 

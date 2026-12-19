@@ -3735,6 +3735,8 @@ def test_spell_28_permanency_K_amnesia(available_spellbooks, match_spellbook, ma
     p1 = match_data.get_participant_by_id(1, 0)
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p2.affected_by_amnesia_permanent(match_data.current_turn) == 1)
+    # Permanent Amnesia: TestFoe may commit suicide
+    assert (match_data.may_commit_suicide(p2.id) is True)
     assert (match_data.get_gesture_filtered(p2.id, 8, 1) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 8, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 9, 1) == 'W')
@@ -3786,6 +3788,8 @@ def test_spell_28_permanency_N_charm_person(available_spellbooks, match_spellboo
     p1 = match_data.get_participant_by_id(1, 0)
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p2.affected_by_charm_person_permanent(match_data.current_turn) == 1)
+    # Permanent Charm Person: TestFoe may commit suicide
+    assert (match_data.may_commit_suicide(p2.id) is True)
     assert (match_data.get_gesture_filtered(p2.id, 8, 1) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 8, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 9, 1) == '-')
@@ -3803,6 +3807,8 @@ def test_spell_28_permanency_O_paralysis(available_spellbooks, match_spellbook, 
     p1 = match_data.get_participant_by_id(1, 0)
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p2.affected_by_paralysis_permanent(match_data.current_turn) == 1)
+    # Permanent Paralysis: TestFoe may commit suicide
+    assert (match_data.may_commit_suicide(p2.id) is True)
     assert (match_data.get_gesture_filtered(p2.id, 8, 1) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 8, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 9, 1) == 'P')
@@ -4007,6 +4013,9 @@ def test_spell_29_delayeffect_L_nospell(available_spellbooks, match_spellbook, m
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     p1 = match_data.get_participant_by_id(1, 0)
     assert (p1.get_delayed_spell(match_data.current_turn) is not None)
+    # The banked Shield summons nothing: no banked summon ID is offered as a target
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_ids_banked_summon_targets(match_data) == [])
 
 
 def test_spell_29_delayeffect_M_banked_order(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -4022,6 +4031,12 @@ def test_spell_29_delayeffect_M_banked_order(available_spellbooks, match_spellbo
     # Ordered to attack nobody
     assert (m1.attack_id == 0)
     assert (p2.hp == 15)
+    # Turn 11 opens with nothing banked: no banked summon ID is offered as a target
+    p1 = match_data.get_participant_by_id(1, 0)
+    spellbook = match_data.spellbook_class()
+    assert (match_data.current_turn == 11)
+    assert (p1.get_delayed_spell(match_data.current_turn) is None)
+    assert (spellbook.get_ids_banked_summon_targets(match_data) == [])
 
 
 def test_spell_29_delayeffect_N_banked_target(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -4164,6 +4179,17 @@ def test_spell_29_delayeffect_V_banked_raisedead_dead(available_spellbooks, matc
     assert (m1.is_alive == 1)
     assert (m1.hp == 1)
     assert (m1.controller_id == 1)
+
+
+def test_spell_29_delayeffect_W_bankedsummon_offered(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """While a participant holds a banked summon, their banked summon ID is offered as a target
+    (get_ids_banked_summon_targets)."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_29_delayeffect_W_bankedsummon_held.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    spellbook = match_data.spellbook_class()
+    # TestWarlock's Summon Goblin, banked on turn 7, is still held as turn 10 opens
+    assert (match_data.current_turn == 10)
+    assert (spellbook.get_ids_banked_summon_targets(match_data) == [14])
 
 # Remove Enchantment
 
