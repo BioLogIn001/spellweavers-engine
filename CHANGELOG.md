@@ -9,6 +9,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ### Rules
 - Charm Person: when the charmer gives no charm order for the victim, the victim's right hand makes no gesture, as with an order for a hand that isn't the victim's (and as Paralysis picks the right hand when no hand is ordered). Before, the victim's gestures were left as they ordered them, while the log said the right hand was charmed; in Spellbinder, a permanent Charm Person with no order on its first turn then repeated the victim's own right-hand gesture on every later turn and ignored the charmer's orders. Both rulesets.
+- Paralysis: when the caster gives no paralyze order for the victim, the right hand is paralyzed (as before) and is now remembered, so the same caster's Paralysis on the next turn keeps the right hand, as it would after an order for it. Before, the caster picked a hand again. Both rulesets.
 
 ### Added
 - Client contract: Participant `affected_by_delay_effect`, `affected_by_permanency` and `get_delayed_spell`, the checks the turn itself uses for the Delay Effect, Permanency and fire-the-banked-spell orders. A new "Order options" section in `docs/client-contract.md` says what an order form should offer and which engine member answers each question, read as the turn opens.

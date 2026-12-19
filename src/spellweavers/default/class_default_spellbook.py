@@ -653,6 +653,9 @@ class DefaultSpellBook(SpellBook):
                             p.states[match_data.current_turn]['paralyzed_hand_id'] = order_opponent.paralyze_orders[
                                 p.id
                             ]
+                        else:
+                            # No paralyze order for this victim: the right hand is paralyzed
+                            p.states[match_data.current_turn]['paralyzed_hand_id'] = p.rh_id
                     # different "paralyse - antispell" interaction compared to Warlocks ruleset
                     respect_antispell = False
                     if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():

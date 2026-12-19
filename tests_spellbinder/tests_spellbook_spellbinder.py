@@ -5635,6 +5635,8 @@ def test_special_mirror_para_monster(available_spellbooks, match_spellbook, matc
     m1 = match_data.get_monster_by_id(101)
     assert (m1.monster_type == 1)
     assert (match_data.get_gesture_filtered(p2.id, 6, 1) == 'F')
+    # No paralyze order: the right hand is paralyzed, and stored so that the same caster's Paralysis keeps it
+    assert (p1.states[7]['paralyzed_hand_id'] == p1.rh_id)
 
 
 def test_special_double_delay(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
