@@ -1003,6 +1003,9 @@ def test_spell_28_permanency_N_charm_person(available_spellbooks, match_spellboo
     assert (match_data.get_gesture_filtered(p2.id, 10, 2, respect_antispell) == '-')
     assert (match_data.get_gesture_filtered(p2.id, 11, 1, respect_antispell) == '-')
     assert (match_data.get_gesture_filtered(p2.id, 11, 2, respect_antispell) == 'W')
+    # No permanent repeat under Warlocks: TestWarlock picks again on turn 12
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_charm_person_victims(match_data, 1) == {2: 0})
 
 
 def test_spell_28_permanency_P_invis_blind(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

@@ -1859,6 +1859,9 @@ def test_spell_15_paralysis_D_oppo(available_spellbooks, match_spellbook, match_
     assert (p1gRH == 'W')
     assert (p2gLH == 'P')
     assert (p2gRH == 'W')
+    # TestWarlock's Paralysis, cast again on turn 10, keeps TestFoe's left hand on turn 11
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_paralysis_victims(match_data, 1) == {2: 21})
 
 
 def test_spell_15_paralysis_E_hand(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -1873,6 +1876,11 @@ def test_spell_15_paralysis_E_hand(available_spellbooks, match_spellbook, match_
     assert (p1gRH == 'W')
     assert (p2gLH == 'W')
     assert (p2gRH == 'W')
+    # TestWarlock's Paralysis (cast at TestFoe on turn 10) acts on turn 11 for the first time: TestWarlock picks the hand
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_paralysis_victims(match_data, 1) == {2: 0})
+    # TestFoe paralyzes nobody
+    assert (spellbook.get_paralysis_victims(match_data, 2) == {})
 
 
 def test_spell_15_paralysis_F_newsummon(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -2610,6 +2618,9 @@ def test_spell_20_charmperson_K_noorder(available_spellbooks, match_spellbook, m
     assert (match_data.get_gesture(p2.id, 10, 2) == '-')
     assert (match_data.get_gesture(p2.id, 11, 1) == 'W')
     assert (match_data.get_gesture(p2.id, 11, 2) == '-')
+    # Turn 12 opens with the right hand repeated
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_charm_person_victims(match_data, 1) == {2: 22})
 
 # Disease
 
@@ -3811,6 +3822,10 @@ def test_spell_28_permanency_N_charm_person(available_spellbooks, match_spellboo
     assert (p2.affected_by_charm_person_permanent(match_data.current_turn) == 1)
     # Permanent Charm Person: TestFoe may commit suicide
     assert (match_data.may_commit_suicide(p2.id) is True)
+    # The permanent charm repeats TestFoe's left hand; TestFoe charms nobody
+    spellbook = match_data.spellbook_class()
+    assert (spellbook.get_charm_person_victims(match_data, 1) == {2: 21})
+    assert (spellbook.get_charm_person_victims(match_data, 2) == {})
     assert (match_data.get_gesture_filtered(p2.id, 8, 1) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 8, 2) == 'W')
     assert (match_data.get_gesture_filtered(p2.id, 9, 1) == '-')
@@ -3909,6 +3924,18 @@ def test_spell_28_permanency_U_nospell(available_spellbooks, match_spellbook, ma
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     p1 = match_data.get_participant_by_id(1, 0)
     assert (p1.affected_by_pshield_permanent(match_data.current_turn) == 1)
+
+
+def test_spell_28_permanency_V_charmperson_firstturn(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+    """On a permanent Charm Person's first turn the charmer picks the hand and gesture (get_charm_person_victims)."""
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_28_permanency_V_charmperson_firstturn.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    p2 = match_data.get_participant_by_id(2, 0)
+    spellbook = match_data.spellbook_class()
+    # TestWarlock's Charm Person on TestFoe, made permanent on turn 8, acts from turn 9
+    assert (match_data.current_turn == 9)
+    assert (p2.affected_by_charm_person_permanent(match_data.current_turn) == 1)
+    assert (spellbook.get_charm_person_victims(match_data, 1) == {2: 0})
 
 
 # Delay Effect

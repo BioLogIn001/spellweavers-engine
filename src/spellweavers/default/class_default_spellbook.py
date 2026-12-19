@@ -352,10 +352,7 @@ class DefaultSpellBook(SpellBook):
                     match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, strtmp, actor_id=p.id)
 
                 # Check participant for mindspells
-                if (
-                    p.affected_by_paralysis(match_data.current_turn)
-                    and p.states[match_data.current_turn]['paralyzed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                if self.paralysis_acts(match_data, p):
                     if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Default to RH para if for some reasons there were no clear order
@@ -405,10 +402,7 @@ class DefaultSpellBook(SpellBook):
                             hand_type=hand_type,
                             pronoun_owner_id=p.id,
                         )
-                if (
-                    p.affected_by_charm_person(match_data.current_turn)
-                    and p.states[match_data.current_turn]['charmed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                if self.charm_person_acts(match_data, p):
                     if p.states[match_data.current_turn]['charmed_hand_id'] == p.get_lh_id():
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Default to RH para if for some reasons there were no clear order
@@ -465,6 +459,157 @@ class DefaultSpellBook(SpellBook):
                     hand_type=Actor.PLAYER_RIGHT_HAND_ID,
                 )
 
+    def paralysis_acts(self, match_data: 'DefaultMatchData', p: DefaultParticipant) -> bool:
+        """Return whether Paralysis sets one of the participant's hands this turn.
+
+        Shared by determine_gestures and get_paralysis_victims, so the turn and the order options read one rule.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            p (object): DefaultParticipant instance, the victim
+
+        Returns:
+            bool: True if Paralysis acts on the participant this turn
+        """
+        # No effects on a time-stopped turn
+        if match_data.is_current_turn_timestopped():
+            return False
+        # The victim makes no gestures this turn
+        if p.id not in match_data.get_ids_participants_active():
+            return False
+        # Not paralyzed
+        if not p.affected_by_paralysis(match_data.current_turn):
+            return False
+        # The caster is dead or does not act this turn (a hasted or time-stopped turn)
+        if p.states[match_data.current_turn]['paralyzed_by_id'] not in match_data.get_ids_participants_active():
+            return False
+        return True
+
+    def paralysis_hand_carried(self, match_data: 'DefaultMatchData', p: DefaultParticipant) -> int:
+        """Return the hand Paralysis keeps from the turn before, or 0 if the caster picks the hand this turn.
+
+        Paralysis rule: a caster who paralyzed the participant on the turn before keeps paralyzing the same hand.
+        To be read when Paralysis acts (paralysis_acts).
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            p (object): DefaultParticipant instance, the victim
+
+        Returns:
+            int: hand ID, or 0
+        """
+        caster_now = p.states[match_data.current_turn]['paralyzed_by_id']
+        caster_before = p.states[match_data.current_turn - 1]['paralyzed_by_id']
+        # A different caster (or none) on the turn before: the caster picks
+        if caster_now != caster_before:
+            return 0
+        # The same caster: the hand paralyzed on the turn before (0 if none was stored)
+        hand_id: int = p.states[match_data.current_turn - 1]['paralyzed_hand_id']
+        return hand_id
+
+    def charm_person_acts(self, match_data: 'DefaultMatchData', p: DefaultParticipant) -> bool:
+        """Return whether Charm Person sets one of the participant's hands this turn.
+
+        Shared by determine_gestures and get_charm_person_victims, so the turn and the order options read one rule.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            p (object): DefaultParticipant instance, the victim
+
+        Returns:
+            bool: True if Charm Person acts on the participant this turn
+        """
+        # No effects on a time-stopped turn
+        if match_data.is_current_turn_timestopped():
+            return False
+        # The victim makes no gestures this turn
+        if p.id not in match_data.get_ids_participants_active():
+            return False
+        # Not charmed
+        if not p.affected_by_charm_person(match_data.current_turn):
+            return False
+        # The caster is dead or does not act this turn (a hasted or time-stopped turn)
+        if p.states[match_data.current_turn]['charmed_by_id'] not in match_data.get_ids_participants_active():
+            return False
+        return True
+
+    def charm_person_carried(self, match_data: 'DefaultMatchData', p: DefaultParticipant) -> bool:
+        """Return whether Charm Person repeats the hand and gesture of the participant's last played turn.
+
+        Permanency rule: a permanent Charm Person repeats its first effect, so the charmer picks only on its first
+        turn. To be read when Charm Person acts (charm_person_acts).
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            p (object): DefaultParticipant instance, the victim
+
+        Returns:
+            bool: True if the charm is repeated
+        """
+        prev_turn = match_data.get_turn_last_played(p.id, match_data.current_turn)
+        # Not permanent this turn
+        if not p.affected_by_charm_person_permanent(match_data.current_turn):
+            return False
+        # Not permanent yet on the last played turn: this is its first turn
+        if not p.affected_by_charm_person_permanent(prev_turn):
+            return False
+        return True
+
+    def get_paralysis_victims(self, match_data: 'DefaultMatchData', caster_id: int) -> dict[int, int]:
+        """Return the participants whose hand the caster's Paralysis sets this turn, as the turn opens.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            caster_id (int): ID of the participant who cast the Paralysis
+
+        Returns:
+            dict: victim's participant ID -> the hand ID Paralysis keeps from the turn before, or 0 if the caster
+                picks the hand now (paralyzeOrders). Victims the effect doesn't act on this turn are left out.
+        """
+        victims = {}
+        for p in match_data.participant_list:
+            # Paralysis doesn't act on the participant this turn
+            if not self.paralysis_acts(match_data, p):
+                continue
+            # Paralyzed by someone else
+            if p.states[match_data.current_turn]['paralyzed_by_id'] != caster_id:
+                continue
+            victims[p.id] = self.paralysis_hand_carried(match_data, p)
+        return victims
+
+    def get_charm_person_victims(self, match_data: 'DefaultMatchData', caster_id: int) -> dict[int, int]:
+        """Return the participants whose hand the caster's Charm Person sets this turn, as the turn opens.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            caster_id (int): ID of the participant who cast the Charm Person
+
+        Returns:
+            dict: victim's participant ID -> the hand ID a permanent Charm Person repeats (with the gesture that
+                hand showed on the victim's last played turn), or 0 if the caster picks the hand and gesture now
+                (charmOrders). Victims the effect doesn't act on this turn are left out.
+        """
+        victims = {}
+        for p in match_data.participant_list:
+            # Charm Person doesn't act on the participant this turn
+            if not self.charm_person_acts(match_data, p):
+                continue
+            # Charmed by someone else
+            if p.states[match_data.current_turn]['charmed_by_id'] != caster_id:
+                continue
+            # The caster picks now
+            if not self.charm_person_carried(match_data, p):
+                victims[p.id] = 0
+                continue
+            prev_turn = match_data.get_turn_last_played(p.id, match_data.current_turn)
+            # A repeated charm with the left hand stored repeats the left hand
+            if p.states[prev_turn]['charmed_hand_id'] == p.lh_id:
+                victims[p.id] = p.lh_id
+            # Otherwise the right hand (also when no hand was stored, as determine_gestures does)
+            else:
+                victims[p.id] = p.rh_id
+        return victims
+
     def determine_gestures(self, match_orders: 'DefaultOrders', match_data: 'DefaultMatchData') -> None:
         """Determine participants gesture for the turn.
 
@@ -491,22 +636,13 @@ class DefaultSpellBook(SpellBook):
             if not match_data.is_current_turn_timestopped():
                 # Get the last turn the participant made gesture in
                 prev_turn = match_data.get_turn_last_played(participant_id, match_data.current_turn)
-                # For Paralysis we check if the caster is active this turn
-                # This happens if caster is dead or not active during hasted or timestopped turn
-                if (
-                    p.affected_by_paralysis(match_data.current_turn)
-                    and p.states[match_data.current_turn]['paralyzed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                # Paralysis acts if its caster acts this turn (see paralysis_acts)
+                if self.paralysis_acts(match_data, p):
                     # If participant is affected by Para, alter gestures in
                     # paralysed hand using spellbook rules
-                    if (
-                        p.states[match_data.current_turn]['paralyzed_by_id']
-                        == p.states[match_data.current_turn - 1]['paralyzed_by_id']
-                        and p.states[match_data.current_turn - 1]['paralyzed_hand_id']
-                    ):
-                        p.states[match_data.current_turn]['paralyzed_hand_id'] = p.states[match_data.current_turn - 1][
-                            'paralyzed_hand_id'
-                        ]
+                    hand_carried = self.paralysis_hand_carried(match_data, p)
+                    if hand_carried:
+                        p.states[match_data.current_turn]['paralyzed_hand_id'] = hand_carried
                     else:
                         order_opponent = match_orders.search_orders(
                             match_data.match_id,
@@ -572,16 +708,10 @@ class DefaultSpellBook(SpellBook):
                             p.states[match_data.current_turn]['confused_same_gestures'] = True
                         else:
                             gesture_rh = p.states[match_data.current_turn]['confused_gesture']
-                # For Charm Person we check if the caster is active this turn
-                # This happens if caster is dead or not active during hasted or timestopped turn
-                if (
-                    p.affected_by_charm_person(match_data.current_turn)
-                    and p.states[match_data.current_turn]['charmed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                # Charm Person acts if its caster acts this turn (see charm_person_acts)
+                if self.charm_person_acts(match_data, p):
                     # If participant is permanently charmed, the effect is repeated from the previous turn
-                    if p.affected_by_charm_person_permanent(
-                        match_data.current_turn
-                    ) and p.affected_by_charm_person_permanent(prev_turn):
+                    if self.charm_person_carried(match_data, p):
                         p.states[match_data.current_turn]['charmed_hand_id'] = p.states[prev_turn]['charmed_hand_id']
                         # Anti-Spell does not erase the repeated gesture, as with Paralysis and Amnesia
                         respect_antispell = False

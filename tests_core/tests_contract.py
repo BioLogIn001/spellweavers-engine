@@ -27,6 +27,7 @@ ORDER = [
 SPELLBOOK = [
     'spellbook_code', 'SPELL_TARGET_ALIVE_ONLY', 'valid_gestures', 'valid_gestures_feared', 'valid_spell_ids',
     'spell_definitions', 'get_new_spell_by_id', 'match_spell_pattern_monsters', 'get_ids_banked_summon_targets',
+    'get_paralysis_victims', 'get_charm_person_victims',
 ]
 SPELL = ['id', 'caster_id', 'target_id', 'used_hand', 'used_pattern', 'cast_turn', 'resolve', 'flags']
 ACTOR = ['id', 'hp', 'is_alive', 'effects', 'states', 'get_effects_template', 'get_states_template',

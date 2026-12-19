@@ -53,6 +53,14 @@ What to offer in an order form, read as the turn opens (match data processed up 
   `affected_by_permanency(current_turn)` is true. **Fire the banked spell:** while
   `participant.get_delayed_spell(current_turn)` returns a Spell (None: nothing banked).
 - **Suicide:** while `match_data.may_commit_suicide(participant_id)` is true.
+- **Paralysis, Charm Person orders:** `spellbook.get_paralysis_victims(match_data, participant_id)` /
+  `get_charm_person_victims(match_data, participant_id)` list the victims whose hand the participant sets this turn,
+  each mapped to a hand ID or 0. With 0, the participant picks: the hand to paralyze (`paralyzeOrders`), or the hand
+  and gesture (`charmOrders`). With a hand ID, the effect repeats it and orders for that victim are ignored:
+  Paralysis by the same caster as on the turn before keeps that hand (it shows the Paralysis outcome of its last
+  gesture), and in Spellbinder a permanent Charm Person repeats the hand and the gesture it showed on the victim's
+  last played turn. Victims the effect does not act on this turn (a time-stopped turn, or the victim or the caster
+  not acting) are left out.
 - **Spell targets:** nobody (0), participants and monsters from `get_ids_participants(SPELL_TARGET_ALIVE_ONLY)` /
   `get_ids_monsters(SPELL_TARGET_ALIVE_ONLY)` (the spellbook's flag: whether spells may target the dead), the hands
   in `spellbook.match_spell_pattern_monsters(match_data, pov_id)` (hands that may summon this turn), and
@@ -76,7 +84,7 @@ What to offer in an order form, read as the turn opens (match data processed up 
 
 **SpellBook:** `spellbook_code`, `SPELL_TARGET_ALIVE_ONLY`, `valid_gestures`, `valid_gestures_feared`,
 `valid_spell_ids`, `spell_definitions`, `get_new_spell_by_id`, `match_spell_pattern_monsters`,
-`get_ids_banked_summon_targets`.
+`get_ids_banked_summon_targets`, `get_paralysis_victims`, `get_charm_person_victims`.
 
 **Orders:** `orders`, `parse_json_order`, `validate_json_order`, `check_missing_orders`.
 **Order** fields: `match_id`, `turn_num`, `participant_id`, `gesture_lh`, `gesture_rh`, `order_spell_lh`,

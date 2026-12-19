@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 from spellweavers.core.class_actor import Actor
 from spellweavers.core.class_spellbook import Spell, SpellDefinition
+from spellweavers.default.class_default_actor import DefaultParticipant
 from spellweavers.default.class_default_spellbook import DefaultSpellBook
 from spellweavers.warlocks.class_warlocks_actor import WarlocksParticipant
 
@@ -168,10 +169,7 @@ class WarlocksSpellBook(DefaultSpellBook):
                     match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, strtmp, actor_id=p.id)
 
                 # Check participant for mindspells
-                if (
-                    p.affected_by_paralysis(match_data.current_turn)
-                    and p.states[match_data.current_turn]['paralyzed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                if self.paralysis_acts(match_data, p):
                     if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Default to RH para if for some reasons there were no clear order
@@ -192,10 +190,7 @@ class WarlocksSpellBook(DefaultSpellBook):
                     match_data.add_log_entry(
                         match_data.LOG_MINDSPELLS, 'effectMaladroitness1', actor_id=p.id, target_id=p.id
                     )
-                if (
-                    p.affected_by_charm_person(match_data.current_turn)
-                    and p.states[match_data.current_turn]['charmed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                if self.charm_person_acts(match_data, p):
                     if p.states[match_data.current_turn]['charmed_hand_id'] == p.get_lh_id():
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Default to RH para if for some reasons there were no clear order
@@ -218,6 +213,20 @@ class WarlocksSpellBook(DefaultSpellBook):
                             hand_type=hand_type,
                             pronoun_owner_id=p.id,
                         )
+
+    def charm_person_carried(self, match_data: 'DefaultMatchData', p: DefaultParticipant) -> bool:
+        """Overrides DefaultSpellBook.charm_person_carried:
+        never (Warlocks rule: the charmer picks the hand and gesture every turn, even under a permanent Charm Person).
+        Return whether Charm Person repeats the hand and gesture of the participant's last played turn.
+
+        Arguments:
+            match_data (object): DefaultMatchData instance, match data
+            p (object): DefaultParticipant instance, the victim
+
+        Returns:
+            bool: always False
+        """
+        return False
 
     def determine_gestures(self, match_orders: 'DefaultOrders', match_data: 'DefaultMatchData') -> None:
         """Overrides DefaultSpellBook.determine_gestures:
@@ -249,22 +258,13 @@ class WarlocksSpellBook(DefaultSpellBook):
             if not match_data.is_current_turn_timestopped():
                 # Get the last turn the participant made gesture in
                 prev_turn = match_data.get_turn_last_played(participant_id, match_data.current_turn)
-                # For Paralysis we check if the caster is active this turn
-                # This happens if caster is dead or not active during hasted or timestopped turn
-                if (
-                    p.affected_by_paralysis(match_data.current_turn)
-                    and p.states[match_data.current_turn]['paralyzed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                # Paralysis acts if its caster acts this turn (see paralysis_acts)
+                if self.paralysis_acts(match_data, p):
                     # If participant is affected by Para, alter gestures in
                     # paralysed hand using spellbook rules
-                    if (
-                        p.states[match_data.current_turn]['paralyzed_by_id']
-                        == p.states[match_data.current_turn - 1]['paralyzed_by_id']
-                        and p.states[match_data.current_turn - 1]['paralyzed_hand_id']
-                    ):
-                        p.states[match_data.current_turn]['paralyzed_hand_id'] = p.states[match_data.current_turn - 1][
-                            'paralyzed_hand_id'
-                        ]
+                    hand_carried = self.paralysis_hand_carried(match_data, p)
+                    if hand_carried:
+                        p.states[match_data.current_turn]['paralyzed_hand_id'] = hand_carried
                     else:
                         order_opponent = match_orders.search_orders(
                             match_data.match_id,
@@ -306,12 +306,9 @@ class WarlocksSpellBook(DefaultSpellBook):
                     # If participant is affected by Maladroitness, use RH gesture
                     # for both hands
                     gesture_lh = gesture_rh
-                # For Charm Person we check if the caster is active this turn
-                # This happens if caster is dead or not active during hasted or timestopped turn
-                if (
-                    p.affected_by_charm_person(match_data.current_turn)
-                    and p.states[match_data.current_turn]['charmed_by_id'] in match_data.get_ids_participants_active()
-                ):
+                # Charm Person acts if its caster acts this turn (see charm_person_acts); never repeated
+                # (charm_person_carried)
+                if self.charm_person_acts(match_data, p):
                     # If participant is affected by Charm Person, use gesture
                     # selected by charmer for selected hand
                     order_opponent = match_orders.search_orders(
