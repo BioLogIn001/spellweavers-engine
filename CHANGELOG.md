@@ -7,6 +7,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+## [2026.12.7] - 2026-12-19
+
 ### Rules
 - Charm Person: when the charmer gives no charm order for the victim, the victim's right hand makes no gesture, as with an order for a hand that isn't the victim's (and as Paralysis picks the right hand when no hand is ordered). Before, the victim's gestures were left as they ordered them, while the log said the right hand was charmed; in Spellbinder, a permanent Charm Person with no order on its first turn then repeated the victim's own right-hand gesture on every later turn and ignored the charmer's orders. Both rulesets.
 - Paralysis: when the caster gives no paralyze order for the victim, the right hand is paralyzed (as before) and is now remembered, so the same caster's Paralysis on the next turn keeps the right hand, as it would after an order for it. Before, the caster picked a hand again. Both rulesets.
@@ -248,7 +250,8 @@ First tagged release.
 - `mypy.ini` replaced by `pyproject.toml`; dev tools installable with
   `pip install --group dev` (#71).
 
-[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.6...HEAD
+[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.7...HEAD
+[2026.12.7]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.7
 [2026.12.6]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.6
 [2026.12.5]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.5
 [2026.12.4]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.4
