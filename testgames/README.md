@@ -32,6 +32,6 @@ asserts how a borrowed game ends under the borrowing ruleset: these games are st
 first release with borrowed games is v2026.12.5.
 
 Before each
-release, after bumping the engine version, run `py testgames/sync_testgames.py`: it replays the games, updates the
+release, after bumping the engine version, run `python testgames/sync_testgames.py`: it replays the games, updates the
 selection, the copies, `manifest.json` and this package's version. Review the manifest diff and commit it with the
 release. `tests_core/tests_testgames.py` fails if the copies or the version fall behind.

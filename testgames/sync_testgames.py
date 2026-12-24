@@ -2,8 +2,8 @@
 
 Run from anywhere, before a release and after bumping the engine version in pyproject.toml:
 
-    py testgames/sync_testgames.py           # update the copies, manifest.json and the package version
-    py testgames/sync_testgames.py --check   # only report; exit code 1 if anything would change
+    python testgames/sync_testgames.py           # update the copies, manifest.json and the package version
+    python testgames/sync_testgames.py --check   # only report; exit code 1 if anything would change
 
 A game covers a key when some actor holds a non-default value for that state or effect key at some turn: that is
 when a client has to save the key, so the selection gives clients a round-trip test for every key. Only two-player

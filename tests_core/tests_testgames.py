@@ -3,7 +3,7 @@
 Catches a release where testgames/sync_testgames.py was not run: a game edited in tests_<ruleset>/ (or in the tests a
 ruleset borrows it from) but not re-copied,
 a manifest that lists other files than the package holds, or a version left behind. (Whether the selection itself is
-up to date is checked by `py testgames/sync_testgames.py --check`, which replays every game.)
+up to date is checked by `python testgames/sync_testgames.py --check`, which replays every game.)
 """
 
 import json

@@ -11,6 +11,11 @@ requires-python = ">=3.12"
 license = "CC-BY-NC-SA-4.0"
 license-files = ["LICENSE.md"]
 
+[project.urls]
+Repository = "https://github.com/BioLogIn001/spellweavers-engine"
+Changelog = "https://github.com/BioLogIn001/spellweavers-engine/blob/main/CHANGELOG.md"
+Issues = "https://github.com/BioLogIn001/spellweavers-engine/issues"
+
 [dependency-groups]
 dev = ["pytest", "mypy", "ruff==0.17.3"]
 
