@@ -7,6 +7,10 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Breaking
+- `MatchData.get_log_string_by_log_id(log_id, pov_id)` no longer takes `turn_num`: whether the viewer can see the line is always checked on the log entry's own turn. Before, a client that passed another turn could show a hidden line or hide a visible one. Remove the argument from the call.
+- `MatchData.get_status_string_actor_by_id(actor_id, turn_num=None)`: leave `turn_num` out (or pass None) for the current turn. 0 now means turn 0; before, it meant the current turn.
+
 ### Fixed
 - `validate_json_order` and `parse_json_order` no longer raise on malformed number strings: characters such as a superscript two, which Python counts as digits but can't convert, or strings thousands of digits long. A string of more than 9 digits, or with such a character, is now treated like any other invalid value. A gesture must be exactly one valid gesture; before, a longer string was read by its first character.
 - An elemental that merges into a new one of the same type now records the turn it was destroyed (`turn_destroyed`), like any other destroyed monster; before, it stayed -1. Game results and log lines are unchanged. Both rulesets.

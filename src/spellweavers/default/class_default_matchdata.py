@@ -176,7 +176,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
     # GET functions
 
-    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int = 0) -> str:
+    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int | None = None) -> str:
         """Return a string with actor status.
 
         Including name, HP, effects,
@@ -186,12 +186,12 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
         Arguments:
             actor_id (int): actor ID
-            turn_num (int): turn number
+            turn_num (int, optional): turn number, None for the current turn
 
         Returns:
             string: a string with actor's status
         """
-        if turn_num == 0:
+        if turn_num is None:
             turn_num = self.current_turn
 
         a: DefaultMonster | DefaultParticipant | None = self.get_actor_by_id(actor_id, False)

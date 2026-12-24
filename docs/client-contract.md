@@ -114,7 +114,12 @@ What to offer in an order form, read as the turn opens (match data processed up 
   `duration`, `code`, `tags`; mindspells also have `effect`. Spell IDs are stable keys (loc tables, orders).
 - **Effects and states:** per turn, `actor.effects[turn]` / `actor.states[turn]` hold exactly the keys of
   `get_effects_template()` / `get_states_template()`. The keys differ between rulesets; store and restore them by key.
-- **Log entries:** dicts with the keys of `get_log_entry_template()`.
+  An effect value of 9999 means permanent.
+- **Log entries:** dicts with the keys of `get_log_entry_template()`. `get_log_string_by_log_id(log_id, pov_id)` returns
+  the entry's line as a viewer sees it on the entry's own turn, `''` if it is hidden from them.
+- **Status lines:** `get_status_string_actor_by_id(actor_id, turn_num=None)`. `turn_num` selects the effects and the
+  banked spell shown; without it, those of the current turn. The rest of the line (HP, controller, attack target) is
+  always as it is now.
 - **Target IDs** (`get_ids_targets`): participants, their hands (`lh_id`, `rh_id`: participant ID x
   `DATA_HAND_ID_OFFSET` + 1 or + 2), their banked summons (`banked_summon_id`: + 4), and monsters. A hand ID reaches
   the monster that hand summons this turn; a banked summon ID reaches the monster the participant's banked summon

@@ -901,14 +901,13 @@ class MatchData(Generic[P, M]):
             spellbook_monster_classes,
         )
 
-    def get_log_string_by_log_id(self, log_id: int, turn_num: int, pov_id: int) -> str:
+    def get_log_string_by_log_id(self, log_id: int, pov_id: int) -> str:
         """Format and output a log entry.
 
         This is a placeholder that should be reworked for future front-end implementation.
 
         Arguments:
             log_id (int): log entry ID
-            turn_num (int): turn number
             pov_id (int): ID of participant to output for
 
         Returns:
@@ -917,9 +916,10 @@ class MatchData(Generic[P, M]):
         log_entry = self.match_log[log_id]
 
         # Gestures and cast lines follow the ruleset's visibility rules: a viewer who cannot see
-        # the actor's gestures this turn does not see their spells being cast either. Results are always shown.
+        # the actor's gestures on the entry's turn does not see their spells being cast either.
+        # Results are always shown.
         if log_entry['str_type'] == self.LOG_GESTURE or log_entry['str_type'] == self.LOG_SPELLCAST:
-            print_flag = self.check_gesture_visibility(turn_num, log_entry['actor_id'], pov_id)
+            print_flag = self.check_gesture_visibility(log_entry['turn_num'], log_entry['actor_id'], pov_id)
         else:
             print_flag = True
 
@@ -1002,7 +1002,7 @@ class MatchData(Generic[P, M]):
             self.log.append(self.get_text_strings_by_code('turnNum').format(tmpstr=turn_num))
             turn_log = self.get_log_entries_by_turn(turn_num)
             for entry in turn_log:
-                output_string = self.get_log_string_by_log_id(entry['log_id'], turn_num, pov_id)
+                output_string = self.get_log_string_by_log_id(entry['log_id'], pov_id)
                 if output_string:
                     self.log.append(output_string)
             self.log.append('')
@@ -1136,7 +1136,7 @@ class MatchData(Generic[P, M]):
         """
         raise NotImplementedError
 
-    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int = 0) -> str:
+    def get_status_string_actor_by_id(self, actor_id: int, turn_num: int | None = None) -> str:
         """Return a string with actor status.
 
         Including name, HP, effects,
@@ -1146,7 +1146,7 @@ class MatchData(Generic[P, M]):
 
         Arguments:
             actor_id (int): actor ID
-            turn_num (int): turn number
+            turn_num (int, optional): turn number, None for the current turn
 
         Returns:
             string: a string with actor's status
