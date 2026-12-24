@@ -242,7 +242,7 @@ class SpellBook:
         """
         self.stack.sort(key=lambda spell: spell.priority)
 
-    def cast_spells(self, match_data) -> None:
+    def cast_spells(self, match_data: 'MatchData') -> None:
         """Cast spells waiting in the queue, calling spell-specific function.
 
         For example, for Dispel Magic spell we use dispel_magic parameter

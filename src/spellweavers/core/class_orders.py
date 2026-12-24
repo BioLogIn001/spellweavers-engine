@@ -8,7 +8,7 @@ class Order:
     Contains core info about orders from a participant for a turn.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Init Orders."""
         # Order belongs to a specific match and a specific turn
         self.match_id = 0
@@ -28,7 +28,7 @@ class Order:
         self.order_target_rh = -1
 
         # Monster ID(s) and their respective targets
-        self.attack_orders = {}
+        self.attack_orders: dict[int, int] = {}
 
 
 OrderT = TypeVar('OrderT', bound=Order)
@@ -92,6 +92,20 @@ class Orders(Generic[OrderT]):
                 new_order = self.parse_json_order(data[key], hand_id_offset, valid_gestures, valid_spell_ids)
                 self.orders.append(new_order)
 
+    @staticmethod
+    def is_int_string(var: object) -> bool:
+        """Check that the value is a string of digits that int() can read.
+
+        At most 9 digits: longer than any ID, and far below the length int() refuses.
+
+        Arguments:
+            var (object): value to check
+
+        Returns:
+            bool: True if int(var) is safe to call
+        """
+        return isinstance(var, str) and var.isdecimal() and len(var) <= 9
+
     def validate_int(self, var: str | int, vrange: list[int] | None = None, strict: bool = False) -> int | None:
         """Validate int.
 
@@ -113,7 +127,7 @@ class Orders(Generic[OrderT]):
                     return None
             else:
                 return var
-        elif not strict and isinstance(var, str) and var.isdigit():
+        elif not strict and self.is_int_string(var):
             if vrange:
                 if int(var) in vrange:
                     return int(var)

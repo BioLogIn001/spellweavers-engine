@@ -81,13 +81,13 @@ class DefaultOrders(Orders[DefaultOrder]):
 
         # Get and validate LH and RH gestures
         g = data.get('gestureLH')
-        if isinstance(g, str) and g[:1] in valid_gestures:
-            new_order.gesture_lh = g[0]
+        if g in valid_gestures:
+            new_order.gesture_lh = g
         else:
             new_order.gesture_lh = default_gesture
         g = data.get('gestureRH')
-        if isinstance(g, str) and g[:1] in valid_gestures:
-            new_order.gesture_rh = g[0]
+        if g in valid_gestures:
+            new_order.gesture_rh = g
         else:
             new_order.gesture_rh = default_gesture
 
@@ -162,19 +162,19 @@ class DefaultOrders(Orders[DefaultOrder]):
         # Get and validate orders for paralyze
         if ('paralyzeOrders' in data) and isinstance(data['paralyzeOrders'], dict):
             for i in data['paralyzeOrders']:
-                if isinstance(i, str) and i.isdigit() and data['paralyzeOrders'][i] == 1:
+                if self.is_int_string(i) and data['paralyzeOrders'][i] == 1:
                     new_order.paralyze_orders[int(i) // hand_id_offset] = int(i)
 
         # Get and validate orders for charm person
         if ('charmOrders' in data) and isinstance(data['charmOrders'], dict):
             for i in data['charmOrders']:
-                if isinstance(i, str) and i.isdigit() and data['charmOrders'][i] in valid_gestures:
+                if self.is_int_string(i) and data['charmOrders'][i] in valid_gestures:
                     new_order.charm_orders[int(i) // hand_id_offset] = (int(i), data['charmOrders'][i])
 
         # Get and validate attack orders
         if ('attackOrders' in data) and isinstance(data['attackOrders'], dict):
             for i in data['attackOrders']:
-                if isinstance(i, str) and i.isdigit() and isinstance(data['attackOrders'][i], int):
+                if self.is_int_string(i) and isinstance(data['attackOrders'][i], int):
                     new_order.attack_orders[int(i)] = data['attackOrders'][i]
 
         return new_order
