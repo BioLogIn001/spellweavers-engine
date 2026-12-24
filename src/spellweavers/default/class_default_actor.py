@@ -1,7 +1,23 @@
-from typing import Final
+from typing import Final, TypedDict
 
 from spellweavers.core.class_actor import Actor, Monster, Participant
-from spellweavers.core.class_spellbook import Spell
+
+
+class BankedSpell(TypedDict):
+    """A spell held by Delay Effect, as the participant's states store it: plain values, ready for JSON.
+
+    DefaultSpellBook.create_banked_spell makes the Spell from it when the banked spell is fired.
+    """
+
+    id: int
+    notation: str  # the pattern the spell was cast with, as in spell_definitions
+    caster_id: int
+    orders_by_id: int
+    target_id: int
+    used_hand: int
+    cast_turn: int
+    duration: int  # differs from spell_definitions if the spell was made permanent
+    flags: dict[str, bool]
 
 
 class DefaultActor(Actor):
@@ -49,7 +65,7 @@ class DefaultActor(Actor):
         self.effects: dict[int, dict] = {}
         self.states: dict[int, dict] = {}
         # self.effects: dict[int, dict[str, int]] = {}
-        # self.states: dict[int, dict[str, int | bool | Spell | None]] = {}
+        # self.states: dict[int, dict[str, int | bool | BankedSpell | None]] = {}
 
         # Attack type and damage (for stabs)
         self.attack_all = attack_all
@@ -622,25 +638,25 @@ class DefaultParticipant(DefaultActor, Participant):
         """Set flag to destroy participant at the end of this turn."""
         self.destroy_eot = True
 
-    def set_delayed_spell(self, turn_num: int, spell: Spell | None) -> None:
+    def set_delayed_spell(self, turn_num: int, spell: BankedSpell | None) -> None:
         """Save a spell for future cast.
 
         Arguments:
             turn_num (int): turn number
-            spell (object): an instance of Spell class
+            spell (dict | None): record of the banked spell
         """
         self.states[turn_num]['delayed_spell'] = spell
 
-    def get_delayed_spell(self, turn_num: int) -> Spell | None:
-        """Load a stored spell to cast it.
+    def get_delayed_spell(self, turn_num: int) -> BankedSpell | None:
+        """Return the record of the banked spell.
 
         Arguments:
             turn_num (int): turn number
 
         Returns:
-            spell (object): an instance of Spell class
+            dict | None: record of the banked spell, None if nothing is banked
         """
-        spell: Spell | None = self.states[turn_num]['delayed_spell']
+        spell: BankedSpell | None = self.states[turn_num]['delayed_spell']
         return spell
 
     def clear_delayed_spell(self, turn_num: int) -> None:

@@ -235,7 +235,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             if isinstance(a, DefaultParticipant):
                 ds = a.get_delayed_spell(turn_num)
                 if ds is not None:
-                    s = self.get_text_strings_by_code('statusStored').format(spellname=self.spell_names[ds.id])
+                    s = self.get_text_strings_by_code('statusStored').format(spellname=self.spell_names[ds['id']])
                     slist.append(s)
 
         s = ', '.join(slist)

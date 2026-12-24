@@ -6,7 +6,7 @@ if TYPE_CHECKING:
 
 from spellweavers.core.class_actor import Actor
 from spellweavers.core.class_spellbook import Spell, SpellBook, SpellDefinition
-from spellweavers.default.class_default_actor import DefaultMonster, DefaultParticipant
+from spellweavers.default.class_default_actor import BankedSpell, DefaultMonster, DefaultParticipant
 
 
 class DefaultSpellBook(SpellBook):
@@ -150,44 +150,52 @@ class DefaultSpellBook(SpellBook):
         ]
         # fmt: on
 
-    def get_spell_definition_by_id(self, spell_id: int) -> SpellDefinition | dict:
-        """Get spell definition by ID.
+    def get_banked_spell_record(self, spell: Spell) -> BankedSpell:
+        """Return the record that stores a spell banked with Delay Effect.
 
         Arguments:
-            spell_id (int): spell ID
+            spell (object): Spell instance, the spell to bank
 
         Returns:
-            dict: spell definition, if found
+            dict: record of the banked spell
         """
-        for spell_definition in self.spell_definitions:
-            if spell_definition['id'] == spell_id:
-                return spell_definition
+        return {
+            'id': spell.id,
+            'notation': spell.used_pattern['notation'],
+            'caster_id': spell.caster_id,
+            'orders_by_id': spell.orders_by_id,
+            'target_id': spell.target_id,
+            'used_hand': spell.used_hand,
+            'cast_turn': spell.cast_turn,
+            'duration': spell.duration,
+            'flags': spell.flags.copy(),
+        }
 
-        return {}
-
-    def get_new_spell_by_id(self, spell_id: int) -> Spell | None:
-        """Return a spell template using spell definition found by spell_id.
+    def create_banked_spell(self, record: BankedSpell) -> Spell:
+        """Create the spell to cast when a banked spell is fired.
 
         Arguments:
-            spell_id (id): spell ID
+            record (dict): record of the banked spell
 
         Returns:
-            obj or None: Spell object if spell definition is found; None otherwise
+            object: a new Spell instance
+
+        Raises:
+            LookupError: if this spellbook has no such spell or pattern
         """
-        spell_definition = self.get_spell_definition_by_id(spell_id)
-
-        if not spell_definition:
-            return None
-
-        new_spell = Spell(
-            spell_definition['id'],
-            spell_definition['priority'],
-            spell_definition['patterns'],
-            spell_definition['default_target'],
-            spell_definition['duration'],
-            self.dictionary,
-        )
-        return new_spell
+        for spell in self.spells:
+            for pattern in spell.patterns:
+                if spell.id == record['id'] and pattern['notation'] == record['notation']:
+                    banked_spell = spell.clone(pattern)
+                    banked_spell.caster_id = record['caster_id']
+                    banked_spell.orders_by_id = record['orders_by_id']
+                    banked_spell.target_id = record['target_id']
+                    banked_spell.used_hand = record['used_hand']
+                    banked_spell.cast_turn = record['cast_turn']
+                    banked_spell.duration = record['duration']
+                    banked_spell.flags = record['flags'].copy()
+                    return banked_spell
+        raise LookupError(f'No spell {record["id"]} with pattern {record["notation"]} in {self.spellbook_code}')
 
     def get_ids_spells_permanentable(self) -> list[int]:
         """Return a list of spell IDs that can be made permanent.
@@ -233,7 +241,7 @@ class DefaultSpellBook(SpellBook):
             if delayed_spell is None:
                 continue
             # A banked summon (elementals included)
-            if delayed_spell.id in self.get_ids_summons():
+            if delayed_spell['id'] in self.get_ids_summons():
                 ids.append(p.banked_summon_id)
         return ids
 
@@ -1189,7 +1197,7 @@ class DefaultSpellBook(SpellBook):
         # Check if it should be made delayed
         if caster.affected_by_delay_effect(match_data.current_turn) and player_orders.delay_spell in hand_ids:
             spell.flags['delayed'] = True
-            caster.set_delayed_spell(match_data.current_turn, spell)
+            caster.set_delayed_spell(match_data.current_turn, self.get_banked_spell_record(spell))
             caster.effects[match_data.current_turn]['DelayEffect'] = 0
             match_data.add_log_entry(
                 match_data.LOG_SHIELDS, 'effectDelaySpellNamed', actor_id=caster.id, spell_id=spell.id
@@ -1214,8 +1222,9 @@ class DefaultSpellBook(SpellBook):
                 continue
             if player_orders.cast_delayed_spell:
                 caster = match_data.require_participant(participant_id)
-                delayed_spell = caster.get_delayed_spell(match_data.current_turn)
-                if delayed_spell is not None:
+                record = caster.get_delayed_spell(match_data.current_turn)
+                if record is not None:
+                    delayed_spell = self.create_banked_spell(record)
                     # The target was set on the turn the spell was banked (a hand or a banked summon ID became
                     # the monster summoned with it, see check_delayed_spell_target). It is looked up as at selection:
                     # where the spellbook lets spells target the dead, a dead target stays (Raise Dead reaches it,
@@ -1244,25 +1253,25 @@ class DefaultSpellBook(SpellBook):
             delayed_spell = caster.get_delayed_spell(match_data.current_turn)
             if delayed_spell is not None:
                 # Only a spell banked this turn: an older one got its target on the turn it was banked
-                if delayed_spell.cast_turn == match_data.current_turn:
-                    if delayed_spell.target_id in match_data.get_ids_hands(search_alive_only=False):
+                if delayed_spell['cast_turn'] == match_data.current_turn:
+                    if delayed_spell['target_id'] in match_data.get_ids_hands(search_alive_only=False):
                         # A hand: the monster summoned with it this turn
                         monster = match_data.get_monster_by_turn_and_hand(
-                            match_data.current_turn, delayed_spell.target_id
+                            match_data.current_turn, delayed_spell['target_id']
                         )
                         if monster is None:
-                            delayed_spell.target_id = 0
+                            delayed_spell['target_id'] = 0
                         else:
-                            delayed_spell.target_id = monster.id
-                    elif delayed_spell.target_id in match_data.get_ids_banked_summons(search_alive_only=False):
+                            delayed_spell['target_id'] = monster.id
+                    elif delayed_spell['target_id'] in match_data.get_ids_banked_summons(search_alive_only=False):
                         # A banked summon ID: the monster the participant's banked summon made this turn
                         monster = match_data.get_monster_by_turn_and_hand(
-                            match_data.current_turn, delayed_spell.target_id
+                            match_data.current_turn, delayed_spell['target_id']
                         )
                         if monster is None:
-                            delayed_spell.target_id = 0
+                            delayed_spell['target_id'] = 0
                         else:
-                            delayed_spell.target_id = monster.id
+                            delayed_spell['target_id'] = monster.id
 
     def check_mindspells_clash(self, match_data: 'DefaultMatchData') -> None:
         """Check mind spells clashes.

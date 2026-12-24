@@ -51,7 +51,7 @@ What to offer in an order form, read as the turn opens (match data processed up 
 
 - **Delay Effect, Permanency:** offer the order while `participant.affected_by_delay_effect(current_turn)` /
   `affected_by_permanency(current_turn)` is true. **Fire the banked spell:** while
-  `participant.get_delayed_spell(current_turn)` returns a Spell (None: nothing banked).
+  `participant.get_delayed_spell(current_turn)` returns a record (None: nothing banked).
 - **Suicide:** while `match_data.may_commit_suicide(participant_id)` is true.
 - **Gestures:** `spellbook.get_gesture_options(match_data, participant_id)` returns the gestures whose choice can
   count, as a pair of lists (left hand, right hand), or None when the participant makes no gestures this turn (dead,
@@ -91,8 +91,8 @@ What to offer in an order form, read as the turn opens (match data processed up 
 `get_log_entry_template`, `get_log_entries_by_turn`, `get_log_string_by_log_id`.
 
 **SpellBook:** `spellbook_code`, `SPELL_TARGET_ALIVE_ONLY`, `valid_gestures`, `valid_gestures_feared`,
-`valid_spell_ids`, `spell_definitions`, `get_new_spell_by_id`, `match_spell_pattern_monsters`,
-`get_ids_banked_summon_targets`, `get_paralysis_victims`, `get_charm_person_victims`, `get_gesture_options`.
+`valid_spell_ids`, `spell_definitions`, `match_spell_pattern_monsters`, `get_ids_banked_summon_targets`,
+`get_paralysis_victims`, `get_charm_person_victims`, `get_gesture_options`.
 
 **Orders:** `orders`, `parse_json_order`, `validate_json_order`, `check_missing_orders`.
 **Order** fields: `match_id`, `turn_num`, `participant_id`, `gesture_lh`, `gesture_rh`, `order_spell_lh`,
@@ -105,8 +105,9 @@ What to offer in an order form, read as the turn opens (match data processed up 
 **Monster:** `id`, `monster_type`, `controller_id`, `attack_id`, `summoner_id`, `summoner_hand_id`, `hp`, `is_alive`,
 `effects`, `states`, `turn_created`, `turn_destroyed`, `get_effects_template`, `get_states_template`, `set_actor_id`.
 
-**Spell:** `id`, `caster_id`, `target_id`, `used_hand`, `used_pattern`, `cast_turn`, `resolve`, `flags`
-(`flags['delayed']` marks a spell held by Delay Effect).
+**Banked spell** (`get_delayed_spell`, `states[turn]['delayed_spell']`): a dict with `id`, `notation` (the pattern it was
+cast with), `caster_id`, `orders_by_id`, `target_id`, `used_hand`, `cast_turn`, `duration`, `flags`. Plain values: store
+it as JSON with the other states, and put it back unchanged. The engine makes the spell from it when it is fired.
 
 ## Data formats
 

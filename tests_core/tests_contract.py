@@ -3,6 +3,8 @@
 Each list is the documented surface (see docs/client-contract.md). A rename or removal that would
 break a client fails here. Anything not listed is internal and may change without notice.
 """
+import json
+
 import pytest
 
 from spellweavers.tools_engine import import_name
@@ -26,10 +28,11 @@ ORDER = [
 ]
 SPELLBOOK = [
     'spellbook_code', 'SPELL_TARGET_ALIVE_ONLY', 'valid_gestures', 'valid_gestures_feared', 'valid_spell_ids',
-    'spell_definitions', 'get_new_spell_by_id', 'match_spell_pattern_monsters', 'get_ids_banked_summon_targets',
-    'get_paralysis_victims', 'get_charm_person_victims', 'get_gesture_options',
+    'spell_definitions', 'match_spell_pattern_monsters', 'get_ids_banked_summon_targets', 'get_paralysis_victims',
+    'get_charm_person_victims', 'get_gesture_options',
 ]
-SPELL = ['id', 'caster_id', 'target_id', 'used_hand', 'used_pattern', 'cast_turn', 'resolve', 'flags']
+BANKED_SPELL = ['id', 'notation', 'caster_id', 'orders_by_id', 'target_id', 'used_hand', 'cast_turn', 'duration',
+                'flags']
 ACTOR = ['id', 'hp', 'is_alive', 'effects', 'states', 'get_effects_template', 'get_states_template',
          'set_actor_id', 'turn_created', 'turn_destroyed']
 PARTICIPANT = ACTOR + ['player_id', 'team_id', 'lh_id', 'rh_id', 'banked_summon_id', 'set_hands_ids', 'turn_surrendered',
@@ -68,14 +71,18 @@ def test_client_contract(available_spellbooks, match_spellbook, match_id, lang_c
     assert missing(orders, ORDERS) == []
     assert missing(orders.order_class(), ORDER) == []
     assert missing(spellbook, SPELLBOOK) == []
-    assert missing(spellbook.spells[0], SPELL) == []
     assert missing(participant, PARTICIPANT) == []
     assert missing(monster, MONSTER) == []
     assert all(set(SPELL_DEFINITION) <= d.keys() for d in spellbook.spell_definitions)
     # The engine finds the methods of a spell by its code
     methods = [p + d['code'] for d in spellbook.spell_definitions for p in ('cast_spell_', 'resolve_spell_')]
     assert missing(spellbook, methods) == []
-    assert 'delayed' in spellbook.spells[0].flags
+    # A banked spell (here made permanent) survives a client that stores states as JSON, with every field
+    definition = spellbook.spell_definitions[0]
+    values = [definition['id'], definition['patterns'][0], 1, 2, 101, 1, 5, 9999, {'delayed': True}]
+    record = dict(zip(BANKED_SPELL, values, strict=True))
+    spell = spellbook.create_banked_spell(json.loads(json.dumps(record)))
+    assert spellbook.get_banked_spell_record(spell) == record
     # Before turn 1 is played there are no gestures to show
     assert match_data.get_gesture_filtered(participant.id, 1, 1) == ''
 
