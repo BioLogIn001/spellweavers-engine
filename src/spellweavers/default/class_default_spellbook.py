@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from spellweavers.default.class_default_matchdata import DefaultMatchData
-    from spellweavers.default.class_default_orders import DefaultOrders
+    from spellweavers.default.class_default_orders import DefaultOrder, DefaultOrders
 
 from spellweavers.core.class_actor import Actor
 from spellweavers.core.class_spellbook import Spell, SpellBook, SpellDefinition
@@ -1128,105 +1128,73 @@ class DefaultSpellBook(SpellBook):
                     Actor.PLAYER_RIGHT_HAND_ID, cast_spell_rh, 1, player_orders.participant_id
                 )
 
+            caster = match_data.require_participant(participant_id)
             if cast_spell_lh:
-                # If the spell was selected, choose it's target.
-                cast_spell_lh.target_id = self.select_spell_target(
-                    player_orders.order_target_lh,
-                    cast_spell_lh.default_target,
-                    player_orders.participant_id,
-                    match_data,
-                    search_alive_only=self.SPELL_TARGET_ALIVE_ONLY,
+                self.add_selected_spell(
+                    cast_spell_lh, player_orders.order_target_lh, [caster.lh_id], player_orders, match_data
                 )
-                cast_spell_lh.caster_id = player_orders.participant_id
-                cast_spell_lh.cast_turn = match_data.current_turn
-                caster = match_data.require_participant(cast_spell_lh.caster_id)
-                # Check if it should be made permanent.
-                # Permanency rule: one attempt. The order uses Permanency up once the hand casts a spell, even a spell
-                # that can't be made permanent. An order for a hand that casts no spell is ignored (it never gets here).
-                if (caster.affected_by_permanency(match_data.current_turn)) and (
-                    player_orders.make_spell_permanent == caster.lh_id
-                ):
-                    # Only some spells can be made permanent; the attempt is used up either way
-                    if cast_spell_lh.id in self.get_ids_spells_permanentable():
-                        cast_spell_lh.duration = match_data.DATA_PERMANENT_DURATION
-                    caster.effects[match_data.current_turn]['Permanency'] = 0
-                    match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
-                # Check if it should be made delayed
-                if (caster.affected_by_delay_effect(match_data.current_turn)) and (
-                    player_orders.delay_spell == caster.lh_id
-                ):
-                    cast_spell_lh.flags['delayed'] = True
-                    caster.set_delayed_spell(match_data.current_turn, cast_spell_lh)
-                    caster.effects[match_data.current_turn]['DelayEffect'] = 0
-                    match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectDelaySpell', actor_id=caster.id)
-                # Else add it to stack
-                else:
-                    self.add_spell_to_stack(cast_spell_lh)
-
-            # Repeat the same process for spell(s) selected from other hands.
             if cast_spell_rh:
-                cast_spell_rh.target_id = self.select_spell_target(
-                    player_orders.order_target_rh,
-                    cast_spell_rh.default_target,
-                    player_orders.participant_id,
-                    match_data,
-                    search_alive_only=self.SPELL_TARGET_ALIVE_ONLY,
+                self.add_selected_spell(
+                    cast_spell_rh, player_orders.order_target_rh, [caster.rh_id], player_orders, match_data
                 )
-                cast_spell_rh.caster_id = player_orders.participant_id
-                cast_spell_rh.cast_turn = match_data.current_turn
-                caster = match_data.require_participant(cast_spell_rh.caster_id)
-                if (caster.affected_by_permanency(match_data.current_turn)) and (
-                    player_orders.make_spell_permanent == caster.rh_id
-                ):
-                    # Only some spells can be made permanent; the attempt is used up either way
-                    if cast_spell_rh.id in self.get_ids_spells_permanentable():
-                        cast_spell_rh.duration = match_data.DATA_PERMANENT_DURATION
-                    caster.effects[match_data.current_turn]['Permanency'] = 0
-                    match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
-                if (caster.affected_by_delay_effect(match_data.current_turn)) and (
-                    player_orders.delay_spell == caster.rh_id
-                ):
-                    cast_spell_rh.flags['delayed'] = True
-                    caster.set_delayed_spell(match_data.current_turn, cast_spell_rh)
-                    caster.effects[match_data.current_turn]['DelayEffect'] = 0
-                    match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectDelaySpell', actor_id=caster.id)
-                else:
-                    self.add_spell_to_stack(cast_spell_rh)
-
-            # Repeat the same process for spell(s) selected from other hands.
             if cast_spell_bh:
-                caster = match_data.require_participant(cast_spell_bh.caster_id)
                 # For spells that end with BH, we assume that they are cast with LH and use orders from LH;
                 # This simplifies conflicting situations like SWWC/WSSC, CW/CW with diff hand orders, etc.
                 # This also pre-closes potential issues with BH monsters targeting, should they be introduced someday.
                 cast_spell_bh.used_hand = Actor.PLAYER_LEFT_HAND_ID
-                cast_spell_bh.target_id = self.select_spell_target(
+                self.add_selected_spell(
+                    cast_spell_bh,
                     player_orders.order_target_lh,
-                    cast_spell_bh.default_target,
-                    player_orders.participant_id,
+                    [caster.lh_id, caster.rh_id],
+                    player_orders,
                     match_data,
-                    search_alive_only=self.SPELL_TARGET_ALIVE_ONLY,
                 )
-                if (caster.affected_by_permanency(match_data.current_turn)) and (
-                    player_orders.make_spell_permanent == caster.rh_id
-                    or player_orders.make_spell_permanent == caster.lh_id
-                ):
-                    # Only some spells can be made permanent; the attempt is used up either way
-                    if cast_spell_bh.id in self.get_ids_spells_permanentable():
-                        cast_spell_bh.duration = match_data.DATA_PERMANENT_DURATION
-                    caster.effects[match_data.current_turn]['Permanency'] = 0
-                    match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
-                cast_spell_bh.caster_id = player_orders.participant_id
-                cast_spell_bh.cast_turn = match_data.current_turn
-                if (caster.affected_by_delay_effect(match_data.current_turn)) and (
-                    player_orders.delay_spell == caster.lh_id or player_orders.delay_spell == caster.rh_id
-                ):
-                    cast_spell_bh.flags['delayed'] = True
-                    caster.set_delayed_spell(match_data.current_turn, cast_spell_bh)
-                    caster.effects[match_data.current_turn]['DelayEffect'] = 0
-                    match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectDelaySpell', actor_id=caster.id)
-                else:
-                    self.add_spell_to_stack(cast_spell_bh)
+
+    def add_selected_spell(
+        self,
+        spell: Spell,
+        order_target_id: int,
+        hand_ids: list[int],
+        player_orders: 'DefaultOrder',
+        match_data: 'DefaultMatchData',
+    ) -> None:
+        """Set the target of a selected spell, apply Permanency and Delay Effect orders, and bank it or stack it.
+
+        Arguments:
+            spell (object): Spell instance, the spell selected for the hand(s)
+            order_target_id (int): target ID from the orders, -1 if none
+            hand_ids (list): IDs of the hand(s) that cast the spell; Permanency and Delay Effect orders name one of them
+            player_orders (object): DefaultOrder instance, orders of the caster
+            match_data (object): DefaultMatchData instance, match data
+        """
+        caster = match_data.require_participant(player_orders.participant_id)
+        spell.target_id = self.select_spell_target(
+            order_target_id,
+            spell.default_target,
+            caster.id,
+            match_data,
+            search_alive_only=self.SPELL_TARGET_ALIVE_ONLY,
+        )
+        spell.caster_id = caster.id
+        spell.cast_turn = match_data.current_turn
+        # Check if it should be made permanent.
+        # Permanency rule: one attempt. The order uses Permanency up once the hand casts a spell, even a spell
+        # that can't be made permanent. An order for a hand that casts no spell is ignored (it never gets here).
+        if caster.affected_by_permanency(match_data.current_turn) and player_orders.make_spell_permanent in hand_ids:
+            # Only some spells can be made permanent; the attempt is used up either way
+            if spell.id in self.get_ids_spells_permanentable():
+                spell.duration = match_data.DATA_PERMANENT_DURATION
+            caster.effects[match_data.current_turn]['Permanency'] = 0
+            match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectPermanency', actor_id=caster.id)
+        # Check if it should be made delayed
+        if caster.affected_by_delay_effect(match_data.current_turn) and player_orders.delay_spell in hand_ids:
+            spell.flags['delayed'] = True
+            caster.set_delayed_spell(match_data.current_turn, spell)
+            caster.effects[match_data.current_turn]['DelayEffect'] = 0
+            match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectDelaySpell', actor_id=caster.id)
+        # Else add it to stack
+        else:
+            self.add_spell_to_stack(spell)
 
     def check_delayed_spell_cast(self, match_orders: 'DefaultOrders', match_data: 'DefaultMatchData') -> None:
         """Put delayed spell in queue.
