@@ -2078,6 +2078,8 @@ def test_spell_16_amnesia_F_newsummon(available_spellbooks, match_spellbook, mat
     p2 = match_data.get_participant_by_id(2)
     assert (p1.hp == 15)
     assert (p2.hp == 15)
+    # Hands that may complete a summon next turn, for a viewer who sees everything (-1)
+    assert (match_data.spellbook_class().match_spell_pattern_monsters(match_data, -1) == [12, 22])
 
 
 def test_spell_16_amnesia_G_monster(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3339,14 +3341,16 @@ def test_spell_25_antispell_J_surrender(available_spellbooks, match_spellbook, m
 # Blindness
 
 
-def test_spell_26_blindness_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
-
+@pytest.mark.parametrize(("def_pov_id", "cast_visible"), [(0, False), (1, True), (2, True)])
+def test_spell_26_blindness_A_deftarget(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent, cast_visible):
+    """While TestFoe is blind, TestFoe's cast lines show to both players but not to an outsider (viewer 0)."""
     match_json_filename = os.path.join('tests_spellbinder', 'test_spell_26_blindness_A_deftarget.json')
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     p1 = match_data.get_participant_by_id(1, 0)
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.hp == 15)
     assert (p2.hp == 15)
+    assert (('TestFoe casts Cause Light Wounds at TestWarlock.' in match_data.log) == cast_visible)
 
 
 def test_spell_26_blindness_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3554,6 +3558,8 @@ def test_spell_27_invisibility_A_deftarget(available_spellbooks, match_spellbook
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.hp == 15)
     assert (p2.hp == 15)
+    # An outsider (viewer 0) does not see the gestures of an invisible participant
+    assert (match_data.get_gesture_filtered(1, 10, 1, pov_id=0) == '?')
 
 
 def test_spell_27_invisibility_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -4101,6 +4107,7 @@ def test_spell_29_delayeffect_L_nospell(available_spellbooks, match_spellbook, m
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     p1 = match_data.get_participant_by_id(1, 0)
     assert (p1.get_delayed_spell(match_data.current_turn) is not None)
+    assert ('Stored: Shield' in match_data.get_status_string_actor_by_id(1))
     # The banked Shield summons nothing: no banked summon ID is offered as a target
     spellbook = match_data.spellbook_class()
     assert (spellbook.get_ids_banked_summon_targets(match_data) == [])
@@ -5604,6 +5611,7 @@ def test_action_03_suicide(available_spellbooks, match_spellbook, match_id, matc
     p2 = match_data.get_participant_by_id(2, 0)
     assert (p1.is_alive == 1)
     assert (p2.is_alive == 0)
+    assert ('resultActorSuicides' in [e['str_code'] for e in match_data.match_log])
 
 
 def test_action_03_suicide_B_permanent_fear(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

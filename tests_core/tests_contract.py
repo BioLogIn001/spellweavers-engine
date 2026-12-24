@@ -72,6 +72,9 @@ def test_client_contract(available_spellbooks, match_spellbook, match_id, lang_c
     assert missing(participant, PARTICIPANT) == []
     assert missing(monster, MONSTER) == []
     assert all(set(SPELL_DEFINITION) <= d.keys() for d in spellbook.spell_definitions)
+    # The engine finds the methods of a spell by its code
+    methods = [p + d['code'] for d in spellbook.spell_definitions for p in ('cast_spell_', 'resolve_spell_')]
+    assert missing(spellbook, methods) == []
     assert 'delayed' in spellbook.spells[0].flags
 
     # Localisation tables clients load by name
