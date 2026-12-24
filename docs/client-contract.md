@@ -30,19 +30,38 @@ Clients load classes by name from the ruleset code (`Warlocks`, `Spellbinder`, �
    `participant_list` / `monster_list`. These methods give actors what the ruleset needs (e.g. `mindspell_effects`);
    constructing actor classes directly is not supported.
 4. `match_data.process_match_start()`.
-5. Each turn: parse and validate orders (`orders.validate_json_order`, `orders.parse_json_order`, appending to
-   `orders.orders`), check `orders.check_missing_orders(match_data)`, then
-   `match_data.process_match_turn(orders, spellbook)`.
+5. Each turn:
+   - Check each order with `orders.validate_json_order`. Parse only the orders that passed, with
+     `orders.parse_json_order`, and append them to `orders.orders`.
+   - The engine trusts `participantID`: check that the order comes from that player before passing it on. Orders a
+     player isn't entitled to give (another player's monster, a victim they didn't charm) are ignored.
+   - Append at most one order per participant and turn (with several, the first counts); to let a player change an
+     order, replace it in the list.
+   - When `orders.check_missing_orders(match_data)` returns an empty list, call
+     `match_data.process_match_turn(orders, spellbook)`.
+   - After the turn, if `match_data.get_match_status_ongoing()`, call
+     `match_data.set_current_turn(match_data.current_turn + 1)`: the engine does not move on by itself.
 6. Read results: `match_log`, `get_log_entries_by_turn`, `get_log_string_by_log_id`, `get_status_string_actor_by_id`,
    `turns_info`, `match_gestures`.
 
 ## Random results
 
 Random decisions (Confusion, random targets, monster pronouns, the order of monster names) are seeded, so a match
-replays with the same results. Pass a secret `match_seed` (an int) when creating `MatchData`, store it with the match,
-pass the same value every time the match data is rebuilt, and do not show it to players until the match is over. Without
-a seed (`None`, the default) the engine uses its old formula, which anyone who knows the match ID can recompute; use
-it only for matches created before seeds existed.
+replays with the same results. Pass a large, secret, random `match_seed` (an int, e.g. `secrets.randbits(63)`) when
+creating `MatchData`, store it with the match, pass the same value every time the match data is rebuilt, and do not show
+it to players until the match is over. Without a seed (`None`, the default) the engine uses its old formula, which
+anyone who knows the match ID can recompute; use it only for matches created before seeds existed.
+
+## What to show a viewer
+
+The engine's data holds everything, hidden information included. Keep `match_log`, `get_log_entries_by_turn`,
+`match_gestures`, `get_gesture`, `effects`, `states`, the orders and `match_seed` on the server. Show a viewer the
+results of `get_log_string_by_log_id` and `get_gesture_filtered` / `get_gesture_history` for their `pov_id`, and the
+status strings.
+
+- `get_log_string_by_log_id` hides gestures and cast lines the viewer can't see. Results always show, and may name the
+  spell (a miss or a reflection).
+- Status strings are the same for every viewer and include the banked spell.
 
 ## Order options
 
@@ -105,9 +124,9 @@ What to offer in an order form, read as the turn opens (match data processed up 
 **Monster:** `id`, `monster_type`, `controller_id`, `attack_id`, `summoner_id`, `summoner_hand_id`, `hp`, `is_alive`,
 `effects`, `states`, `turn_created`, `turn_destroyed`, `get_effects_template`, `get_states_template`, `set_actor_id`.
 
-**Banked spell** (`get_delayed_spell`, `states[turn]['delayed_spell']`): a dict with `id`, `notation` (the pattern it was
-cast with), `caster_id`, `orders_by_id`, `target_id`, `used_hand`, `cast_turn`, `duration`, `flags`. Plain values: store
-it as JSON with the other states, and put it back unchanged. The engine makes the spell from it when it is fired.
+**Banked spell** (`get_delayed_spell`, `states[turn]['delayed_spell']`): a dict with `id`, `notation` (the pattern it
+was cast with), `caster_id`, `orders_by_id`, `target_id`, `used_hand`, `cast_turn`, `duration`, `flags`. Plain values:
+store it as JSON with the other states, and put it back unchanged. The engine makes the spell from it when it is fired.
 
 ## Data formats
 
@@ -126,7 +145,8 @@ it as JSON with the other states, and put it back unchanged. The engine makes th
   the monster that hand summons this turn; a banked summon ID reaches the monster the participant's banked summon
   spell (Delay Effect) makes this turn; with no such monster, nobody. A spell banked at either holds that monster's
   ID, or 0, as its `target_id` once the turn's spells are cast. A monster's `summoner_hand_id` is the hand ID it was
-  summoned with, or its summoner's `banked_summon_id` for a fired banked summon.
+  summoned with, or its summoner's `banked_summon_id` for a fired banked summon. At most 9 participants, with IDs
+  from 1: a tenth one's hand IDs would be monster IDs (from 101).
 - **Gestures** (hand 1 = left, 2 = right): `get_gesture(participant_id, turn, hand)` returns the gesture as made, `''`
   if none. `get_gesture_filtered(participant_id, turn, hand, respect_antispell=True, respect_spaces=False, pov_id=-1)`
   returns it as a viewer sees it: `pov_id` -1 sees everything, 0 is the common view, a participant ID is that wizard's
@@ -135,9 +155,13 @@ it as JSON with the other states, and put it back unchanged. The engine makes th
   differ in which reading their rules use: where Paralysis or Amnesia (and in Spellbinder a permanent Charm Person)
   read the previous turn's gesture, Spellbinder reads the real one (`respect_antispell=False`) and Warlocks reads `-`
   (`respect_antispell=True`).
-- **Orders JSON:** the keys `parse_json_order` reads (`matchID`, `turnNum`, `participantID`, `gestureLH`, …).
+- **Orders JSON:** the keys `parse_json_order` reads (`matchID`, `turnNum`, `participantID`, `gestureLH`, …). IDs are
+  integers; the yes/no fields (`castDelayedSpell`, `commitSuicide`, `paralyzeOrders` values) take 1 or `true`.
 
 ## Not in the contract
 
 Everything else, including actor constructors, `require_*` lookups, `get_ids_spells_*`, and core's
 `NotImplementedError` stubs (those are the contract for *ruleset* authors, a separate audience).
+
+`spellweavers.engine.match_process_json` plays a match from a JSON file. It is a working example and a test tool, not
+part of the contract.
