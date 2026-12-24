@@ -16,6 +16,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 - An elemental that merges into a new one of the same type now records the turn it was destroyed (`turn_destroyed`), like any other destroyed monster; before, it stayed -1. Game results and log lines are unchanged. Both rulesets.
 - `get_gesture_filtered` returns an empty string for a participant with no gestures yet, before turn 1 is played; before, it raised a KeyError.
 
+### Changed
+- The log line for banking a spell (Delay Effect) names the spell: "*name* banks Shield for later." (new log code `effectDelaySpellNamed`). The spell was already public, in the player's status line; its target is still not shown. The old code `effectDelaySpell` keeps its text for logs stored before. The Delay Effect rules texts now say what is visible. Both rulesets.
+
 ## [2026.12.7] - 2026-12-19
 
 ### Rules

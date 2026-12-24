@@ -105,6 +105,8 @@ warlocks_text_strings_en = {
     'effectMindSpellCancel': '{targetname} shakes {pronoun1form3} head and regains control, as enchantments cancel each other out.',
 
     'effectPermanency': '{name} attempts to make a spell permanent!',
+    'effectDelaySpellNamed': '{name} banks {spellname} for later.',
+    # No longer logged. Kept for the stored logs of matches played before the line named the spell.
     'effectDelaySpell': '{name} banks a spell for later.',
 
     # Resist elem attacks

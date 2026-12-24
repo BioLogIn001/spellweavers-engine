@@ -1191,7 +1191,9 @@ class DefaultSpellBook(SpellBook):
             spell.flags['delayed'] = True
             caster.set_delayed_spell(match_data.current_turn, spell)
             caster.effects[match_data.current_turn]['DelayEffect'] = 0
-            match_data.add_log_entry(match_data.LOG_SHIELDS, 'effectDelaySpell', actor_id=caster.id)
+            match_data.add_log_entry(
+                match_data.LOG_SHIELDS, 'effectDelaySpellNamed', actor_id=caster.id, spell_id=spell.id
+            )
         # Else add it to stack
         else:
             self.add_spell_to_stack(spell)
