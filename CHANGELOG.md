@@ -9,6 +9,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ### Fixed
 - `validate_json_order` and `parse_json_order` no longer raise on malformed number strings: characters such as a superscript two, which Python counts as digits but can't convert, or strings thousands of digits long. A string of more than 9 digits, or with such a character, is now treated like any other invalid value. A gesture must be exactly one valid gesture; before, a longer string was read by its first character.
+- An elemental that merges into a new one of the same type now records the turn it was destroyed (`turn_destroyed`), like any other destroyed monster; before, it stayed -1. Game results and log lines are unchanged. Both rulesets.
+- `get_gesture_filtered` returns an empty string for a participant with no gestures yet, before turn 1 is played; before, it raised a KeyError.
 
 ## [2026.12.7] - 2026-12-19
 

@@ -653,31 +653,19 @@ class MatchData(Generic[P, M]):
 
         Match end is triggered and match status is updated if all alive players belong to the same team.
         """
-        # Make a list to flag teams still present in the match
-        # max 8 teams, tlist[0] and tlist[9] are placeholders
-        tlist = [0] * self.DATA_HAND_ID_OFFSET
-        for p in self.participant_list:
-            if p.is_alive:
-                tlist[p.team_id] = 1
+        teams_alive = {p.team_id for p in self.participant_list if p.is_alive}
 
         # If more than one team left, do nothing.
 
-        # If only one team left, get team ID, then get participant names,
-        # and log names of all participants (even dead) of the team.
-        if sum(tlist) == 1:
-            team_won = -1
-            for i in range(len(tlist)):
-                if tlist[i] == 1:
-                    team_won = i
-                    break
-            if team_won >= 0:
-                for p in self.participant_list:
-                    if p.team_id == team_won:
-                        self.add_log_entry(self.LOG_VICTORY_AND_DRAW, 'resultActorVictorious', actor_id=p.id)
+        # If only one team left, log names of all participants (even dead) of the team.
+        if len(teams_alive) == 1:
+            for p in self.participant_list:
+                if p.team_id in teams_alive:
+                    self.add_log_entry(self.LOG_VICTORY_AND_DRAW, 'resultActorVictorious', actor_id=p.id)
             self.set_match_status_finished()
 
         # If no teams left, declare a draw.
-        elif sum(tlist) == 0:
+        elif not teams_alive:
             self.add_log_entry(self.LOG_VICTORY_AND_DRAW, 'resultDraw')
             self.set_match_status_finished()
 

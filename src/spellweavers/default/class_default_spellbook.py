@@ -1808,12 +1808,10 @@ class DefaultSpellBook(SpellBook):
                 monster_type == match_data.MONSTER_TYPE_FIREELEM and fire_elemental_exists
             ):  # there are previous fire elems
                 for e in fire_elemental_ids:
-                    elem = match_data.require_monster(e)
-                    elem.destroy_now()
+                    match_data.set_destroy_monster_now_by_id(e)
             if monster_type == match_data.MONSTER_TYPE_ICEELEM and ice_elemental_exists:  # there are previous ice elems
                 for e in ice_elemental_ids:
-                    elem = match_data.require_monster(e)
-                    elem.destroy_now()
+                    match_data.set_destroy_monster_now_by_id(e)
 
             # Request and set ID
             monster_id = match_data.get_next_monster_id()

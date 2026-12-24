@@ -76,6 +76,8 @@ def test_client_contract(available_spellbooks, match_spellbook, match_id, lang_c
     methods = [p + d['code'] for d in spellbook.spell_definitions for p in ('cast_spell_', 'resolve_spell_')]
     assert missing(spellbook, methods) == []
     assert 'delayed' in spellbook.spells[0].flags
+    # Before turn 1 is played there are no gestures to show
+    assert match_data.get_gesture_filtered(participant.id, 1, 1) == ''
 
     # Localisation tables clients load by name
     loc = 'spellweavers.' + spellbook_code.lower() + '.loc_' + spellbook_code.lower()

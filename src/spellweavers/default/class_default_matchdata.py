@@ -569,7 +569,8 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
                 for a turn without gestures '' (' ' if respect_spaces, '-' if also antispelled and respect_antispell)
         """
         g = ''
-        if turn_num in self.match_gestures[participant_id]:
+        # Before turn 1 is played, no participant has gestures yet
+        if turn_num in self.match_gestures.get(participant_id, {}):
             print_flag = self.check_gesture_visibility(turn_num, participant_id, pov_id)
             # Output gestures respecting visibility
             if print_flag:

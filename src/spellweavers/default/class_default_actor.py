@@ -62,7 +62,7 @@ class DefaultActor(Actor):
         for i in range(self.turn_created, turn_num + 2):
             self.init_effects_and_states(i)
         # We also need to dump hp into states[0], since we do not do EOT maintenance for turn 0
-        if turn_num == 1:
+        if 0 in self.states:
             self.states[0]['hp'] = self.hp
         self.permanent_duration = permanent_duration
 
@@ -760,10 +760,6 @@ class DefaultMonster(DefaultActor, Monster):
             'fireballed': 0,
             'risenfromdead': 0,
         }
-
-    def destroy_now(self) -> None:
-        """Destroy monster immediately."""
-        self.is_alive = False
 
     def set_destroy_before_attack(self) -> None:
         """Flag monster to be destroyed this turn before attack phase."""
