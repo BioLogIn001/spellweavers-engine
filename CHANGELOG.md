@@ -18,6 +18,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 - `get_gesture_filtered` returns an empty string for a participant with no gestures yet, before turn 1 is played; before, it raised a KeyError.
 
 ### Changed
+- `spellweavers_rungame.py`: `-h` lists the options, and `-s` (the ruleset) is optional, 1 (Warlocks) by default. A bad value or a missing file now stops with a message; before, a bad `-p`, `-pov` or `-l` was silently replaced by the default. The options themselves are unchanged.
 - The log line for banking a spell (Delay Effect) names the spell: "*name* banks Shield for later." (new log code `effectDelaySpellNamed`). The spell was already public, in the player's status line; its target is still not shown. The old code `effectDelaySpell` keeps its text for logs stored before. The Delay Effect rules texts now say what is visible. Both rulesets.
 
 ## [2026.12.7] - 2026-12-19

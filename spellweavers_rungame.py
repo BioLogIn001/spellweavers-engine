@@ -1,18 +1,7 @@
-import sys
+import argparse
 from pathlib import Path
 
 from spellweavers.engine import match_process_json
-
-
-def parse_args() -> dict:
-    args: dict = {}
-    for arg in sys.argv[1:]:
-        (k, v) = arg.split("=", 1)
-        if not k or not v:
-            continue
-        args |= {k: v}
-    return args
-
 
 if __name__ == '__main__':
     DEFAULT_MATCH_ID = 123456
@@ -42,60 +31,56 @@ if __name__ == '__main__':
         ],
     }
 
-    args = parse_args()
+    parser = argparse.ArgumentParser(description='Play one game from a JSON file with orders and print its log.')
+    parser.add_argument('-f', required=True, metavar='FILE', help='JSON file with orders')
+    parser.add_argument(
+        '-s',
+        type=int,
+        default=1,
+        choices=available_spellbooks,
+        help='ruleset: 1 Warlocks, 2 Spellbinder (default: %(default)s)',
+    )
+    parser.add_argument(
+        '-p',
+        type=int,
+        default=2,
+        choices=match_players_init_template,
+        help='number of players (default: %(default)s)',
+    )
+    parser.add_argument(
+        '-pov',
+        type=int,
+        default=-1,
+        metavar='ID',
+        help='whose view of the log to print: a participant ID, 0 for the common view, '
+        '-1 to see everything (default: %(default)s)',
+    )
+    parser.add_argument(
+        '-m',
+        type=int,
+        default=DEFAULT_MATCH_ID,
+        metavar='MATCH_ID',
+        help='match ID, the same as in the orders (default: %(default)s)',
+    )
+    parser.add_argument('-seed', type=int, help='seed for random decisions (default: none)')
+    parser.add_argument('-l', default='en', choices=supported_locales, help='language (default: %(default)s)')
+    parser.add_argument('-silent', type=int, default=0, choices=[0, 1], help='1 prints nothing (default: %(default)s)')
+    args = parser.parse_args()
 
-    if '-f' in args:
-        match_json_filename = args['-f']
-    else:
-        raise Exception('Filename not submitted')
-    filepath = Path(match_json_filename)
-    if not filepath.is_file():
-        raise Exception('File does not exist')
+    if not Path(args.f).is_file():
+        parser.error(f'file not found: {args.f}')
+    if args.pov not in range(-1, args.p + 1):
+        parser.error(f'argument -pov: must be from -1 to {args.p}, the number of players')
 
-    if '-m' in args:
-        match_id = int(args['-m'])
-    else:
-        match_id = DEFAULT_MATCH_ID
+    spellbook_code = available_spellbooks[args.s]['code']
+    match_players_init = match_players_init_template[args.p]
 
-    if '-seed' in args:
-        match_seed: int | None = int(args['-seed'])
-    else:
-        match_seed = None
+    match_data = match_process_json(args.m, spellbook_code, match_players_init, args.f, args.seed)
 
-    if '-s' in args and int(args['-s']) in available_spellbooks:
-        match_spellbook = int(args['-s'])
-        spellbook_code = available_spellbooks[match_spellbook]['code']
-    else:
-        raise Exception('Spellbook not submitted')
+    match_data.match_init_output(spellbook_code, args.l)
+    match_data.log_match_history(args.pov)
+    match_data.log_actor_statuses(args.pov)
 
-    if '-l' in args and args['-l'] in supported_locales:
-        lang_code = args['-l']
-    else:
-        lang_code = 'en'
-
-    if '-p' in args and int(args['-p']) in match_players_init_template:
-        player_count = int(args['-p'])
-    else:
-        player_count = 2
-    match_players_init = match_players_init_template[player_count]
-
-    if '-pov' in args and int(args['-pov']) in range(-1, player_count + 1):
-        pov_id = int(args['-pov'])
-    else:
-        pov_id = -1
-
-    # Expects 0 or 1
-    if '-silent' in args:
-        stay_silent = bool(int(args['-silent']))
-    else:
-        stay_silent = False
-
-    match_data = match_process_json(match_id, spellbook_code, match_players_init, match_json_filename, match_seed)
-
-    match_data.match_init_output(spellbook_code, lang_code)
-    match_data.log_match_history(pov_id)
-    match_data.log_actor_statuses(pov_id)
-
-    if not stay_silent:
+    if not args.silent:
         for ss in match_data.log:
             print(ss)
