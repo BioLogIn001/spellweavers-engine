@@ -2,7 +2,7 @@
 
 Requires Python 3.12 or newer; no other dependencies. Rulesets included: Warlocks (RavenBlack's Warlocks, ParaFC Maladroit) and Spellbinder (Bartle's original rules).
 
-**Use it in another project:** install a release from GitHub, updating the version as necessary: `pip install git+https://github.com/BioLogIn001/spellweavers-engine.git@v2026.12.7`. [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
+**Use it in another project:** install a release from GitHub, updating the version as necessary: `pip install git+https://github.com/BioLogIn001/spellweavers-engine.git@v2026.12.8`. [CHANGELOG.md](CHANGELOG.md) lists what changed in each release.
 
 **Build a client:** [docs/client-contract.md](docs/client-contract.md) describes how to run a match and what the engine guarantees. `match_process_json()` in [src/spellweavers/engine.py](src/spellweavers/engine.py) is a short working example: it plays a whole match from a JSON file. To test how your client stores matches, install the companion package spellweavers-testgames from the same tag (see [testgames/README.md](testgames/README.md)).
 
