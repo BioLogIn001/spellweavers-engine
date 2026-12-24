@@ -193,9 +193,6 @@ class MatchData(Generic[P, M]):
         Returns:
             string: localized unformatted string if the code is found, empty string otherwise
         """
-        # Debug
-        # if code not in self.text_strings:
-        #     raise NameError('Missing Loc String ' + code + '!')
         return self.text_strings.get(code, '')
 
     def get_gesture(self, participant_id: int, turn_num: int, hand: int) -> str:
@@ -498,7 +495,7 @@ class MatchData(Generic[P, M]):
         return monster
 
     def get_monster_by_turn_and_hand(self, turn_num: int, hand_id: int, search_alive_only: bool = True) -> M | None:
-        """Return a monster that must exist (an ID taken from the monster list).
+        """Return the monster summoned on the given turn with the given hand.
 
         This is used if the monster is summoned this turn, and it was originally targeted by hand ID
         (or by banked summon ID, for the monster a fired banked summon makes).
@@ -509,7 +506,7 @@ class MatchData(Generic[P, M]):
             search_alive_only (bool, optional): flag to search only for alive actors or for all actors.
 
         Returns:
-            object: An instance of a SpellBook-specific subclass of Monster class.
+            object: An instance of a SpellBook-specific subclass of Monster class, or None if there is none.
         """
         for m in self.monster_list:
             if (m.summoner_hand_id == hand_id) and (m.turn_created == turn_num):
@@ -605,24 +602,6 @@ class MatchData(Generic[P, M]):
                 if m is not None:
                     m.set_destroy_eot()
                 return
-
-    def set_gestures(self, participant_id: int, turn_num: int, gesture_lh: str, gesture_rh: str) -> None:
-        """Save gestures made by participant_id on turn_num.
-        99% of time you need to use add_gestures() instead, unless you really need to modify previously added gestures.
-
-        Arguments:
-            participant_id (int): participant ID
-            turn_num (int): turn number
-            gesture_lh (string): left hand gesture
-            gesture_rh (string): right hand gesture
-        """
-        g = {
-            'gLH': gesture_lh,
-            'gRH': gesture_rh,
-        }
-
-        if participant_id in self.match_gestures:
-            self.match_gestures[participant_id].update({turn_num: g})
 
     def kill_monsters_before_attack(self) -> None:
         """Set is_alive to False for monsters marked to be destroyed before attack phase."""

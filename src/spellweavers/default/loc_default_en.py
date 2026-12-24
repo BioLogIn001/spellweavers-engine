@@ -106,7 +106,6 @@ default_text_strings_en = {
     'resultActorSurrenders': '{name} surrenders.',
     'resultActorSuicides': "{name} stops {pronoun1form3} heart through force of will alone.",
     'resultActorVictorious': '{name} is victorious!',
-    # 'resultTeamVictorious': 'Team of {tmpstr} is victorious!',
     'resultDraw': 'No wizards remaining. An ignominious end to a battle.',
 
     'effectParalysis1': "{targetname}'s {handname} is paralyzed.",
@@ -114,7 +113,6 @@ default_text_strings_en = {
     'effectAmnesia1': "{targetname} can't remember what happened, and makes the same gestures as last round!",
     'effectAmnesia2': "{name} attempts to attack {pronoun1form3} previous target.",
     'effectFear1': "{targetname} quakes in fear!",
-    # 'effectFear2': "{name} is too scared to attack.",
     'effectFear3': "Fear has no effect on {name}.",
     'effectConfusion1': "{name} confusedly makes the wrong gesture with {pronoun1form3} {handname}.",
     'effectConfusion2': "{name} makes a confused gesture, but luckily it's what {pronoun1form1} intended anyway!",

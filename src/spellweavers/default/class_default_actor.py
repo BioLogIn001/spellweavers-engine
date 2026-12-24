@@ -64,8 +64,6 @@ class DefaultActor(Actor):
         self.gender = gender
         self.effects: dict[int, dict] = {}
         self.states: dict[int, dict] = {}
-        # self.effects: dict[int, dict[str, int]] = {}
-        # self.states: dict[int, dict[str, int | bool | BankedSpell | None]] = {}
 
         # Attack type and damage (for stabs)
         self.attack_all = attack_all
@@ -101,22 +99,6 @@ class DefaultActor(Actor):
             turn_num (int): turn number
         """
         self.effects[turn_num] = self.get_effects_template()
-
-    def decrease_effect(self, effect_name: str, turn_num: int) -> None:
-        """Decrease the current value of a requested effect.
-
-        Decrease value by one, if the effect existed and not permanent
-
-        Arguments:
-            effect_name (string): effect code for self.effects
-            turn_num (int): turn number
-        """
-        if effect_name in self.effects[turn_num]:
-            if (
-                self.effects[turn_num][effect_name] != self.permanent_duration
-                and self.effects[turn_num][effect_name] > 0
-            ):
-                self.effects[turn_num][effect_name] -= 1
 
     def remove_enchantments(self, turn_num: int) -> None:
         """Reset effects that are affected by Remove Enchantment spell.
@@ -542,7 +524,6 @@ class DefaultParticipant(DefaultActor, Participant):
         self.name = player_name
 
         # Flags for current turn
-        self.state_surrender = False
         self.destroy_eot = False
 
     def get_effects_template(self) -> dict:
@@ -617,22 +598,6 @@ class DefaultParticipant(DefaultActor, Participant):
         self.lh_id = self.id * offset + Actor.PLAYER_LEFT_HAND_ID
         self.rh_id = self.id * offset + Actor.PLAYER_RIGHT_HAND_ID
         self.banked_summon_id = self.id * offset + Actor.PLAYER_BANKED_SUMMON_ID
-
-    def get_lh_id(self) -> int:
-        """Get ID of participant's LH.
-
-        Returns:
-            int: left hand ID
-        """
-        return self.lh_id
-
-    def get_rh_id(self) -> int:
-        """Get ID of participant's RH.
-
-        Returns:
-            int: right hand ID
-        """
-        return self.rh_id
 
     def set_destroy_eot(self) -> None:
         """Set flag to destroy participant at the end of this turn."""

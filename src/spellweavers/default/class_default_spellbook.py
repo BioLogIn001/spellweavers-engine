@@ -245,17 +245,6 @@ class DefaultSpellBook(SpellBook):
                 ids.append(p.banked_summon_id)
         return ids
 
-    def get_ids_mindspells(self) -> list[int]:
-        """Return a list of spell IDs that are considered mind spells.
-
-        Mind spells:
-            Paralysis, Amnesia, Fear, Confusion, Charm Monster, Charm Person
-
-        Returns:
-            list: IDs of spells
-        """
-        return self.get_ids_spells_by_tag('mindspell')
-
     def get_ids_spells_storms(self) -> list[int]:
         """Return a list of spell IDs that are considered storms.
 
@@ -361,7 +350,7 @@ class DefaultSpellBook(SpellBook):
 
                 # Check participant for mindspells
                 if self.is_paralysis_acting(match_data, p):
-                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
+                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.lh_id:
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Otherwise the right hand, as in determine_gestures (also for a hand that isn't the victim's)
                     else:
@@ -411,7 +400,7 @@ class DefaultSpellBook(SpellBook):
                             pronoun_owner_id=p.id,
                         )
                 if self.is_charm_person_acting(match_data, p):
-                    if p.states[match_data.current_turn]['charmed_hand_id'] == p.get_lh_id():
+                    if p.states[match_data.current_turn]['charmed_hand_id'] == p.lh_id:
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Otherwise the right hand (determine_gestures stores one of the victim's hands)
                     else:
@@ -764,7 +753,6 @@ class DefaultSpellBook(SpellBook):
 
             order = match_orders.search_orders(match_data.match_id, match_data.current_turn, participant_id)
             if order is None:
-                # raise Exception('No orders = no gestures')
                 continue
             gesture_lh = order.gesture_lh
             gesture_rh = order.gesture_rh
@@ -794,10 +782,10 @@ class DefaultSpellBook(SpellBook):
                             # No paralyze order for this victim: the right hand is paralyzed
                             p.states[match_data.current_turn]['paralyzed_hand_id'] = p.rh_id
                     # The paralyzed hand shows the Paralysis outcome of its last gesture (get_gesture_repeated)
-                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
+                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.lh_id:
                         prev_gesture = self.get_gesture_repeated(match_data, p, Actor.PLAYER_LEFT_HAND_ID)
                         gesture_lh = self.effect_paralysis(prev_gesture)
-                    # elif paralyzeHandID == p.get_rh_id():
+                    # Right hand
                     else:
                         prev_gesture = self.get_gesture_repeated(match_data, p, Actor.PLAYER_RIGHT_HAND_ID)
                         gesture_rh = self.effect_paralysis(prev_gesture)
@@ -1086,7 +1074,6 @@ class DefaultSpellBook(SpellBook):
         for participant_id in match_data.get_ids_participants_active():
             player_orders = match_orders.search_orders(match_data.match_id, match_data.current_turn, participant_id)
             if player_orders is None:
-                # raise Exception('No orders = no spells for stack')
                 continue
             cast_spell_lh = None
             cast_spell_rh = None
@@ -1218,7 +1205,6 @@ class DefaultSpellBook(SpellBook):
         for participant_id in match_data.get_ids_participants_active():
             player_orders = match_orders.search_orders(match_data.match_id, match_data.current_turn, participant_id)
             if player_orders is None:
-                # raise Exception('No orders = no delayed spells')
                 continue
             if player_orders.cast_delayed_spell:
                 caster = match_data.require_participant(participant_id)
@@ -2705,7 +2691,6 @@ class DefaultSpellBook(SpellBook):
 
     def resolve_spell_fire_storm(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
 
-        # target = match_data.get_actor_by_id(spell.target_id)
         match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castFireStormResolved', actor_id=spell.caster_id)
         for p in match_data.participant_list:
             if p.is_alive:
@@ -2767,7 +2752,6 @@ class DefaultSpellBook(SpellBook):
 
     def resolve_spell_ice_storm(self, spell: Spell, match_data: 'DefaultMatchData') -> None:
 
-        # target = match_data.get_actor_by_id(spell.target_id)
         match_data.add_log_entry(match_data.LOG_DAMAGE_AND_POISON, 'castIceStormResolved', actor_id=spell.caster_id)
         for p in match_data.participant_list:
             if p.is_alive:

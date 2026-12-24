@@ -1205,7 +1205,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         second for hasted monsters and third for timestopped monsters.
 
         Arguments:
-            phase_type (int): {1: Normal monsters; 2: Hasted monsters; 3: Timestopped monsters}
+            phase_type (int): monsters that attack: TURN_TYPE_NORMAL, TURN_TYPE_HASTED or TURN_TYPE_TIMESTOPPED
         """
         # Skip attack phase entirely if turn is for timestopped or hasted participants
         # Note that a monster summoned during timestopped turn would not attack as well.
@@ -1385,16 +1385,16 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         self.give_attack_orders(match_orders)
 
         # Step 2.3 - regular monster attacks
-        self.attack_phase(1)
+        self.attack_phase(self.TURN_TYPE_NORMAL)
 
         # Step 2.4 - stabs
         self.check_stabs(match_orders)
 
         # Step 2.5 - hasted monster attacks
-        self.attack_phase(2)
+        self.attack_phase(self.TURN_TYPE_HASTED)
 
         # Step 2.6 - timestopped monster attacks
-        self.attack_phase(3)
+        self.attack_phase(self.TURN_TYPE_TIMESTOPPED)
 
     def process_turn_phase_cleanup(self, match_orders: 'DefaultOrders') -> None:
         """Process turn phase 3 - clean-up.

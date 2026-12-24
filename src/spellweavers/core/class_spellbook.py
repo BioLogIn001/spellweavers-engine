@@ -218,11 +218,7 @@ class SpellBook:
         return target_id
 
     def clear_stack(self) -> None:
-        """Clear stack and heaps. To be called between turns.
-
-        This placeholder is unlikely to be used after switching to web version,
-        but we need this for JSON-fed version of engine.
-        """
+        """Clear the stack and the matched spells. Called at the start of each turn."""
         self.stack = []
         self.possible_spells_lh = []
         self.possible_spells_rh = []
@@ -450,13 +446,16 @@ class SpellBook:
         return spells
 
     def get_id_spell_by_code(self, code: str) -> int:
-        """Search spellbook for spells with matching code.
+        """Search spellbook for the spell with matching code.
 
         Arguments:
             code (str): code to search for
 
         Returns:
-            list: a list, consisting of a single spell ID with a matching code, raises exception on missing spell code.
+            int: spell ID
+
+        Raises:
+            LookupError: if no spell has this code
         """
         for k in self.spell_definitions:
             if k['code'] == code:

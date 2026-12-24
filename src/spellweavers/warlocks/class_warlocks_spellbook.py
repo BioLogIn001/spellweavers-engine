@@ -170,7 +170,7 @@ class WarlocksSpellBook(DefaultSpellBook):
 
                 # Check participant for mindspells
                 if self.is_paralysis_acting(match_data, p):
-                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
+                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.lh_id:
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Otherwise the right hand, as in determine_gestures (also for a hand that isn't the victim's)
                     else:
@@ -191,7 +191,7 @@ class WarlocksSpellBook(DefaultSpellBook):
                         match_data.LOG_MINDSPELLS, 'effectMaladroitness1', actor_id=p.id, target_id=p.id
                     )
                 if self.is_charm_person_acting(match_data, p):
-                    if p.states[match_data.current_turn]['charmed_hand_id'] == p.get_lh_id():
+                    if p.states[match_data.current_turn]['charmed_hand_id'] == p.lh_id:
                         hand_type = Actor.PLAYER_LEFT_HAND_ID
                     # Otherwise the right hand (determine_gestures stores one of the victim's hands)
                     else:
@@ -314,7 +314,6 @@ class WarlocksSpellBook(DefaultSpellBook):
 
             order = match_orders.search_orders(match_data.match_id, match_data.current_turn, participant_id)
             if order is None:
-                # raise Exception('No orders = no gestures')
                 continue
             gesture_lh = order.gesture_lh
             gesture_rh = order.gesture_rh
@@ -342,10 +341,10 @@ class WarlocksSpellBook(DefaultSpellBook):
                             # No paralyze order for this victim: the right hand is paralyzed
                             p.states[match_data.current_turn]['paralyzed_hand_id'] = p.rh_id
                     # The paralyzed hand shows the Paralysis outcome of its last gesture (get_gesture_repeated)
-                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.get_lh_id():
+                    if p.states[match_data.current_turn]['paralyzed_hand_id'] == p.lh_id:
                         prev_gesture = self.get_gesture_repeated(match_data, p, Actor.PLAYER_LEFT_HAND_ID)
                         gesture_lh = self.effect_paralysis(prev_gesture)
-                    # elif paralyzeHandID == p.get_rh_id():
+                    # Right hand
                     else:
                         prev_gesture = self.get_gesture_repeated(match_data, p, Actor.PLAYER_RIGHT_HAND_ID)
                         gesture_rh = self.effect_paralysis(prev_gesture)
