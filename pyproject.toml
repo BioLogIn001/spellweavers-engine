@@ -17,7 +17,7 @@ Changelog = "https://github.com/BioLogIn001/spellweavers-engine/blob/main/CHANGE
 Issues = "https://github.com/BioLogIn001/spellweavers-engine/issues"
 
 [dependency-groups]
-dev = ["pytest", "mypy", "ruff==0.17.3"]
+dev = ["pytest", "mypy==2.5.0", "ruff==0.17.3"]
 
 [tool.pytest.ini_options]
 python_files = ["tests_*.py"]

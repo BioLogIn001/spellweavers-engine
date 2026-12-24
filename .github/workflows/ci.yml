@@ -18,7 +18,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
       - run: python -m pip install --group dev
-      - run: python -m pip install -e .
+      - run: python -m pip install .  # not -e: the tests run on the package as others install it
       - run: pytest
 
   lint:
