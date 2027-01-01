@@ -20,6 +20,15 @@ class SpellDefinition(TypedDict):
     effect: NotRequired[str]
 
 
+class PatternProgress(TypedDict):
+    """A pattern that a hand has started, as far as a viewer can tell."""
+
+    id: int  # spell ID
+    notation: str  # the pattern, as in spell_definitions
+    gestures_made: int  # how many of its first gestures the hand has just made
+    gestures_hidden: int  # how many of those the viewer can't see
+
+
 class Spell:
     """Base class for Spells."""
 
@@ -330,6 +339,67 @@ class SpellBook:
             if needed != '.' and shown not in (needed, '?'):
                 return False
         return True
+
+    def get_pattern_progress(
+        self, match_data: 'MatchData', participant_id: int, pov_id: int
+    ) -> tuple[list[PatternProgress], list[PatternProgress]]:
+        """Return the patterns each hand of a participant has started, as far as the viewer can tell.
+
+        A pattern is started if the hand's last gestures are its first ones, and at least one gesture is still to come.
+
+        Arguments:
+            match_data (object): an instance of Spellbook-specific MatchData-inherited class, match data
+            participant_id (int): ID of the participant who makes the gestures
+            pov_id (int): ID of participant to output for
+
+        Returns:
+            tuple: two lists (left hand, right hand) of PatternProgress, one for each started pattern,
+                in the order of the spell table
+        """
+        gestures_lh_reversed = match_data.get_gesture_history_reversed_for_matching(
+            participant_id, Actor.PLAYER_LEFT_HAND_ID, self.MAX_SPELL_LENGTH, pov_id
+        )
+        gestures_rh_reversed = match_data.get_gesture_history_reversed_for_matching(
+            participant_id, Actor.PLAYER_RIGHT_HAND_ID, self.MAX_SPELL_LENGTH, pov_id
+        )
+        progress_lh = self.get_pattern_progress_hand(gestures_lh_reversed, gestures_rh_reversed)
+        progress_rh = self.get_pattern_progress_hand(gestures_rh_reversed, gestures_lh_reversed)
+        return progress_lh, progress_rh
+
+    def get_pattern_progress_hand(self, mainhand_reversed: str, offhand_reversed: str) -> list[PatternProgress]:
+        """Return the patterns one hand has started, see get_pattern_progress.
+
+        Arguments:
+            mainhand_reversed (str): the gestures of this hand, the latest first, '?' for a hidden gesture
+            offhand_reversed (str): the gestures of the other hand, the same way
+
+        Returns:
+            list: PatternProgress of each started pattern
+        """
+        progress: list[PatternProgress] = []
+        for spell in self.spells:
+            for pattern in spell.patterns:
+                # Look for the longest beginning of the pattern first
+                for gestures_made in range(pattern['length'] - 1, 0, -1):
+                    # The patterns are reversed, so we remove the gestures still to come from the start
+                    gestures_left = pattern['length'] - gestures_made
+                    mainhand_match = self.is_pattern_possible(
+                        pattern['mainhand_reversed'][gestures_left:], mainhand_reversed
+                    )
+                    offhand_match = self.is_pattern_possible(
+                        pattern['offhand_reversed'][gestures_left:], offhand_reversed
+                    )
+                    if mainhand_match and offhand_match:
+                        progress.append(
+                            {
+                                'id': spell.id,
+                                'notation': pattern['notation'],
+                                'gestures_made': gestures_made,
+                                'gestures_hidden': mainhand_reversed[:gestures_made].count('?'),
+                            }
+                        )
+                        break
+        return progress
 
     def match_spell_pattern_monsters(self, match_data: 'MatchData', pov_id: int) -> list[int]:
         """Check hands of alive participants for potential summons, as far as the viewer can tell.

@@ -56,8 +56,8 @@ anyone who knows the match ID can recompute; use it only for matches created bef
 
 The engine's data holds everything, hidden information included. Keep `match_log`, `get_log_entries_by_turn`,
 `match_gestures`, `get_gesture`, `effects`, `states`, the orders and `match_seed` on the server. Show a viewer the
-results of `get_log_string_by_log_id` and `get_gesture_filtered` / `get_gesture_history` for their `pov_id`, and the
-statuses (`get_status_actor_by_id`, or the status lines made from them).
+results of `get_log_string_by_log_id`, `get_gesture_filtered` / `get_gesture_history` and `get_pattern_progress` for
+their `pov_id`, and the statuses (`get_status_actor_by_id`, or the status lines made from them).
 
 - `get_log_string_by_log_id` hides gestures and cast lines the viewer can't see. Results always show, and may name the
   spell (a miss or a reflection).
@@ -113,7 +113,7 @@ What to offer in an order form, read as the turn opens (match data processed up 
 
 **SpellBook:** `spellbook_code`, `SPELL_TARGET_ALIVE_ONLY`, `valid_gestures`, `valid_gestures_feared`,
 `valid_spell_ids`, `spell_definitions`, `match_spell_pattern_monsters`, `get_ids_banked_summon_targets`,
-`get_paralysis_victims`, `get_charm_person_victims`, `get_gesture_options`.
+`get_paralysis_victims`, `get_charm_person_victims`, `get_gesture_options`, `get_pattern_progress`.
 
 **Orders:** `orders`, `parse_json_order`, `validate_json_order`, `check_missing_orders`.
 **Order** fields: `match_id`, `turn_num`, `participant_id`, `gesture_lh`, `gesture_rh`, `order_spell_lh`,
@@ -166,6 +166,18 @@ store it as JSON with the other states, and put it back unchanged. The engine ma
   differ in which reading their rules use: where Paralysis or Amnesia (and in Spellbinder a permanent Charm Person)
   read the previous turn's gesture, Spellbinder reads the real one (`respect_antispell=False`) and Warlocks reads `-`
   (`respect_antispell=True`).
+- **Pattern progress:** `spellbook.get_pattern_progress(match_data, participant_id, pov_id)` returns the patterns each
+  hand of a participant has started, as the viewer sees it: a pair of lists (left hand, right hand), ready for JSON. A
+  pattern is started if the hand's last gestures are its first ones and at least one gesture is still to come. Each
+  started pattern is a dict, in the order of the spell table:
+  - `id`, `notation`: the spell ID and the pattern, as in `spell_definitions`. A lowercase gesture is made with both
+    hands, so its length is the number of gestures the hand makes;
+  - `gestures_made`: how many of the pattern's first gestures the hand has just made (the most that fit);
+  - `gestures_hidden`: how many of those the viewer can't see. A hidden gesture can be any gesture, so it always fits:
+    after one hidden gesture nearly every pattern is started. What to show is up to the client.
+
+  Patterns not started are left out. An Anti-Spell starts the hands afresh; turns without gestures (another
+  participant's hasted or time-stopped turn) don't count. Both lists are empty for a dead participant.
 - **Orders JSON:** the keys `parse_json_order` reads (`matchID`, `turnNum`, `participantID`, `gestureLH`, …). IDs are
   integers; the yes/no fields (`castDelayedSpell`, `commitSuicide`, `paralyzeOrders` values) take 1 or `true`.
 

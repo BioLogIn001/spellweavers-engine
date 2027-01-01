@@ -130,6 +130,13 @@ def test_spell_01_dispelmagic_H_visibility(available_spellbooks, match_spellbook
     assert (rh_gestures[8] == '?')
     assert (lh_gestures[9] != '?')
     assert (rh_gestures[9] != '?')
+    # Viewer 0 sees both hands of P1 as WS???S?F. A hidden gesture can be any gesture, and is counted
+    progress = match_data.spellbook_class().get_pattern_progress(match_data, 1, 0)
+    assert (progress[0] == progress[1])
+    assert (progress[0][0] == {'id': 4, 'notation': 'SFW', 'gestures_made': 2, 'gestures_hidden': 1})
+    assert ([(p['notation'], p['gestures_made'], p['gestures_hidden']) for p in progress[0]] == [
+        ('SFW', 2, 1), ('FPSFW', 1, 0), ('WFPSFW', 2, 1), ('SSFP', 3, 1), ('FFF', 2, 1), ('DSFFFc', 4, 2), ('DFW', 2, 1),
+        ('DFPW', 2, 1), ('SPFPSDW', 3, 1), ('WFP', 2, 1), ('FSSDD', 1, 0), ('DFFDD', 2, 1)])
 
 
 def test_spell_01_dispelmagic_I_banked(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -160,6 +167,9 @@ def test_spell_01_dispelmagic_K_col(available_spellbooks, match_spellbook, match
     p2 = match_data.get_participant_by_id(2)
     assert (p1.hp == 15)
     assert (p2.hp == 10)
+    # P1 clapped with both hands, which starts the same patterns on each hand; the WDDc just made is not listed
+    for progress in match_data.spellbook_class().get_pattern_progress(match_data, 1, -1):
+        assert ([(p['notation'], p['gestures_made']) for p in progress] == [('cDPW', 1), ('cw', 1), ('cSWWS', 1), ('cSWWS', 1)])
 
 
 @pytest.mark.parametrize("match_players_init", [PLAYERS_3])
@@ -1317,6 +1327,8 @@ def test_spell_11_timestop_F_newsummon(available_spellbooks, match_spellbook, ma
     assert (p1.effects[10]['TimeStop'] == 0)
     assert (p2.effects[10]['TimeStop'] == 0)
     assert (p2.affected_by_pshield(match_data.current_turn) > 0)
+    # P2's last gestures are C/-: half a clap starts no pattern
+    assert (match_data.spellbook_class().get_pattern_progress(match_data, 2, -1) == ([], []))
 
 
 def test_spell_11_timestop_G_monster(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -2330,6 +2342,8 @@ def test_spell_18_confusion_C_self(available_spellbooks, match_spellbook, match_
     assert (p1gRH == 'C')
     assert (p2gLH == '-')
     assert (p2gRH == '-')
+    # P1's last gestures are S/C: half a clap starts no pattern on the right hand either
+    assert (match_data.spellbook_class().get_pattern_progress(match_data, 1, -1)[1] == [])
 
 
 def test_spell_18_confusion_D_oppo(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3234,6 +3248,7 @@ def test_spell_25_antispell_A_deftarget(available_spellbooks, match_spellbook, m
     assert (p2gRH == '-')
     # After the Anti-Spell P2 starts from no gestures, so no hand may summon next turn
     assert (match_data.spellbook_class().match_spell_pattern_monsters(match_data, -1) == [])
+    assert (match_data.spellbook_class().get_pattern_progress(match_data, 2, -1) == ([], []))
 
 
 def test_spell_25_antispell_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3593,6 +3608,11 @@ def test_spell_27_invisibility_A_deftarget(available_spellbooks, match_spellbook
     assert (sorted(set(spellbook.match_spell_pattern_monsters(match_data, 2))) == [11, 12])
     # P1 knows their own gestures
     assert (spellbook.match_spell_pattern_monsters(match_data, 1) == [])
+    assert (spellbook.get_pattern_progress(match_data, 1, 1) == ([], []))
+    # P2 showed WFP/SFW: WFPSFW is under way on the left hand, one W of it on the right hand
+    progress_lh, progress_rh = spellbook.get_pattern_progress(match_data, 2, 0)
+    assert ([p['gestures_made'] for p in progress_lh if p['notation'] == 'WFPSFW'] == [3])
+    assert ([p['gestures_made'] for p in progress_rh if p['notation'] == 'WFPSFW'] == [1])
 
 
 def test_spell_27_invisibility_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):

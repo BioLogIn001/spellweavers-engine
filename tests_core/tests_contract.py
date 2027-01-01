@@ -30,7 +30,7 @@ ORDER = [
 SPELLBOOK = [
     'spellbook_code', 'SPELL_TARGET_ALIVE_ONLY', 'valid_gestures', 'valid_gestures_feared', 'valid_spell_ids',
     'spell_definitions', 'match_spell_pattern_monsters', 'get_ids_banked_summon_targets', 'get_paralysis_victims',
-    'get_charm_person_victims', 'get_gesture_options',
+    'get_charm_person_victims', 'get_gesture_options', 'get_pattern_progress',
 ]
 BANKED_SPELL = ['id', 'notation', 'caster_id', 'orders_by_id', 'target_id', 'used_hand', 'cast_turn', 'duration',
                 'flags']
@@ -99,6 +99,7 @@ def test_client_contract(available_spellbooks, match_spellbook, match_id, lang_c
     assert match_data.get_status_string_actor_by_id(9) == ''
     # Before turn 1 is played there are no gestures to show
     assert match_data.get_gesture_filtered(participant.id, 1, 1) == ''
+    assert spellbook.get_pattern_progress(match_data, participant.id, -1) == ([], [])
 
     # Localisation tables clients load by name
     loc = 'spellweavers.' + spellbook_code.lower() + '.loc_' + spellbook_code.lower()

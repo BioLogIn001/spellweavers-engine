@@ -12,6 +12,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ### Added
 - Client contract: `MatchData.get_status_actor_by_id(actor_id, turn_num=None)` returns the status of a participant or a monster as a dict ready for JSON (HP, alive or surrendered, effects with the turns left, the banked spell, a monster's controller and attack target), with IDs and codes that the client turns into texts. `MatchData.get_effect_name(code)`, the name of an effect, joins the contract for this. The status line (`get_status_string_actor_by_id`) stays, now made from the dict; its text is unchanged. Both rulesets.
+- Client contract: `SpellBook.get_pattern_progress(match_data, participant_id, pov_id)` returns the spell patterns each hand of a participant has started, as the viewer sees it, with the number of gestures made and how many of those are hidden from the viewer. A hidden gesture can be any gesture, so it fits every pattern; the client decides what to show. Both rulesets.
 
 ### Fixed
 - (#104) `SpellBook.match_spell_pattern_monsters` treats a gesture the viewer can't see as any gesture: a hand that shows `S` and then a hidden gesture may summon a goblin (`SFW`), so clients can offer it as a target. Before, a hidden gesture matched nothing, and the hands of an invisible wizard, or all other hands for a blind one, were left out. Game results are unchanged. Both rulesets.
