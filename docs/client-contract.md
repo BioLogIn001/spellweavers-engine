@@ -90,7 +90,8 @@ What to offer in an order form, read as the turn opens (match data processed up 
   not acting) are left out.
 - **Spell targets:** nobody (0), participants and monsters from `get_ids_participants(SPELL_TARGET_ALIVE_ONLY)` /
   `get_ids_monsters(SPELL_TARGET_ALIVE_ONLY)` (the spellbook's flag: whether spells may target the dead), the hands
-  in `spellbook.match_spell_pattern_monsters(match_data, pov_id)` (hands that may summon this turn), and
+  in `spellbook.match_spell_pattern_monsters(match_data, pov_id)` (hands that may summon this turn, as far as the
+  viewer can tell: a hidden gesture can be any gesture), and
   `spellbook.get_ids_banked_summon_targets(match_data)` (banked summons that may be fired this turn).
 - **Attack orders:** an order counts if the player controls the monster when monsters attack, and control can
   change during the turn (Charm Monster, Raise Dead, a summon aimed at another participant). Offer the monsters, the

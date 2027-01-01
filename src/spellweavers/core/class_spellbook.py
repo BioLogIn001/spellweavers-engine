@@ -314,8 +314,25 @@ class SpellBook:
                         spell_tmp.caster_id = participant_id
                         self.possible_spells_rh.append(spell_tmp)
 
+    def is_pattern_possible(self, pattern_reversed: str, gestures_reversed: str) -> bool:
+        """Check if the last gestures, as a viewer sees them, can be the gestures of a pattern.
+
+        Arguments:
+            pattern_reversed (str): the pattern for one hand, the latest gesture first, '.' for any gesture
+            gestures_reversed (str): the gestures of that hand, the latest first, '?' for a hidden gesture
+
+        Returns:
+            bool: True if every gesture is the pattern's, or hidden (it can be any gesture), False otherwise
+        """
+        if len(gestures_reversed) < len(pattern_reversed):
+            return False
+        for needed, shown in zip(pattern_reversed, gestures_reversed, strict=False):
+            if needed != '.' and shown not in (needed, '?'):
+                return False
+        return True
+
     def match_spell_pattern_monsters(self, match_data: 'MatchData', pov_id: int) -> list[int]:
-        """Check hands of alive participants for potential summons.
+        """Check hands of alive participants for potential summons, as far as the viewer can tell.
 
         Arguments:
             match_data (object): an instance of Spellbook-specific MatchData-inherited class, match data
@@ -346,14 +363,14 @@ class SpellBook:
                         # because we are interested in potential summons for the next turn,
                         # so we are matching the spell pattern without the final gesture.
                         # Check spell pattern for LH as mainhand
-                        mainhand_match = re.search('^' + pattern['mainhand_reversed'][1:] + '.*$', pattern_lh_reversed)
-                        offhand_match = re.search('^' + pattern['offhand_reversed'][1:] + '.*$', pattern_rh_reversed)
+                        mainhand_match = self.is_pattern_possible(pattern['mainhand_reversed'][1:], pattern_lh_reversed)
+                        offhand_match = self.is_pattern_possible(pattern['offhand_reversed'][1:], pattern_rh_reversed)
                         if mainhand_match and offhand_match:
                             hand_id_list.append(match_data.require_participant(participant_id).lh_id)
 
                         # check spell pattern for RH as mainhand
-                        mainhand_match = re.search('^' + pattern['mainhand_reversed'][1:] + '.*$', pattern_rh_reversed)
-                        offhand_match = re.search('^' + pattern['offhand_reversed'][1:] + '.*$', pattern_lh_reversed)
+                        mainhand_match = self.is_pattern_possible(pattern['mainhand_reversed'][1:], pattern_rh_reversed)
+                        offhand_match = self.is_pattern_possible(pattern['offhand_reversed'][1:], pattern_lh_reversed)
                         if mainhand_match and offhand_match:
                             # Two-handed spells are called through the LH, whichever hand made the rest of the pattern
                             if pattern['hands_required'] == 2:

@@ -3222,6 +3222,8 @@ def test_spell_25_antispell_A_deftarget(available_spellbooks, match_spellbook, m
     assert (p1gRH == 'W')
     assert (p2gLH == '-')
     assert (p2gRH == '-')
+    # After the Anti-Spell P2 starts from no gestures, so no hand may summon next turn
+    assert (match_data.spellbook_class().match_spell_pattern_monsters(match_data, -1) == [])
 
 
 def test_spell_25_antispell_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -3574,6 +3576,13 @@ def test_spell_27_invisibility_A_deftarget(available_spellbooks, match_spellbook
     assert (p2.hp == 15)
     # An outsider (viewer 0) does not see the gestures of an invisible participant
     assert (match_data.get_gesture_filtered(1, 10, 1, pov_id=0) == '?')
+    # P1's hands show S, then a hidden gesture: it can be F, so both may summon a goblin (SFW) next turn.
+    # P2's gestures are seen and lead to no summon.
+    spellbook = match_data.spellbook_class()
+    assert (sorted(set(spellbook.match_spell_pattern_monsters(match_data, 0))) == [11, 12])
+    assert (sorted(set(spellbook.match_spell_pattern_monsters(match_data, 2))) == [11, 12])
+    # P1 knows their own gestures
+    assert (spellbook.match_spell_pattern_monsters(match_data, 1) == [])
 
 
 def test_spell_27_invisibility_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
