@@ -7,6 +7,8 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+## [2027.1.1] - 2027-01-01
+
 ### Rules
 - (#103) Turns on which a wizard makes no gestures, such as the opponent's hasted turns, no longer break a long spell. The engine looked for the spell's gestures in the last 9 turns instead of the last 8 gestures, so with two hasted turns between the gestures of Finger of Death (`PWPFSSSD`) the wizard cast Missile instead. Both rulesets.
 
@@ -277,7 +279,8 @@ First tagged release.
 - `mypy.ini` replaced by `pyproject.toml`; dev tools installable with
   `pip install --group dev` (#71).
 
-[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2026.12.8...HEAD
+[Unreleased]: https://github.com/BioLogIn001/spellweavers-engine/compare/v2027.1.1...HEAD
+[2027.1.1]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2027.1.1
 [2026.12.8]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.8
 [2026.12.7]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.7
 [2026.12.6]: https://github.com/BioLogIn001/spellweavers-engine/releases/tag/v2026.12.6
