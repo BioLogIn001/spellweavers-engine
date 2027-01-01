@@ -7,6 +7,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ## [Unreleased]
 
+### Rules
+- (#103) Turns on which a wizard makes no gestures, such as the opponent's hasted turns, no longer break a long spell. The engine looked for the spell's gestures in the last 9 turns instead of the last 8 gestures, so with two hasted turns between the gestures of Finger of Death (`PWPFSSSD`) the wizard cast Missile instead. Both rulesets.
+
 ## [2026.12.8] - 2026-12-25
 
 ### Breaking

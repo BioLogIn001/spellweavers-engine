@@ -652,11 +652,11 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
     def get_gesture_history_reversed_for_matching(
         self, participant_id: int, hand: int, max_spell_length: int, pov_id: int = -1
     ) -> str:
-        """Return all gestures shown by this participant with this hand.
+        """Return the last gestures shown by this participant with this hand, the latest first.
 
-        Note that on some turns a participant might not have made any gestures,
-        and depending on 'spaced' flag we either ignore these turns (if this string is used to match spells)
-        or add ' ' (if this string is used for user output / turn log).
+        Goes back from the current turn until it has enough gestures for the longest spell, or to the first turn
+        on which the participant was antispelled or dead. A turn without gestures (another participant's hasted or
+        time-stopped turn) is skipped and doesn't count towards max_spell_length.
 
         Arguments:
             participant_id (int): ID of the participant who made the gesture
@@ -665,8 +665,7 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             pov_id (int, optional): ID of participant to output for
 
         Returns:
-            string: gesture history string that was shown by this participant with this hand if any, empty string
-                otherwise
+            string: up to max_spell_length gestures, the latest first; empty string if there are none
         """
         g = ''
         respect_antispell = False
@@ -675,9 +674,10 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
             participant = self.get_participant_by_id(participant_id)
             if participant is None:
                 return g
-            for turn_num in range(self.current_turn, self.current_turn - max_spell_length - 1, -1):
+            for turn_num in range(self.current_turn, 0, -1):
                 if (
-                    turn_num not in participant.states
+                    len(g) == max_spell_length
+                    or turn_num not in participant.states
                     or not participant.states[turn_num]['is_alive']
                     or participant.states[turn_num]['antispelled']
                 ):

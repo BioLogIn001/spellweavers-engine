@@ -1213,6 +1213,18 @@ def test_spell_10_haste_S_mindclash_log(available_spellbooks, match_spellbook, m
     assert (len(log_clash) == 0)
 
 
+def test_spell_10_haste_T_foe_long_spell(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
+
+    match_json_filename = os.path.join('tests_spellbinder', 'test_spell_10_haste_T_foe_long_spell.json')
+    match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
+    # P1's hasted turns 9 and 11 fall between P2's gestures for Finger of Death (turns 8-17) and don't break it
+    assert (match_data.get_gesture(2, 9, 1) == '')
+    assert (match_data.get_gesture(2, 11, 1) == '')
+    p1 = match_data.get_participant_by_id(1, 0)
+    assert (p1.is_alive == 0)
+    assert (p1.turn_destroyed == 17)
+
+
 # Time Stop
 
 
