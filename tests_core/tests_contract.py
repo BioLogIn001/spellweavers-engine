@@ -15,8 +15,9 @@ MATCHDATA = [
     'create_participant', 'create_monster', 'process_match_start', 'process_match_turn', 'set_current_turn',
     'match_init_output', 'get_match_status_ongoing', 'get_match_status_finished',
     'get_ids_participants', 'get_ids_participants_active', 'get_ids_monsters', 'get_ids_targets',
-    'get_participant_by_id', 'get_monster_by_id', 'get_name_by_id', 'get_participant_turn_active_status',
-    'may_commit_suicide', 'get_status_string_actor_by_id', 'get_text_strings_by_code', 'get_turn_info_template',
+    'get_participant_by_id', 'get_monster_by_id', 'get_name_by_id', 'get_effect_name',
+    'get_participant_turn_active_status', 'may_commit_suicide', 'get_status_actor_by_id',
+    'get_status_string_actor_by_id', 'get_text_strings_by_code', 'get_turn_info_template',
     'get_gesture', 'get_gesture_filtered', 'get_gesture_history', 'get_log_entry_template', 'get_log_entries_by_turn',
     'get_log_string_by_log_id',
 ]
@@ -38,6 +39,8 @@ ACTOR = ['id', 'hp', 'is_alive', 'effects', 'states', 'get_effects_template', 'g
 PARTICIPANT = ACTOR + ['player_id', 'team_id', 'lh_id', 'rh_id', 'banked_summon_id', 'set_hands_ids', 'turn_surrendered',
                        'affected_by_delay_effect', 'affected_by_permanency', 'get_delayed_spell']
 MONSTER = ACTOR + ['monster_type', 'controller_id', 'attack_id', 'summoner_id', 'summoner_hand_id']
+ACTOR_STATUS = ['id', 'name', 'hp', 'is_alive', 'has_surrendered', 'effects', 'delayed_spell_id', 'controller_id',
+                'attack_id']
 SPELL_DEFINITION = ['id', 'priority', 'patterns', 'default_target', 'duration', 'code', 'tags']
 
 
@@ -83,6 +86,17 @@ def test_client_contract(available_spellbooks, match_spellbook, match_id, lang_c
     record = dict(zip(BANKED_SPELL, values, strict=True))
     spell = spellbook.create_banked_spell(json.loads(json.dumps(record)))
     assert spellbook.get_banked_spell_record(spell) == record
+    # A status has the same keys for every actor and survives JSON; each effect it can list has a name
+    monster.set_actor_id(101)
+    match_data.participant_list.append(participant)
+    match_data.monster_list.append(monster)
+    for actor in (participant, monster):
+        status = match_data.get_status_actor_by_id(actor.id)
+        assert list(status) == ACTOR_STATUS
+        assert json.loads(json.dumps(status)) == status
+        assert all(match_data.get_effect_name(code) for code in actor.get_effects_template())
+    assert match_data.get_status_actor_by_id(9) is None
+    assert match_data.get_status_string_actor_by_id(9) == ''
     # Before turn 1 is played there are no gestures to show
     assert match_data.get_gesture_filtered(participant.id, 1, 1) == ''
 

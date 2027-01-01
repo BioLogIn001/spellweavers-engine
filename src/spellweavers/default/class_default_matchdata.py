@@ -4,7 +4,7 @@ if TYPE_CHECKING:
     from spellweavers.default.class_default_orders import DefaultOrders
 
 from spellweavers.core.class_actor import Actor
-from spellweavers.core.class_matchdata import MatchData
+from spellweavers.core.class_matchdata import ActorStatus, MatchData
 from spellweavers.default.class_default_actor import DefaultActor, DefaultMonster, DefaultParticipant
 from spellweavers.default.class_default_spellbook import DefaultSpellBook
 
@@ -176,13 +176,57 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
 
     # GET functions
 
+    def get_status_actor_by_id(self, actor_id: int, turn_num: int | None = None) -> ActorStatus | None:
+        """Return an actor's status as data.
+
+        Arguments:
+            actor_id (int): actor ID
+            turn_num (int, optional): turn number for the effects and the banked spell, None for the current turn
+
+        Returns:
+            dict: the actor's status, see ActorStatus; None if there is no such actor
+        """
+        if turn_num is None:
+            turn_num = self.current_turn
+
+        a: DefaultMonster | DefaultParticipant | None = self.get_actor_by_id(actor_id, False)
+        if a is None:
+            return None
+
+        status: ActorStatus = {
+            'id': actor_id,
+            'name': self.get_name_by_id(actor_id),
+            'hp': a.hp,
+            'is_alive': bool(a.is_alive),
+            'has_surrendered': False,
+            'effects': {},
+            'delayed_spell_id': None,
+            'controller_id': None,
+            'attack_id': None,
+        }
+
+        # This is temporary safeguard for situations
+        # when effects or states are not recorded for a specific turn
+        # Which normally should not happen
+        if turn_num in a.effects:
+            for code, turns_left in a.effects[turn_num].items():
+                if turns_left > 0:
+                    status['effects'][code] = turns_left
+
+        if isinstance(a, DefaultParticipant):
+            status['has_surrendered'] = not a.is_alive and a.turn_surrendered > -1
+            if turn_num in a.effects:
+                delayed_spell = a.get_delayed_spell(turn_num)
+                if delayed_spell is not None:
+                    status['delayed_spell_id'] = delayed_spell['id']
+        elif a.controller_id:
+            status['controller_id'] = a.controller_id
+            status['attack_id'] = a.attack_id
+
+        return status
+
     def get_status_string_actor_by_id(self, actor_id: int, turn_num: int | None = None) -> str:
-        """Return a string with actor status.
-
-        Including name, HP, effects,
-        controller and attack target (for monsters), etc.
-
-        This is a placeholder that should be reworked for future front-end implementation.
+        """Return an actor's status as a line of text, made from get_status_actor_by_id.
 
         Arguments:
             actor_id (int): actor ID
@@ -191,55 +235,39 @@ class DefaultMatchData(MatchData[DefaultParticipant, DefaultMonster]):
         Returns:
             string: a string with actor's status
         """
-        if turn_num is None:
-            turn_num = self.current_turn
-
-        a: DefaultMonster | DefaultParticipant | None = self.get_actor_by_id(actor_id, False)
-        if a is None:
+        status = self.get_status_actor_by_id(actor_id, turn_num)
+        if status is None:
             return ''
 
         slist = []
-        s = self.get_text_strings_by_code('statusName').format(name=self.get_name_by_id(actor_id))
-        if not a.is_alive:
-            if a.type == Actor.ACTOR_TYPE_PLAYER and a.turn_surrendered > -1:
-                s += self.get_text_strings_by_code('statusSurrendered')
+        s = self.get_text_strings_by_code('statusName').format(name=status['name'])
+        if status['has_surrendered']:
+            s += self.get_text_strings_by_code('statusSurrendered')
+        elif not status['is_alive']:
+            s += self.get_text_strings_by_code('statusDead')
+        slist.append(s)
+        slist.append(self.get_text_strings_by_code('statusHP').format(damage=status['hp']))
+
+        if status['controller_id'] is not None:
+            controller_name = self.get_name_by_id(status['controller_id'])
+            slist.append(self.get_text_strings_by_code('statusController').format(name=controller_name))
+        if status['attack_id'] is not None:
+            attack_target_name = self.get_name_by_id(status['attack_id'])
+            slist.append(self.get_text_strings_by_code('statusAttacking').format(attackname=attack_target_name))
+
+        for code, turns_left in status['effects'].items():
+            if turns_left == self.DATA_PERMANENT_DURATION:
+                length = self.get_text_strings_by_code('statusPermanent')
             else:
-                s += self.get_text_strings_by_code('statusDead')
-        slist.append(s)
-        s = self.get_text_strings_by_code('statusHP').format(damage=a.hp)
-        slist.append(s)
+                length = str(turns_left)
+            s = self.get_text_strings_by_code('statusEffectLength')
+            slist.append(s.format(spellname=self.get_effect_name(code), damage=length))
 
-        if isinstance(a, DefaultMonster) and a.controller_id:
-            s = self.get_text_strings_by_code('statusController').format(name=self.get_name_by_id(a.controller_id))
-            slist.append(s)
+        if status['delayed_spell_id'] is not None:
+            spell_name = self.spell_names[status['delayed_spell_id']]
+            slist.append(self.get_text_strings_by_code('statusStored').format(spellname=spell_name))
 
-            attack_target_name = self.get_name_by_id(a.attack_id)
-            s = self.get_text_strings_by_code('statusAttacking').format(attackname=attack_target_name)
-            slist.append(s)
-
-        # This is temporary safeguard for situations
-        # when effects or states are not recorded for a specific turn
-        # Which normally should not happen
-        if turn_num in a.effects:
-            for key in a.effects[turn_num]:
-                if a.effects[turn_num][key] > 0:
-                    s1 = self.get_effect_name(key)
-                    # some effects are not actually displayed in status bar
-                    if s1:
-                        if a.effects[turn_num][key] == self.DATA_PERMANENT_DURATION:
-                            s2 = self.get_text_strings_by_code('statusPermanent')
-                        else:
-                            s2 = str(a.effects[turn_num][key])
-                        s = self.get_text_strings_by_code('statusEffectLength').format(spellname=s1, damage=s2)
-                        slist.append(s)
-            if isinstance(a, DefaultParticipant):
-                ds = a.get_delayed_spell(turn_num)
-                if ds is not None:
-                    s = self.get_text_strings_by_code('statusStored').format(spellname=self.spell_names[ds['id']])
-                    slist.append(s)
-
-        s = ', '.join(slist)
-        return s
+        return ', '.join(slist)
 
     def get_name_by_id(self, actor_id: int, search_hands: bool = False) -> str:
         """Return a string with actor's name for correct actor IDs.

@@ -1,5 +1,5 @@
 import random
-from typing import TYPE_CHECKING, Final, Generic, TypeVar
+from typing import TYPE_CHECKING, Final, Generic, TypedDict, TypeVar
 
 if TYPE_CHECKING:
     from spellweavers.core.class_orders import Orders
@@ -9,6 +9,23 @@ from spellweavers.tools_engine import import_name
 
 P = TypeVar('P', bound=Participant)
 M = TypeVar('M', bound=Monster)
+
+
+class ActorStatus(TypedDict):
+    """An actor's status as every viewer may see it: IDs, codes and numbers, ready for JSON.
+
+    Only the name is text; a client looks up the other texts and formats the status.
+    """
+
+    id: int
+    name: str
+    hp: int
+    is_alive: bool
+    has_surrendered: bool
+    effects: dict[str, int]  # turns left by effect code
+    delayed_spell_id: int | None  # the spell banked with Delay Effect
+    controller_id: int | None  # None for a participant, and for a monster nobody controls
+    attack_id: int | None  # the controlled monster's target, 0 for nobody; None as controller_id
 
 
 class MatchData(Generic[P, M]):
@@ -1115,13 +1132,20 @@ class MatchData(Generic[P, M]):
         """
         raise NotImplementedError
 
+    def get_status_actor_by_id(self, actor_id: int, turn_num: int | None = None) -> ActorStatus | None:
+        """Return an actor's status as data.
+
+        Arguments:
+            actor_id (int): actor ID
+            turn_num (int, optional): turn number for the effects and the banked spell, None for the current turn
+
+        Returns:
+            dict: the actor's status, see ActorStatus; None if there is no such actor
+        """
+        raise NotImplementedError
+
     def get_status_string_actor_by_id(self, actor_id: int, turn_num: int | None = None) -> str:
-        """Return a string with actor status.
-
-        Including name, HP, effects,
-        controller and attack target (for monsters), etc.
-
-        This is a placeholder that should be reworked for future front-end implementation.
+        """Return an actor's status as a line of text, made from get_status_actor_by_id.
 
         Arguments:
             actor_id (int): actor ID

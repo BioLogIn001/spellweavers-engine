@@ -795,6 +795,10 @@ def test_spell_08_fireelemental_A_deftarget(available_spellbooks, match_spellboo
     assert (m1.is_alive == 1)
     assert (m1.monster_type == 5)
     assert (m1.hp == 3)
+    # Nobody controls an elemental, and it has no single target
+    status = match_data.get_status_actor_by_id(101)
+    assert (status['controller_id'] is None)
+    assert (status['attack_id'] is None)
 
 
 def test_spell_08_fireelemental_B_nobody(available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id, stay_silent):
@@ -1198,6 +1202,12 @@ def test_spell_10_haste_R_permanent_override(available_spellbooks, match_spellbo
     match_data = run_test(match_json_filename, stay_silent, available_spellbooks, match_spellbook, match_id, match_players_init, lang_code, def_pov_id)
     m1 = match_data.get_monster_by_id(101)
     assert (m1.affected_by_haste_permanent(10) is True)
+    # A controlled monster's status, and the line made from it
+    assert (match_data.get_status_actor_by_id(101) == {
+        'id': 101, 'name': 'Bearded Goblin', 'hp': 1, 'is_alive': True, 'has_surrendered': False, 'effects': {'Haste': 9999},
+        'delayed_spell_id': None, 'controller_id': 1, 'attack_id': 2})
+    assert (match_data.get_status_string_actor_by_id(101)
+            == 'Name: Bearded Goblin, HP: 1, Controlled by: TestWarlock, Attacking: TestFoe, Haste: permanent')
 
 
 @pytest.mark.parametrize("match_players_init", [PLAYERS_3])
@@ -4131,6 +4141,13 @@ def test_spell_29_delayeffect_L_nospell(available_spellbooks, match_spellbook, m
     p1 = match_data.get_participant_by_id(1, 0)
     assert (p1.get_delayed_spell(match_data.current_turn) is not None)
     assert ('Stored: Shield' in match_data.get_status_string_actor_by_id(1))
+    assert (match_data.get_status_actor_by_id(1) == {
+        'id': 1, 'name': 'TestWarlock', 'hp': 15, 'is_alive': True, 'has_surrendered': False, 'effects': {},
+        'delayed_spell_id': 31, 'controller_id': None, 'attack_id': None})
+    # On turn 7 P1 still had Delay Effect, and no banked spell
+    status = match_data.get_status_actor_by_id(1, 7)
+    assert (status['effects'] == {'DelayEffect': 3})
+    assert (status['delayed_spell_id'] is None)
     # The banked Shield summons nothing: no banked summon ID is offered as a target
     spellbook = match_data.spellbook_class()
     assert (spellbook.get_ids_banked_summon_targets(match_data) == [])
@@ -5602,6 +5619,10 @@ def test_action_02_surrender_B_opponent_dies(available_spellbooks, match_spellbo
     assert ('resultActorSurrenders' not in log_codes)
     assert ('resultActorVictorious' in log_codes)
     assert ('resultDraw' not in log_codes)
+    # P2 is dead, but not by surrender
+    status = match_data.get_status_actor_by_id(2)
+    assert (status['is_alive'] is False)
+    assert (status['has_surrendered'] is False)
 
 
 @pytest.mark.parametrize("match_players_init", [PLAYERS_3])
@@ -5619,6 +5640,7 @@ def test_action_02_surrender_C_two_teams(available_spellbooks, match_spellbook, 
     assert (p3.is_alive == 0)
     assert (p1.turn_surrendered == 14)
     assert (p2.turn_surrendered == 14)
+    assert (match_data.get_status_actor_by_id(1)['has_surrendered'] is True)
     assert (log_codes.count('resultActorSurrenders') == 2)
     assert ('resultDraw' in log_codes)
     assert ('resultActorVictorious' not in log_codes)

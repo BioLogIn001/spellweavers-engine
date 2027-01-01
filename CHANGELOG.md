@@ -10,6 +10,9 @@ changes to game outcomes: matches replayed on a newer version may give different
 ### Rules
 - (#103) Turns on which a wizard makes no gestures, such as the opponent's hasted turns, no longer break a long spell. The engine looked for the spell's gestures in the last 9 turns instead of the last 8 gestures, so with two hasted turns between the gestures of Finger of Death (`PWPFSSSD`) the wizard cast Missile instead. Both rulesets.
 
+### Added
+- Client contract: `MatchData.get_status_actor_by_id(actor_id, turn_num=None)` returns the status of a participant or a monster as a dict ready for JSON (HP, alive or surrendered, effects with the turns left, the banked spell, a monster's controller and attack target), with IDs and codes that the client turns into texts. `MatchData.get_effect_name(code)`, the name of an effect, joins the contract for this. The status line (`get_status_string_actor_by_id`) stays, now made from the dict; its text is unchanged. Both rulesets.
+
 ### Fixed
 - (#104) `SpellBook.match_spell_pattern_monsters` treats a gesture the viewer can't see as any gesture: a hand that shows `S` and then a hidden gesture may summon a goblin (`SFW`), so clients can offer it as a target. Before, a hidden gesture matched nothing, and the hands of an invisible wizard, or all other hands for a blind one, were left out. Game results are unchanged. Both rulesets.
 - The log line for a Fireball at a target with Resist Heat reads "flames roar around *name*, who stands calmly in the inferno."; before, it said "*name*. they stands calmly in the inferno." Both rulesets.

@@ -41,8 +41,8 @@ Clients load classes by name from the ruleset code (`Warlocks`, `Spellbinder`, â
      `match_data.process_match_turn(orders, spellbook)`.
    - After the turn, if `match_data.get_match_status_ongoing()`, call
      `match_data.set_current_turn(match_data.current_turn + 1)`: the engine does not move on by itself.
-6. Read results: `match_log`, `get_log_entries_by_turn`, `get_log_string_by_log_id`, `get_status_string_actor_by_id`,
-   `turns_info`, `match_gestures`.
+6. Read results: `match_log`, `get_log_entries_by_turn`, `get_log_string_by_log_id`, `get_status_actor_by_id`,
+   `get_status_string_actor_by_id`, `turns_info`, `match_gestures`.
 
 ## Random results
 
@@ -57,11 +57,11 @@ anyone who knows the match ID can recompute; use it only for matches created bef
 The engine's data holds everything, hidden information included. Keep `match_log`, `get_log_entries_by_turn`,
 `match_gestures`, `get_gesture`, `effects`, `states`, the orders and `match_seed` on the server. Show a viewer the
 results of `get_log_string_by_log_id` and `get_gesture_filtered` / `get_gesture_history` for their `pov_id`, and the
-status strings.
+statuses (`get_status_actor_by_id`, or the status lines made from them).
 
 - `get_log_string_by_log_id` hides gestures and cast lines the viewer can't see. Results always show, and may name the
   spell (a miss or a reflection).
-- Status strings are the same for every viewer and include the banked spell.
+- Statuses are the same for every viewer and include the banked spell.
 
 ## Order options
 
@@ -106,8 +106,9 @@ What to offer in an order form, read as the turn opens (match data processed up 
 `create_participant`, `create_monster`, `process_match_start`, `process_match_turn`, `set_current_turn`,
 `match_init_output`, `get_match_status_ongoing`, `get_match_status_finished`, `get_ids_participants`,
 `get_ids_participants_active`, `get_ids_monsters`, `get_ids_targets`, `get_participant_by_id`, `get_monster_by_id`,
-`get_name_by_id`, `get_participant_turn_active_status`, `may_commit_suicide`, `get_status_string_actor_by_id`,
-`get_text_strings_by_code`, `get_turn_info_template`, `get_gesture`, `get_gesture_filtered`, `get_gesture_history`,
+`get_name_by_id`, `get_effect_name`, `get_participant_turn_active_status`, `may_commit_suicide`,
+`get_status_actor_by_id`, `get_status_string_actor_by_id`, `get_text_strings_by_code`, `get_turn_info_template`,
+`get_gesture`, `get_gesture_filtered`, `get_gesture_history`,
 `get_log_entry_template`, `get_log_entries_by_turn`, `get_log_string_by_log_id`.
 
 **SpellBook:** `spellbook_code`, `SPELL_TARGET_ALIVE_ONLY`, `valid_gestures`, `valid_gestures_feared`,
@@ -138,9 +139,18 @@ store it as JSON with the other states, and put it back unchanged. The engine ma
   An effect value of 9999 means permanent.
 - **Log entries:** dicts with the keys of `get_log_entry_template()`. `get_log_string_by_log_id(log_id, pov_id)` returns
   the entry's line as a viewer sees it on the entry's own turn, `''` if it is hidden from them.
-- **Status lines:** `get_status_string_actor_by_id(actor_id, turn_num=None)`. `turn_num` selects the effects and the
-  banked spell shown; without it, those of the current turn. The rest of the line (HP, controller, attack target) is
-  always as it is now.
+- **Statuses:** `get_status_actor_by_id(actor_id, turn_num=None)` returns a participant's or monster's status as a dict,
+  ready for JSON, or None if there is no such actor. `turn_num` selects the effects and the banked spell; without it,
+  those of the current turn. The rest is always as it is now. The keys are the same for every actor:
+  - `id`, `name` (a monster's in the language of `match_init_output`), `hp`, `is_alive`;
+  - `has_surrendered`: true for a participant who is out of the match by surrender (`is_alive` is then false);
+  - `effects`: the effects in force, as effect code: turns left (9999: permanent). `get_effect_name(code)` returns an
+    effect's name;
+  - `delayed_spell_id`: the ID of the spell a participant has banked, or None;
+  - `controller_id`, `attack_id`: a monster's controller and its attack target (0: nobody), for `get_name_by_id`. Both are
+    None for a participant and for a monster nobody controls, such as an elemental.
+- **Status lines:** `get_status_string_actor_by_id(actor_id, turn_num=None)` returns the same status as a line of text in
+  the match's language, `''` if there is no such actor.
 - **Target IDs** (`get_ids_targets`): participants, their hands (`lh_id`, `rh_id`: participant ID x
   `DATA_HAND_ID_OFFSET` + 1 or + 2), their banked summons (`banked_summon_id`: + 4), and monsters. A hand ID reaches
   the monster that hand summons this turn; a banked summon ID reaches the monster the participant's banked summon
