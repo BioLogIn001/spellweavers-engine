@@ -255,7 +255,7 @@ warlocks_text_strings_en = {
     'castFireballNobody': "A fireball flies into the distance and burns itself out.",
     'castFireballCountered': "A fireball strikes, and flames roar all around {targetname}'s shield.",
     'castFireballResolved': "A fireball strikes {targetname}, burning {pronoun1form2} for 5 damage.",
-    'castFireballResistHeat': "A fireball strikes, and flames roar around {targetname}. {pronoun1form1} stands calmly in the inferno.",
+    'castFireballResistHeat': "A fireball strikes, and flames roar around {targetname}, who stands calmly in the inferno.",
     'castFireballIceElemental': "Ice Elemental is destroyed by a Fireball spell.",
     'castFireballIceStorm': "{targetname} is hit by a Fireball as the Ice Storm strikes, and is miraculously left untouched!",
     'castLightningBoltNobody': "A bolt of lightning arcs to the ground.",

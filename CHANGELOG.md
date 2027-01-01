@@ -12,6 +12,7 @@ changes to game outcomes: matches replayed on a newer version may give different
 
 ### Fixed
 - (#104) `SpellBook.match_spell_pattern_monsters` treats a gesture the viewer can't see as any gesture: a hand that shows `S` and then a hidden gesture may summon a goblin (`SFW`), so clients can offer it as a target. Before, a hidden gesture matched nothing, and the hands of an invisible wizard, or all other hands for a blind one, were left out. Game results are unchanged. Both rulesets.
+- The log line for a Fireball at a target with Resist Heat reads "flames roar around *name*, who stands calmly in the inferno."; before, it said "*name*. they stands calmly in the inferno." Both rulesets.
 
 ## [2026.12.8] - 2026-12-25
 
